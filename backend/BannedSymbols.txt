@@ -1,0 +1,6 @@
+P:System.DateTime.Now;время — DateTime.UtcNow: в БД только UTC (timestamptz), местное время показывает фронт
+P:System.DateTime.Today;дата — DateOnly из запроса; «сегодня» — общий сервис времени, не часы сервера
+P:System.DateTimeOffset.Now;время — DateTimeOffset.UtcNow
+M:System.DateTime.ToLocalTime;время — UTC: местное время показывает фронт
+M:System.DateTimeOffset.ToLocalTime;время — UTC: местное время показывает фронт
+P:System.TimeZoneInfo.Local;пояс сервера не участвует в расчётах

@@ -1,0 +1,76 @@
+# DevPlan
+
+Внутренний сервис для наблюдения за разработкой с ИИ: актуальные проекты, планы стадий, занятость сотрудников, план / факт и ожидаемое завершение задач.
+
+## Статус
+
+**Этап 00 — каркас и вход:** реализован, ждёт приёмки (30.11.2026).
+
+- ТЗ — [`docs/TZ.md`](docs/TZ.md)
+- Контракт harness-агента — [`docs/HARNESS_CONTRACT.md`](docs/HARNESS_CONTRACT.md)
+- Этап 00 — [`docs/stages/00-karkas.md`](docs/stages/00-karkas.md)
+
+## Быстрый старт
+
+Нужны Docker, .NET SDK 10 и Node 26.
+
+```powershell
+# 1. Стенд: PostgreSQL + API + web
+docker compose up -d --build
+
+# 2. Первый администратор (логин, имя и пароль спросит консоль)
+docker compose exec api dotnet DevPlan.Api.dll users create-admin
+
+# 3. Открыть
+# web:    http://localhost:8091
+# API:    http://localhost:5081/health
+# Swagger: http://localhost:5081/swagger
+```
+
+При первом входе DevPlan попросит подключить приложение-аутентификатор (TOTP): Яндекс Ключ, Google Authenticator или аналог.
+
+Порты и пароль PostgreSQL — в `.env.example`; скопируйте в `.env` и поменяйте пароль.
+
+## Локальная разработка
+
+```powershell
+# бэкенд
+cd backend
+dotnet build DevPlan.slnx
+dotnet test --project tests/DevPlan.UnitTests
+dotnet test --project tests/DevPlan.IntegrationTests
+
+# фронтенд
+cd frontend
+npm ci
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm run api:check
+```
+
+Интеграционные тесты используют PostgreSQL стенда (`localhost:5435`, база `devplan_tests`) и создают её при первом запуске.
+
+### Контракт API
+
+```powershell
+cd frontend
+npm run api:generate   # OpenAPI из бэкенда + клиент app/api/generated
+npm run api:check      # сгенерированное = закоммиченное
+```
+
+## Что уже работает
+
+- вход по логину и паролю, обязательный TOTP, коды восстановления;
+- роли: администратор, руководитель, тимлид, разработчик, наблюдатель;
+- администратор создаёт пользователей, блокирует их и сбрасывает второй фактор;
+- обзор и заглушки будущих разделов;
+- OpenAPI, health, миграции, Docker Compose;
+- тесты бэкенда и фронтенда, проверка контракта.
+
+## Дальше
+
+1. Приёмка этапа 00.
+2. Этап 01 — harness-агент: сбор сессий Claude Code, токенов и коммитов, офлайн-буфер, сверка с `claude-usage.ps1`.

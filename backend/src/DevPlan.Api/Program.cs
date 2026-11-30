@@ -1,0 +1,70 @@
+using DevPlan.Api.Auth;
+using DevPlan.Api.Contract;
+using DevPlan.Api.Health;
+using DevPlan.Api.Users;
+using DevPlan.Infrastructure.Data;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+using NLog.Web;
+
+// Команды (README):
+//   openapi <путь>        — записать документ OpenAPI (генерация клиента фронта);
+//   users create-admin    — создать администратора;
+//   users reset-2fa <login> — сбросить второй фактор.
+var openApiOutput = OpenApiDocumentFile.OutputPath(args);
+var isUserCommand = UserCommands.IsCommand(args);
+
+var builder = WebApplication.CreateBuilder(openApiOutput is null && !isUserCommand ? args : []);
+
+builder.Logging.ClearProviders();
+builder.Host.UseNLog();
+
+var connectionString = builder.Configuration.GetConnectionString("Default");
+if (openApiOutput is not null)
+{
+    connectionString = "Host=localhost;Database=openapi_unused";
+}
+else if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "Не задана строка подключения к базе: укажите ConnectionStrings__Default (см. .env.example и README).");
+}
+
+builder.Services.AddDevPlanDatabase(connectionString);
+builder.Services.AddDevPlanAuth(builder.Configuration);
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
+builder.Services.AddApiContract();
+
+var app = builder.Build();
+
+if (openApiOutput is not null)
+{
+    await OpenApiDocumentFile.WriteAsync(app.Services, openApiOutput);
+    return 0;
+}
+
+if (isUserCommand)
+{
+    return await UserCommands.RunAsync(app.Services, args, new SystemConsoleIo());
+}
+
+if (app.Environment.IsDevelopment())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<DevPlanDbContext>().Database.MigrateAsync();
+
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponse.WriteAsync }).AllowAnonymous();
+app.MapControllers();
+
+await app.RunAsync();
+return 0;
+
+/// <summary>Точка входа API; нужна WebApplicationFactory в тестах.</summary>
+public partial class Program;

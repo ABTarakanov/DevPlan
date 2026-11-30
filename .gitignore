@@ -1,0 +1,50 @@
+# ===== Секреты =====
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+*.crt
+appsettings.*.local.json
+appsettings.Local.json
+
+# ===== .NET =====
+.vs/
+*.suo
+*.user
+*.userosscache
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.trx
+coverage/
+*.coverage
+*.nupkg
+*.snupkg
+.nuget/
+artifacts/
+*.pdb
+
+# ===== Node / React Router =====
+node_modules/
+frontend/build/
+frontend/.react-router/
+frontend/.api-check/
+npm-debug.log*
+yarn-error.log*
+
+# ===== Локальные данные =====
+pgdata/
+docker-data/
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# ===== ОС и редакторы =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
