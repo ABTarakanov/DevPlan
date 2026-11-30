@@ -61,6 +61,15 @@ npm run api:generate   # OpenAPI из бэкенда + клиент app/api/gene
 npm run api:check      # сгенерированное = закоммиченное
 ```
 
+### Откат БД
+
+```powershell
+cd backend
+dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-project src/DevPlan.Api --connection "Host=localhost;Port=5435;Database=devplan;Username=devplan;Password=devplan_dev;Gss Encryption Mode=Disable"
+```
+
+`--connection` обязателен: без него design-time фабрика использует заглушку `design_time_unused` и команда не подключится — это защита от случайного отката рабочей базы. `docker compose down -v` тоже удалит данные.
+
 ## Что уже работает
 
 - вход по логину и паролю, обязательный TOTP, коды восстановления;

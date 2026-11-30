@@ -1,6 +1,6 @@
 # Стадия 00 — Каркас и вход
 
-> **Статус:** ждёт приёмки (30.11.2026).
+> **Статус:** закрыта (30.11.2026; приёмка — принято с замечаниями, major по откату БД исправлен; minor — в бэклог).
 > **Ветка:** `stage/00-karkas`.
 > **ТЗ:** разделы 3 (роли), 4 (рабочее место), 9 (API), 10 (НФТ), 11 (стек), 12 (этап 00); версия ТЗ 0.1.
 > **Источник:** `docs/TZ.md`, этап 00; `docs/HARNESS_CONTRACT.md` — следующий этап.
@@ -87,7 +87,7 @@
 ## Как откатить
 
 - Код: удалить коммиты стадии.
-- БД: `dotnet ef database update 0` или пересоздать базу стенда (`docker compose down -v` уничтожит данные).
+- БД: `dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-project src/DevPlan.Api --connection "<строка подключения>"`. Без `--connection` design-time фабрика использует заглушку `design_time_unused` и команда не подключится — это защита от случайного отката рабочей базы. Для локального стенда: `--connection "Host=localhost;Port=5435;Database=devplan;Username=devplan;Password=devplan_dev;Gss Encryption Mode=Disable"`. Альтернатива — пересоздать базу (`docker compose down -v` уничтожит данные).
 
 ## Учёт времени
 
@@ -96,4 +96,29 @@
 
 ## Приёмка
 
-(заполняется отдельной сессией)
+**Вердикт независимой приёмки (30.11.2026): принято с замечаниями.** Блокеров в runtime нет; все ключевые критерии этапа 00 подтверждены.
+
+Проверено: ветка и чистота дерева; границы этапа; сборка (0/0), юнит 6/6, интеграционные 10/10; фронт typecheck/lint/format, 13/13, build, `api:check`; вход и TOTP через API и Chrome; cookie `HttpOnly`/`Secure`/`SameSite=Strict`; 401/403 без второго фактора; 403 разработчику на `/users`; блокировка, самоблокировка, сброс 2FA; повтор TOTP; CSRF через чужой `Origin` и `Sec-Fetch-Site`; OpenAPI/Swagger; Docker build/up, `/health`; миграция `Up`/`Down` на временной БД; отсутствие host `obj`/`bin` в образе; секретов в логах и git нет.
+
+Замечания и что с ними сделано:
+
+| Severity | Замечание | Статус |
+|---|---|---|
+| **major** | Документированный откат `dotnet ef database update 0` не работает без `--connection`: design-time фабрика использует заглушку `design_time_unused` | Исправлено: команда отката в этом файле и README теперь требует `--connection`; в фабрике — комментарий и явная заглушка |
+| minor | ТЗ говорит `SameSite=Lax` и CSRF-токен, фактически `SameSite=Strict` + `Origin`/`Sec-Fetch-Site`; путь `/api/v1/me` вместо `/api/v1/auth/me` | Исправлено: `docs/TZ.md` синхронизирован с реализацией |
+| minor | В `ProblemDetails` нет машинного `code` | В бэклог этапа 01/контракта |
+| minor | Data Protection keys без шифрования | В бэклог эксплуатации; риск описан ниже |
+| minor | Нет автотестов на сброс 2FA, повтор TOTP через API, CSRF BFF, `Down` миграцию | В бэклог этапа 01 (сейчас проверено вручную) |
+| nit | В OpenAPI нет `operationId` и `securitySchemes` | В бэклог контракта |
+| nit | Сравнение `Origin` только по host | Исправлено: сравнение полного origin |
+| nit | В `.dockerignore` нет `.env*` | Исправлено |
+
+Повторная приёмка не требуется: major исправлен и проверен, остальные замечания — minor/nit, не блокируют этап 00.
+
+## Найдено попутно
+
+- `ProblemDetails`: добавить машинный `code` (`invalid_credentials`, `locked_out`, `validation_failed`) и описать в OpenAPI — этап 01/контракт.
+- Data Protection: шифрование ключей сертификатом/DPAPI и ограничение доступа к тому `dpkeys` — перед production; сейчас риск локального стенда.
+- Автотесты: сброс 2FA, повтор TOTP на уровне API, CSRF BFF-маршрута, `database update 0` на временной БД — этап 01.
+- OpenAPI: `operationId`, cookie `securitySchemes`, ответы 401/403 — этап 01.
+- Стенд: временные пользователи приёмки (`reviewadmin232630`, `reviewdev69983611`) удалены после проверки; в рабочей базе остался только `admin`.

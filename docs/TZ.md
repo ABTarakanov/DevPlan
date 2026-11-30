@@ -659,7 +659,7 @@ erDiagram
 
 | Метод | Путь | Назначение | Роль |
 |---|---|---|---|
-| `GET` | `/api/v1/me` | Текущий пользователь и права | все |
+| `GET` | `/api/v1/auth/me` | Текущий пользователь и права | все |
 | `GET` | `/api/v1/projects` | Список проектов | все |
 | `GET` | `/api/v1/projects/{id}` | Карточка проекта | участник |
 | `GET` | `/api/v1/projects/{id}/stages` | Стадии проекта | участник |
@@ -688,7 +688,7 @@ erDiagram
 
 ### 9.4. Аутентификация
 
-- Веб: cookie-сессия `__Host-devplan_session`, HttpOnly, Secure, SameSite=Lax; CSRF-токен для изменяющих запросов.
+- Веб: cookie-сессия `__Host-devplan_session`, HttpOnly, Secure, SameSite=Strict; защита от CSRF — проверка `Origin`/`Sec-Fetch-Site` в BFF, отдельный CSRF-токен не используется.
 - Пароль + TOTP; позже — OIDC/LDAP (открытый вопрос Q-02).
 - Агент: `Authorization: Bearer <agent_token>`, scopes `ingest:write`, `config:read`.
 - Токены хранятся в виде хеша; в интерфейсе показывается только префикс.

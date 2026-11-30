@@ -22,14 +22,16 @@ public static class DatabaseSetup
 
 /// <summary>
 /// Фабрика для <c>dotnet ef migrations add</c>: база не нужна, строка подключения — заглушка.
-/// Применение миграций на стенде — через API в Development или <c>dotnet ef database update</c>.
+/// Для <c>dotnet ef database update</c> обязательно передавайте <c>--connection</c>: без него
+/// команда пытается подключиться к несуществующей <c>design_time_unused</c> (так безопаснее —
+/// случайный <c>database update 0</c> не удалит рабочую базу).
 /// </summary>
 internal sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<DevPlanDbContext>
 {
     public DevPlanDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<DevPlanDbContext>()
-            .UseNpgsql("Host=localhost;Database=design_time_unused")
+            .UseNpgsql("Host=localhost;Port=5435;Database=design_time_unused;Username=devplan;Password=devplan_dev;Gss Encryption Mode=Disable")
             .UseSnakeCaseNamingConvention()
             .Options;
         return new DevPlanDbContext(options);

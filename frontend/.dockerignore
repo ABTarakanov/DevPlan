@@ -2,3 +2,6 @@ node_modules
 build
 .react-router
 .api-check
+.env
+.env.*
+!.env.example
