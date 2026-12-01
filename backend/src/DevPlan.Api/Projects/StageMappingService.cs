@@ -225,6 +225,26 @@ public sealed partial class StageMappingService(
             : await db.Stages
                 .Where(s => s.ProjectId == project.Id)
                 .ToDictionaryAsync(s => s.Key, StringComparer.Ordinal, cancellationToken);
+
+        // В одном батче приходит несколько снимков: добавленные, но ещё не сохранённые
+        // правила и стадии не видны в запросах выше, поэтому учитываем их явно.
+        // Иначе две сессии с одной новой веткой создают стадию дважды и батч падает.
+        foreach (var entry in db.ChangeTracker.Entries<StageBranchMapping>())
+        {
+            if (entry.State == EntityState.Added && entry.Entity.RepositoryKey == repositoryKey)
+            {
+                mappings[entry.Entity.Branch] = entry.Entity;
+            }
+        }
+
+        foreach (var entry in db.ChangeTracker.Entries<Stage>())
+        {
+            if (entry.State == EntityState.Added && entry.Entity.ProjectId == project?.Id)
+            {
+                stages[entry.Entity.Key] = entry.Entity;
+            }
+        }
+
         return new MapContext(project, repository, repositoryKey, mappings, stages);
     }
 
