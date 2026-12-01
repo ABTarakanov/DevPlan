@@ -119,7 +119,7 @@ export default function Home() {
         <Metric
           label="Агенты онлайн"
           value={dashboard.AgentsOnline}
-          hint="Появятся на этапе 01"
+          hint="Heartbeat за последние 5 минут"
         />
       </SimpleGrid>
 

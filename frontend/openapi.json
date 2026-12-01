@@ -5,6 +5,187 @@
     "version": "v1"
   },
   "paths": {
+    "/api/v1/agents": {
+      "get": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Список агентов: администратор — все, остальные — только свои.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/enrollment-codes": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Одноразовый код регистрации агента. Без user_id — для себя; администратор может указать пользователя.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EnrollmentCodeRequest"
+                  }
+                ],
+                "description": "Запрос кода регистрации для администратора; без UserId — для себя."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EnrollmentCodeRequest"
+                  }
+                ],
+                "description": "Запрос кода регистрации для администратора; без UserId — для себя."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EnrollmentCodeRequest"
+                  }
+                ],
+                "description": "Запрос кода регистрации для администратора; без UserId — для себя."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentCodeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agents/{id}/revoke": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Отозвать агент и все его токены. После отзыва агент получает 401.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
@@ -225,6 +406,309 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingest/v1/enroll": {
+      "post": {
+        "tags": [
+          "Ingest"
+        ],
+        "summary": "Обмен одноразового кода на токен агента.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EnrollmentRequest"
+                  }
+                ],
+                "description": "Регистрация агента по одноразовому коду."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EnrollmentRequest"
+                  }
+                ],
+                "description": "Регистрация агента по одноразовому коду."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EnrollmentRequest"
+                  }
+                ],
+                "description": "Регистрация агента по одноразовому коду."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingest/v1/config": {
+      "get": {
+        "tags": [
+          "Ingest"
+        ],
+        "summary": "Конфигурация агента: интервалы, пороги, приватность и проекты.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentConfigResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingest/v1/batches": {
+      "post": {
+        "tags": [
+          "Ingest"
+        ],
+        "summary": "Батч событий. 202 — батч принят, часть событий может быть отклонена.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BatchRequest"
+                  }
+                ],
+                "description": "Батч событий."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BatchRequest"
+                  }
+                ],
+                "description": "Батч событий."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BatchRequest"
+                  }
+                ],
+                "description": "Батч событий."
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Content Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingest/v1/health": {
+      "get": {
+        "tags": [
+          "Ingest"
+        ],
+        "summary": "Доступность сервиса и время сервера для агента.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestHealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ingest/v1/reconciliation": {
+      "get": {
+        "tags": [
+          "Ingest"
+        ],
+        "summary": "Серверные итоги по ветке и периоду для команды `devplan reconcile`.",
+        "parameters": [
+          {
+            "name": "branch",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/json": {
                 "schema": {
@@ -1117,6 +1601,245 @@
   },
   "components": {
     "schemas": {
+      "AgentConfigResponse": {
+        "required": [
+          "agent_id",
+          "batch_max_bytes",
+          "batch_max_events",
+          "break_gap_seconds",
+          "heartbeat_interval_seconds",
+          "idle_gap_seconds",
+          "min_agent_version",
+          "privacy",
+          "projects",
+          "schema_version",
+          "server_time",
+          "snapshot_interval_seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "heartbeat_interval_seconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "snapshot_interval_seconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idle_gap_seconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "break_gap_seconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "batch_max_events": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "batch_max_bytes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "min_agent_version": {
+            "type": "string"
+          },
+          "privacy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrivacyResponse"
+              }
+            ]
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentProjectResponse"
+            }
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Конфигурация агента с сервера."
+      },
+      "AgentListItem": {
+        "required": [
+          "created_at",
+          "display_name",
+          "id",
+          "machine_id",
+          "machine_name",
+          "os",
+          "status",
+          "user_id",
+          "user_name",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user_name": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "machine_name": {
+            "type": "string"
+          },
+          "machine_id": {
+            "type": "string"
+          },
+          "os": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_heartbeat_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "token_prefix": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Агент в списке рабочего места. Токен показывается только префиксом."
+      },
+      "AgentProjectResponse": {
+        "required": [
+          "fix_pattern",
+          "project_key",
+          "repository_url",
+          "stage_pattern"
+        ],
+        "type": "object",
+        "properties": {
+          "project_key": {
+            "type": "string"
+          },
+          "repository_url": {
+            "type": "string"
+          },
+          "stage_pattern": {
+            "type": "string"
+          },
+          "fix_pattern": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Проект и шаблоны веток; на этапе 01 список пуст — проекты появятся на этапе 02."
+      },
+      "BatchRequest": {
+        "required": [
+          "agent_id",
+          "batch_id",
+          "events",
+          "schema_version",
+          "sent_at"
+        ],
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "batch_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventEnvelope"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Батч событий."
+      },
+      "BatchResponse": {
+        "required": [
+          "accepted",
+          "batch_id",
+          "duplicates",
+          "received_at",
+          "rejected",
+          "server_time"
+        ],
+        "type": "object",
+        "properties": {
+          "batch_id": {
+            "type": "string"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accepted": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "duplicates": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RejectedEvent"
+            }
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ответ на батч: 202 даже при частично отклонённых событиях."
+      },
       "ChangePasswordRequest": {
         "required": [
           "CurrentPassword",
@@ -1259,6 +1982,156 @@
         },
         "additionalProperties": false
       },
+      "EnrollmentCodeRequest": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запрос кода регистрации для администратора; без UserId — для себя."
+      },
+      "EnrollmentCodeResponse": {
+        "required": [
+          "code",
+          "expires_at"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EnrollmentRequest": {
+        "required": [
+          "agent_version",
+          "enrollment_token",
+          "machine_id",
+          "machine_name",
+          "os",
+          "timezone"
+        ],
+        "type": "object",
+        "properties": {
+          "enrollment_token": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "machine_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "machine_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "os": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "agent_version": {
+            "maxLength": 32,
+            "minLength": 1,
+            "type": "string"
+          },
+          "timezone": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Регистрация агента по одноразовому коду."
+      },
+      "EnrollmentResponse": {
+        "required": [
+          "agent_id",
+          "agent_token",
+          "config",
+          "token_expires_at"
+        ],
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent_token": {
+            "type": "string"
+          },
+          "token_expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "config": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AgentConfigResponse"
+              }
+            ],
+            "description": "Конфигурация агента с сервера."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ответ регистрации: токен показывается один раз."
+      },
+      "EventEnvelope": {
+        "required": [
+          "event_id",
+          "occurred_at",
+          "payload",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": { }
+        },
+        "additionalProperties": false,
+        "description": "Конверт события."
+      },
+      "IngestHealthResponse": {
+        "required": [
+          "server_time",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
       "LoginNextStep": {
         "enum": [
           "Done",
@@ -1306,6 +2179,26 @@
         },
         "additionalProperties": false
       },
+      "PrivacyResponse": {
+        "required": [
+          "send_commit_author",
+          "send_commit_subject",
+          "send_tool_names"
+        ],
+        "type": "object",
+        "properties": {
+          "send_commit_subject": {
+            "type": "boolean"
+          },
+          "send_commit_author": {
+            "type": "boolean"
+          },
+          "send_tool_names": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -1333,6 +2226,62 @@
         },
         "additionalProperties": { }
       },
+      "ReconciliationResponse": {
+        "required": [
+          "active_seconds",
+          "branch",
+          "break_seconds",
+          "from",
+          "sessions",
+          "to",
+          "tokens",
+          "turns",
+          "wait_seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "branch": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active_seconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "wait_seconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "break_seconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "tokens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TokenTotals"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "Сверка локальных и серверных итогов по ветке и периоду."
+      },
       "RecoveryCodesResponse": {
         "required": [
           "RecoveryCodes"
@@ -1348,6 +2297,26 @@
         },
         "additionalProperties": false,
         "description": "Коды восстановления выдаются один раз."
+      },
+      "RejectedEvent": {
+        "required": [
+          "code",
+          "event_id",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "SecuritySettingChangeResponse": {
         "required": [
@@ -1432,6 +2401,34 @@
         },
         "additionalProperties": false,
         "description": "Настройки доступа."
+      },
+      "TokenTotals": {
+        "required": [
+          "cache_creation",
+          "cache_read",
+          "input",
+          "output"
+        ],
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "output": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cache_creation": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cache_read": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
       },
       "TwoFactorCodeRequest": {
         "required": [
@@ -1575,12 +2572,20 @@
   },
   "tags": [
     {
+      "name": "Agents",
+      "description": "Устройства и коды регистрации. Администратор видит все агенты и может выдать код любому пользователю;\r\nостальные видят только свои устройства и могут получить код для себя."
+    },
+    {
       "name": "Auth",
       "description": "Вход и текущий пользователь. Аутентификация — cookie; токенов в JS нет."
     },
     {
       "name": "Dashboard",
-      "description": "Сводка для главного экрана. Пока реальных проектов и стадий нет — нули; этап 02 их заполнит."
+      "description": "Сводка для главного экрана: пользователи, проекты, стадии и агенты онлайн."
+    },
+    {
+      "name": "Ingest",
+      "description": "Ingestion API агента: регистрация, конфигурация, батчи, здоровье и сверка."
     },
     {
       "name": "SecuritySettings",

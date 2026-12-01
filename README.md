@@ -6,12 +6,15 @@
 
 **Этап 00 — каркас и вход:** принят (30.11.2026).
 **Фикс 01.12 — второй фактор в настройках:** принят (01.12.2026).
-**Дальше:** этап 01 — harness-агент.
+**Этап 01 — harness MVP:** реализован, ждёт приёмки (01.12.2026).
+**Дальше:** этап 02 — проекты и стадии.
 
 - ТЗ — [`docs/TZ.md`](docs/TZ.md)
 - Контракт harness-агента — [`docs/HARNESS_CONTRACT.md`](docs/HARNESS_CONTRACT.md)
 - Этап 00 — [`docs/stages/00-karkas.md`](docs/stages/00-karkas.md)
+- Этап 01 — [`docs/stages/01-harness.md`](docs/stages/01-harness.md)
 - Настройка второго фактора — [`docs/stages/fix-0112-2fa-nastroika.md`](docs/stages/fix-0112-2fa-nastroika.md)
+- Агент — [`agent/README.md`](agent/README.md)
 
 ## Быстрый старт
 
@@ -45,6 +48,22 @@ docker compose exec api dotnet DevPlan.Api.dll security two-factor off
 docker compose exec api dotnet DevPlan.Api.dll security two-factor on
 ```
 
+### Агент
+
+1. Получите одноразовый код: «Агенты» → «Получить код» или
+   `docker compose exec api dotnet DevPlan.Api.dll agents enrollment admin`.
+2. Скопируйте [`agent/devplan.example.yaml`](agent/devplan.example.yaml) в `devplan.yaml` и укажите репозитории.
+3. Зарегистрируйте и запустите агент:
+
+```powershell
+dotnet run --project agent/src/DevPlan.Agent -- enroll --config devplan.yaml --code "dp_enroll_..."
+dotnet run --project agent/src/DevPlan.Agent -- run --config devplan.yaml
+dotnet run --project agent/src/DevPlan.Agent -- doctor --config devplan.yaml
+```
+
+Агент читает только метаданные Claude Code и git; промпты, код и diff не передаются. Офлайн-очередь —
+`.devplan/spool.db`, токен — DPAPI. Подробности и команды — [`agent/README.md`](agent/README.md).
+
 ## Локальная разработка
 
 ```powershell
@@ -54,8 +73,13 @@ dotnet build DevPlan.slnx
 dotnet test --project tests/DevPlan.UnitTests
 dotnet test --project tests/DevPlan.IntegrationTests
 
+# агент
+cd ../agent
+dotnet build DevPlan.Agent.slnx
+dotnet test --project tests/DevPlan.Agent.Tests/DevPlan.Agent.Tests.csproj
+
 # фронтенд
-cd frontend
+cd ../frontend
 npm ci
 npm run typecheck
 npm run lint
@@ -89,10 +113,13 @@ dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-proje
 - вход по логину и паролю, TOTP, коды восстановления; администратор может выключить TOTP для всех;
 - роли: администратор, руководитель, тимлид, разработчик, наблюдатель;
 - администратор создаёт пользователей, блокирует их и сбрасывает второй фактор;
+- агент сбора: регистрация по коду, сессии/ходы, heartbeat, коммиты, офлайн-очередь, сверка с `claude-usage.ps1`;
+- экран «Агенты» и счётчик агентов онлайн;
 - обзор и заглушки будущих разделов;
 - OpenAPI, health, миграции, Docker Compose;
-- тесты бэкенда и фронтенда, проверка контракта.
+- тесты бэкенда, агента и фронтенда, проверка контракта.
 
 ## Дальше
 
-1. Этап 01 — harness-агент: сбор сессий Claude Code, токенов и коммитов, офлайн-буфер, сверка с `claude-usage.ps1`.
+1. Приёмка этапа 01.
+2. Этап 02 — проекты и стадии: CRUD, привязка репозиториев, распознавание веток, unmapped, коммиты.

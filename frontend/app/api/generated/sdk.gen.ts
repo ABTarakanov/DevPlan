@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
+import type { GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,28 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * Список агентов: администратор — все, остальные — только свои.
+ */
+export const getAgents = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1AgentsData, ThrowOnError>): RequestResult<GetApiV1AgentsResponses, GetApiV1AgentsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1AgentsResponses, GetApiV1AgentsErrors, ThrowOnError>({ url: '/api/v1/agents', ...options });
+
+/**
+ * Одноразовый код регистрации агента. Без user_id — для себя; администратор может указать пользователя.
+ */
+export const postAgentsEnrollmentCodes = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1AgentsEnrollmentCodesData, ThrowOnError>): RequestResult<PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AgentsEnrollmentCodesErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AgentsEnrollmentCodesErrors, ThrowOnError>({
+    url: '/api/v1/agents/enrollment-codes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Отозвать агент и все его токены. После отзыва агент получает 401.
+ */
+export const postAgentsByIdRevoke = <ThrowOnError extends boolean = false>(options: Options<PostApiV1AgentsByIdRevokeData, ThrowOnError>): RequestResult<PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsByIdRevokeErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsByIdRevokeErrors, ThrowOnError>({ url: '/api/v1/agents/{id}/revoke', ...options });
 
 /**
  * Шаг 1 входа: логин и пароль.
@@ -57,6 +79,45 @@ export const postAuthPassword = <ThrowOnError extends boolean = false>(options?:
 });
 
 export const getDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1DashboardData, ThrowOnError>): RequestResult<GetApiV1DashboardResponses, GetApiV1DashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1DashboardResponses, GetApiV1DashboardErrors, ThrowOnError>({ url: '/api/v1/dashboard', ...options });
+
+/**
+ * Обмен одноразового кода на токен агента.
+ */
+export const postIngestV1Enroll = <ThrowOnError extends boolean = false>(options?: Options<PostIngestV1EnrollData, ThrowOnError>): RequestResult<PostIngestV1EnrollResponses, PostIngestV1EnrollErrors, ThrowOnError> => (options?.client ?? client).post<PostIngestV1EnrollResponses, PostIngestV1EnrollErrors, ThrowOnError>({
+    url: '/ingest/v1/enroll',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Конфигурация агента: интервалы, пороги, приватность и проекты.
+ */
+export const getIngestV1Config = <ThrowOnError extends boolean = false>(options?: Options<GetIngestV1ConfigData, ThrowOnError>): RequestResult<GetIngestV1ConfigResponses, GetIngestV1ConfigErrors, ThrowOnError> => (options?.client ?? client).get<GetIngestV1ConfigResponses, GetIngestV1ConfigErrors, ThrowOnError>({ url: '/ingest/v1/config', ...options });
+
+/**
+ * Батч событий. 202 — батч принят, часть событий может быть отклонена.
+ */
+export const postIngestV1Batches = <ThrowOnError extends boolean = false>(options?: Options<PostIngestV1BatchesData, ThrowOnError>): RequestResult<PostIngestV1BatchesResponses, PostIngestV1BatchesErrors, ThrowOnError> => (options?.client ?? client).post<PostIngestV1BatchesResponses, PostIngestV1BatchesErrors, ThrowOnError>({
+    url: '/ingest/v1/batches',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Доступность сервиса и время сервера для агента.
+ */
+export const getIngestV1Health = <ThrowOnError extends boolean = false>(options?: Options<GetIngestV1HealthData, ThrowOnError>): RequestResult<GetIngestV1HealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetIngestV1HealthResponses, unknown, ThrowOnError>({ url: '/ingest/v1/health', ...options });
+
+/**
+ * Серверные итоги по ветке и периоду для команды `devplan reconcile`.
+ */
+export const getIngestV1Reconciliation = <ThrowOnError extends boolean = false>(options?: Options<GetIngestV1ReconciliationData, ThrowOnError>): RequestResult<GetIngestV1ReconciliationResponses, GetIngestV1ReconciliationErrors, ThrowOnError> => (options?.client ?? client).get<GetIngestV1ReconciliationResponses, GetIngestV1ReconciliationErrors, ThrowOnError>({ url: '/ingest/v1/reconciliation', ...options });
 
 /**
  * Настройки доступа.

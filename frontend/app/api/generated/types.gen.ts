@@ -4,6 +4,76 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * Конфигурация агента с сервера.
+ */
+export type AgentConfigResponse = {
+    schema_version: string;
+    agent_id: string;
+    heartbeat_interval_seconds: number;
+    snapshot_interval_seconds: number;
+    idle_gap_seconds: number;
+    break_gap_seconds: number;
+    batch_max_events: number;
+    batch_max_bytes: number;
+    min_agent_version: string;
+    privacy: PrivacyResponse;
+    projects: Array<AgentProjectResponse>;
+    server_time: string;
+};
+
+/**
+ * Агент в списке рабочего места. Токен показывается только префиксом.
+ */
+export type AgentListItem = {
+    id: string;
+    user_id: string;
+    user_name: string;
+    display_name: string;
+    machine_name: string;
+    machine_id: string;
+    os: string;
+    version: string;
+    status: string;
+    last_seen_at?: string | null;
+    last_heartbeat_at?: string | null;
+    created_at: string;
+    token_prefix?: string | null;
+};
+
+/**
+ * Проект и шаблоны веток; на этапе 01 список пуст — проекты появятся на этапе 02.
+ */
+export type AgentProjectResponse = {
+    project_key: string;
+    repository_url: string;
+    stage_pattern: string;
+    fix_pattern: string;
+};
+
+/**
+ * Батч событий.
+ */
+export type BatchRequest = {
+    schema_version: string;
+    batch_id: string;
+    agent_id: string;
+    sent_at: string;
+    events: Array<EventEnvelope>;
+};
+
+/**
+ * Ответ на батч: 202 даже при частично отклонённых событиях.
+ */
+export type BatchResponse = {
+    batch_id: string;
+    received_at: string;
+    accepted: number;
+    duplicates: number;
+    rejected: Array<RejectedEvent>;
+    server_time: string;
+};
+
 export type ChangePasswordRequest = {
     CurrentPassword: string;
     NewPassword: string;
@@ -63,6 +133,58 @@ export type DashboardResponse = {
 };
 
 /**
+ * Запрос кода регистрации для администратора; без UserId — для себя.
+ */
+export type EnrollmentCodeRequest = {
+    user_id?: string | null;
+};
+
+export type EnrollmentCodeResponse = {
+    code: string;
+    expires_at: string;
+};
+
+/**
+ * Регистрация агента по одноразовому коду.
+ */
+export type EnrollmentRequest = {
+    enrollment_token: string;
+    machine_id: string;
+    machine_name: string;
+    os: string;
+    agent_version: string;
+    timezone: string;
+};
+
+/**
+ * Ответ регистрации: токен показывается один раз.
+ */
+export type EnrollmentResponse = {
+    agent_id: string;
+    agent_token: string;
+    token_expires_at: string;
+    /**
+     * Конфигурация агента с сервера.
+     */
+    config: AgentConfigResponse;
+};
+
+/**
+ * Конверт события.
+ */
+export type EventEnvelope = {
+    event_id: string;
+    type: string;
+    occurred_at: string;
+    payload: unknown;
+};
+
+export type IngestHealthResponse = {
+    status: string;
+    server_time: string;
+};
+
+/**
  * Следующий шаг входа.
  */
 export type LoginNextStep = 'Done' | 'TwoFactorCode' | 'TwoFactorSetup';
@@ -82,6 +204,12 @@ export type LoginResponse = {
     Next: LoginNextStep;
 };
 
+export type PrivacyResponse = {
+    send_commit_subject: boolean;
+    send_commit_author: boolean;
+    send_tool_names: boolean;
+};
+
 export type ProblemDetails = {
     type?: string | null;
     title?: string | null;
@@ -92,10 +220,31 @@ export type ProblemDetails = {
 };
 
 /**
+ * Сверка локальных и серверных итогов по ветке и периоду.
+ */
+export type ReconciliationResponse = {
+    branch: string;
+    from: string;
+    to: string;
+    sessions: number;
+    turns: number;
+    active_seconds: number;
+    wait_seconds: number;
+    break_seconds: number;
+    tokens: TokenTotals;
+};
+
+/**
  * Коды восстановления выдаются один раз.
  */
 export type RecoveryCodesResponse = {
     RecoveryCodes: Array<string>;
+};
+
+export type RejectedEvent = {
+    event_id: string;
+    code: string;
+    message: string;
 };
 
 /**
@@ -154,6 +303,13 @@ export type SecuritySettingsResponse = {
     DevelopmentEnvironment: boolean;
 };
 
+export type TokenTotals = {
+    input: number;
+    output: number;
+    cache_creation: number;
+    cache_read: number;
+};
+
 /**
  * Код приложения-аутентификатора или код восстановления.
  */
@@ -202,6 +358,106 @@ export type ValidationProblemDetails = {
     };
     [key: string]: unknown;
 };
+
+export type GetApiV1AgentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/agents';
+};
+
+export type GetApiV1AgentsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1AgentsError = GetApiV1AgentsErrors[keyof GetApiV1AgentsErrors];
+
+export type GetApiV1AgentsResponses = {
+    /**
+     * OK
+     */
+    200: Array<AgentListItem>;
+};
+
+export type GetApiV1AgentsResponse = GetApiV1AgentsResponses[keyof GetApiV1AgentsResponses];
+
+export type PostApiV1AgentsEnrollmentCodesData = {
+    /**
+     * Запрос кода регистрации для администратора; без UserId — для себя.
+     */
+    body?: EnrollmentCodeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/agents/enrollment-codes';
+};
+
+export type PostApiV1AgentsEnrollmentCodesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1AgentsEnrollmentCodesError = PostApiV1AgentsEnrollmentCodesErrors[keyof PostApiV1AgentsEnrollmentCodesErrors];
+
+export type PostApiV1AgentsEnrollmentCodesResponses = {
+    /**
+     * OK
+     */
+    200: EnrollmentCodeResponse;
+};
+
+export type PostApiV1AgentsEnrollmentCodesResponse = PostApiV1AgentsEnrollmentCodesResponses[keyof PostApiV1AgentsEnrollmentCodesResponses];
+
+export type PostApiV1AgentsByIdRevokeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/agents/{id}/revoke';
+};
+
+export type PostApiV1AgentsByIdRevokeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1AgentsByIdRevokeError = PostApiV1AgentsByIdRevokeErrors[keyof PostApiV1AgentsByIdRevokeErrors];
+
+export type PostApiV1AgentsByIdRevokeResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1AgentsByIdRevokeResponse = PostApiV1AgentsByIdRevokeResponses[keyof PostApiV1AgentsByIdRevokeResponses];
 
 export type PostApiV1AuthLoginData = {
     /**
@@ -337,6 +593,160 @@ export type GetApiV1DashboardResponses = {
 };
 
 export type GetApiV1DashboardResponse = GetApiV1DashboardResponses[keyof GetApiV1DashboardResponses];
+
+export type PostIngestV1EnrollData = {
+    /**
+     * Регистрация агента по одноразовому коду.
+     */
+    body?: EnrollmentRequest;
+    path?: never;
+    query?: never;
+    url: '/ingest/v1/enroll';
+};
+
+export type PostIngestV1EnrollErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Gone
+     */
+    410: ProblemDetails;
+};
+
+export type PostIngestV1EnrollError = PostIngestV1EnrollErrors[keyof PostIngestV1EnrollErrors];
+
+export type PostIngestV1EnrollResponses = {
+    /**
+     * Created
+     */
+    201: EnrollmentResponse;
+};
+
+export type PostIngestV1EnrollResponse = PostIngestV1EnrollResponses[keyof PostIngestV1EnrollResponses];
+
+export type GetIngestV1ConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/ingest/v1/config';
+};
+
+export type GetIngestV1ConfigErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+};
+
+export type GetIngestV1ConfigError = GetIngestV1ConfigErrors[keyof GetIngestV1ConfigErrors];
+
+export type GetIngestV1ConfigResponses = {
+    /**
+     * OK
+     */
+    200: AgentConfigResponse;
+};
+
+export type GetIngestV1ConfigResponse = GetIngestV1ConfigResponses[keyof GetIngestV1ConfigResponses];
+
+export type PostIngestV1BatchesData = {
+    /**
+     * Батч событий.
+     */
+    body?: BatchRequest;
+    path?: never;
+    query?: never;
+    url: '/ingest/v1/batches';
+};
+
+export type PostIngestV1BatchesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Content Too Large
+     */
+    413: ProblemDetails;
+    /**
+     * Unprocessable Content
+     */
+    422: ProblemDetails;
+};
+
+export type PostIngestV1BatchesError = PostIngestV1BatchesErrors[keyof PostIngestV1BatchesErrors];
+
+export type PostIngestV1BatchesResponses = {
+    /**
+     * Accepted
+     */
+    202: BatchResponse;
+};
+
+export type PostIngestV1BatchesResponse = PostIngestV1BatchesResponses[keyof PostIngestV1BatchesResponses];
+
+export type GetIngestV1HealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/ingest/v1/health';
+};
+
+export type GetIngestV1HealthResponses = {
+    /**
+     * OK
+     */
+    200: IngestHealthResponse;
+};
+
+export type GetIngestV1HealthResponse = GetIngestV1HealthResponses[keyof GetIngestV1HealthResponses];
+
+export type GetIngestV1ReconciliationData = {
+    body?: never;
+    path?: never;
+    query?: {
+        branch?: string;
+        from?: string;
+        to?: string;
+    };
+    url: '/ingest/v1/reconciliation';
+};
+
+export type GetIngestV1ReconciliationErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+};
+
+export type GetIngestV1ReconciliationError = GetIngestV1ReconciliationErrors[keyof GetIngestV1ReconciliationErrors];
+
+export type GetIngestV1ReconciliationResponses = {
+    /**
+     * OK
+     */
+    200: ReconciliationResponse;
+};
+
+export type GetIngestV1ReconciliationResponse = GetIngestV1ReconciliationResponses[keyof GetIngestV1ReconciliationResponses];
 
 export type GetApiV1SettingsSecurityData = {
     body?: never;

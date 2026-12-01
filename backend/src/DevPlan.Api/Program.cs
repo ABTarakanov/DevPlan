@@ -1,6 +1,7 @@
 using DevPlan.Api.Auth;
 using DevPlan.Api.Contract;
 using DevPlan.Api.Health;
+using DevPlan.Api.Ingest;
 using DevPlan.Api.Security;
 using DevPlan.Api.Users;
 using DevPlan.Infrastructure.Data;
@@ -16,8 +17,9 @@ using NLog.Web;
 var openApiOutput = OpenApiDocumentFile.OutputPath(args);
 var isUserCommand = UserCommands.IsCommand(args);
 var isSecurityCommand = SecurityCommands.IsCommand(args);
+var isAgentCommand = AgentCommands.IsCommand(args);
 
-var builder = WebApplication.CreateBuilder(openApiOutput is null && !isUserCommand && !isSecurityCommand ? args : []);
+var builder = WebApplication.CreateBuilder(openApiOutput is null && !isUserCommand && !isSecurityCommand && !isAgentCommand ? args : []);
 
 builder.Logging.ClearProviders();
 builder.Host.UseNLog();
@@ -35,6 +37,7 @@ else if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDevPlanDatabase(connectionString);
 builder.Services.AddDevPlanAuth(builder.Configuration);
+builder.Services.AddHarnessIngest(builder.Configuration);
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 builder.Services.AddApiContract();
 
@@ -56,6 +59,11 @@ if (isSecurityCommand)
     return await SecurityCommands.RunAsync(app.Services, args, new SystemConsoleIo());
 }
 
+if (isAgentCommand)
+{
+    return await AgentCommands.RunAsync(app.Services, args, new SystemConsoleIo());
+}
+
 if (app.Environment.IsDevelopment())
 {
     await using var scope = app.Services.CreateAsyncScope();
@@ -67,6 +75,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponse.WriteAsync }).AllowAnonymous();
 app.MapControllers();

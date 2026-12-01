@@ -1,3 +1,4 @@
+using DevPlan.Domain.Harness;
 using DevPlan.Domain.Organizations;
 using DevPlan.Domain.Security;
 using DevPlan.Domain.Users;
@@ -28,6 +29,28 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<SecuritySetting> SecuritySettings => Set<SecuritySetting>();
 
     public DbSet<SecuritySettingChange> SecuritySettingChanges => Set<SecuritySettingChange>();
+
+    public DbSet<Agent> Agents => Set<Agent>();
+
+    public DbSet<AgentToken> AgentTokens => Set<AgentToken>();
+
+    public DbSet<EnrollmentToken> EnrollmentTokens => Set<EnrollmentToken>();
+
+    public DbSet<IngestBatch> IngestBatches => Set<IngestBatch>();
+
+    public DbSet<IngestEvent> IngestEvents => Set<IngestEvent>();
+
+    public DbSet<WorkSession> WorkSessions => Set<WorkSession>();
+
+    public DbSet<WorkTurn> WorkTurns => Set<WorkTurn>();
+
+    public DbSet<WorkSessionBranchToken> WorkSessionBranchTokens => Set<WorkSessionBranchToken>();
+
+    public DbSet<Commit> Commits => Set<Commit>();
+
+    public DbSet<AgentError> AgentErrors => Set<AgentError>();
+
+    public DbSet<UsageReconciliation> UsageReconciliations => Set<UsageReconciliation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -99,6 +122,180 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
                 .HasForeignKey(c => c.ChangedBy)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("fk_security_setting_changes_users_changed_by");
+        });
+
+        builder.Entity<Agent>(agent =>
+        {
+            agent.ToTable("agents");
+            agent.HasKey(a => a.Id);
+            agent.Property(a => a.MachineId).HasMaxLength(Agent.MachineIdMaxLength).IsRequired();
+            agent.Property(a => a.Name).HasMaxLength(Agent.NameMaxLength).IsRequired();
+            agent.Property(a => a.Os).HasMaxLength(Agent.OsMaxLength).IsRequired();
+            agent.Property(a => a.Version).HasMaxLength(Agent.VersionMaxLength).IsRequired();
+            agent.Property(a => a.TimeZone).HasMaxLength(Agent.TimeZoneMaxLength).IsRequired();
+            agent.Property(a => a.LastStatus).HasMaxLength(Agent.StatusMaxLength).IsRequired();
+            agent.Property(a => a.Status).HasConversion<string>().HasMaxLength(Agent.StatusMaxLength);
+            agent.HasIndex(a => a.UserId);
+            agent.HasIndex(a => a.LastSeenAt);
+            agent.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<AgentToken>(token =>
+        {
+            token.ToTable("agent_tokens");
+            token.HasKey(t => t.Id);
+            token.Property(t => t.TokenPrefix).HasMaxLength(AgentToken.PrefixMaxLength).IsRequired();
+            token.Property(t => t.TokenHash).HasMaxLength(AgentToken.HashMaxLength).IsRequired();
+            token.Property(t => t.Scopes).HasMaxLength(AgentToken.ScopesMaxLength).IsRequired();
+            token.HasIndex(t => t.TokenHash).IsUnique();
+            token.HasOne(t => t.Agent)
+                .WithMany()
+                .HasForeignKey(t => t.AgentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<EnrollmentToken>(token =>
+        {
+            token.ToTable("enrollment_tokens");
+            token.HasKey(t => t.Id);
+            token.Property(t => t.TokenHash).HasMaxLength(EnrollmentToken.HashMaxLength).IsRequired();
+            token.HasIndex(t => t.TokenHash).IsUnique();
+            token.HasIndex(t => t.ExpiresAt);
+            token.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(t => t.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<IngestBatch>(batch =>
+        {
+            batch.ToTable("ingest_batches");
+            batch.HasKey(b => b.Id);
+            batch.Property(b => b.BatchId).HasMaxLength(IngestBatch.BatchIdMaxLength).IsRequired();
+            batch.Property(b => b.Status).HasMaxLength(IngestBatch.StatusMaxLength).IsRequired();
+            batch.Property(b => b.ResponseJson).IsRequired();
+            batch.HasIndex(b => new { b.AgentId, b.BatchId }).IsUnique();
+            batch.HasIndex(b => b.ReceivedAt);
+        });
+
+        builder.Entity<IngestEvent>(item =>
+        {
+            item.ToTable("ingest_events");
+            item.HasKey(e => e.Id);
+            item.Property(e => e.EventId).HasMaxLength(IngestEvent.EventIdMaxLength).IsRequired();
+            item.Property(e => e.Type).HasMaxLength(IngestEvent.TypeMaxLength).IsRequired();
+            item.Property(e => e.BatchId).HasMaxLength(IngestBatch.BatchIdMaxLength).IsRequired();
+            item.Property(e => e.Status).HasMaxLength(IngestBatch.StatusMaxLength).IsRequired();
+            item.Property(e => e.ErrorCode).HasMaxLength(IngestEvent.ErrorCodeMaxLength);
+            item.Property(e => e.ErrorMessage).HasMaxLength(IngestEvent.ErrorMessageMaxLength);
+            item.HasIndex(e => new { e.AgentId, e.EventId }).IsUnique();
+            item.HasIndex(e => e.OccurredAt);
+        });
+
+        builder.Entity<WorkSession>(session =>
+        {
+            session.ToTable("work_sessions");
+            session.HasKey(s => s.Id);
+            session.Property(s => s.ExternalSessionId).HasMaxLength(WorkSession.ExternalIdMaxLength).IsRequired();
+            session.Property(s => s.ProjectKey).HasMaxLength(WorkSession.ProjectKeyMaxLength).IsRequired();
+            session.Property(s => s.RepositoryUrl).HasMaxLength(WorkSession.RepositoryUrlMaxLength).IsRequired();
+            session.Property(s => s.TimeZone).HasMaxLength(WorkSession.TimeZoneMaxLength).IsRequired();
+            session.Property(s => s.AgentVersion).HasMaxLength(Agent.VersionMaxLength).IsRequired();
+            session.Property(s => s.PayloadHash).HasMaxLength(WorkSession.HashMaxLength).IsRequired();
+            session.HasIndex(s => new { s.AgentId, s.ExternalSessionId }).IsUnique();
+            session.HasIndex(s => s.StartedAt);
+            session.HasIndex(s => new { s.ProjectKey, s.StartedAt });
+            session.HasOne<Agent>()
+                .WithMany()
+                .HasForeignKey(s => s.AgentId)
+                .OnDelete(DeleteBehavior.Cascade);
+            session.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<WorkTurn>(turn =>
+        {
+            turn.ToTable("work_turns");
+            turn.HasKey(t => t.Id);
+            turn.Property(t => t.TurnId).HasMaxLength(WorkTurn.TurnIdMaxLength).IsRequired();
+            turn.Property(t => t.Branch).HasMaxLength(WorkTurn.BranchMaxLength);
+            turn.Property(t => t.StageKey).HasMaxLength(WorkTurn.StageKeyMaxLength);
+            turn.Property(t => t.Model).HasMaxLength(WorkTurn.ModelMaxLength).IsRequired();
+            turn.Property(t => t.ToolNamesJson).HasMaxLength(WorkTurn.ToolNamesMaxLength);
+            turn.HasIndex(t => new { t.SessionId, t.TurnId }).IsUnique();
+            turn.HasIndex(t => new { t.StageKey, t.StartedAt });
+            turn.HasOne<WorkSession>()
+                .WithMany(s => s.Turns)
+                .HasForeignKey(t => t.SessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<WorkSessionBranchToken>(token =>
+        {
+            token.ToTable("work_session_branch_tokens");
+            token.HasKey(t => t.Id);
+            token.Property(t => t.Branch).HasMaxLength(WorkSessionBranchToken.BranchMaxLength).IsRequired();
+            token.HasIndex(t => new { t.SessionId, t.Branch }).IsUnique();
+            token.HasIndex(t => t.Branch);
+            token.HasOne<WorkSession>()
+                .WithMany(s => s.BranchTokens)
+                .HasForeignKey(t => t.SessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Commit>(commit =>
+        {
+            commit.ToTable("commits");
+            commit.HasKey(c => c.Id);
+            commit.Property(c => c.ProjectKey).HasMaxLength(Commit.ProjectKeyMaxLength).IsRequired();
+            commit.Property(c => c.RepositoryUrl).HasMaxLength(Commit.RepositoryUrlMaxLength).IsRequired();
+            commit.Property(c => c.Sha).HasMaxLength(Commit.ShaMaxLength).IsRequired();
+            commit.Property(c => c.Branch).HasMaxLength(Commit.BranchMaxLength);
+            commit.Property(c => c.AuthorEmail).HasMaxLength(Commit.AuthorMaxLength);
+            commit.Property(c => c.Subject).HasMaxLength(Commit.SubjectMaxLength);
+            commit.HasIndex(c => new { c.ProjectKey, c.Sha }).IsUnique();
+            commit.HasIndex(c => c.CommittedAt);
+            commit.HasOne<Agent>()
+                .WithMany()
+                .HasForeignKey(c => c.AgentId)
+                .OnDelete(DeleteBehavior.Cascade);
+            commit.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<AgentError>(error =>
+        {
+            error.ToTable("agent_errors");
+            error.HasKey(e => e.Id);
+            error.Property(e => e.EventId).HasMaxLength(AgentError.EventIdMaxLength).IsRequired();
+            error.Property(e => e.Code).HasMaxLength(AgentError.CodeMaxLength).IsRequired();
+            error.Property(e => e.Message).HasMaxLength(AgentError.MessageMaxLength).IsRequired();
+            error.HasIndex(e => new { e.AgentId, e.OccurredAt });
+            error.HasOne<Agent>()
+                .WithMany()
+                .HasForeignKey(e => e.AgentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<UsageReconciliation>(usage =>
+        {
+            usage.ToTable("usage_reconciliations");
+            usage.HasKey(u => u.Id);
+            usage.Property(u => u.ProjectKey).HasMaxLength(UsageReconciliation.ProjectKeyMaxLength).IsRequired();
+            usage.Property(u => u.Branch).HasMaxLength(UsageReconciliation.BranchMaxLength);
+            usage.Property(u => u.Source).HasMaxLength(UsageReconciliation.SourceMaxLength).IsRequired();
+            usage.HasIndex(u => new { u.AgentId, u.Date });
+            usage.HasOne<Agent>()
+                .WithMany()
+                .HasForeignKey(u => u.AgentId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");

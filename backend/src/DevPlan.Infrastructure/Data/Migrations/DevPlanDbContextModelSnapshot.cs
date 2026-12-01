@@ -22,6 +22,842 @@ namespace DevPlan.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("DevPlan.Domain.Harness.Agent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("LastHeartbeatAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_heartbeat_at");
+
+                    b.Property<DateTimeOffset?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("LastStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("last_status");
+
+                    b.Property<string>("MachineId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("machine_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Os")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("os");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("time_zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_agents");
+
+                    b.HasIndex("LastSeenAt")
+                        .HasDatabaseName("ix_agents_last_seen_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_agents_user_id");
+
+                    b.ToTable("agents", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.AgentError", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("ContextJson")
+                        .HasColumnType("text")
+                        .HasColumnName("context_json");
+
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("event_id");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("message");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_agent_errors");
+
+                    b.HasIndex("AgentId", "OccurredAt")
+                        .HasDatabaseName("ix_agent_errors_agent_id_occurred_at");
+
+                    b.ToTable("agent_errors", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.AgentToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("Scopes")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("scopes");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<string>("TokenPrefix")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("token_prefix");
+
+                    b.HasKey("Id")
+                        .HasName("pk_agent_tokens");
+
+                    b.HasIndex("AgentId")
+                        .HasDatabaseName("ix_agent_tokens_agent_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_agent_tokens_token_hash");
+
+                    b.ToTable("agent_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.Commit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<string>("AuthorEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("author_email");
+
+                    b.Property<string>("Branch")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("branch");
+
+                    b.Property<DateTimeOffset>("CommittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("committed_at");
+
+                    b.Property<int>("Deletions")
+                        .HasColumnType("integer")
+                        .HasColumnName("deletions");
+
+                    b.Property<int>("FilesChanged")
+                        .HasColumnType("integer")
+                        .HasColumnName("files_changed");
+
+                    b.Property<int>("Insertions")
+                        .HasColumnType("integer")
+                        .HasColumnName("insertions");
+
+                    b.Property<string>("ProjectKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("project_key");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("RepositoryUrl")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("repository_url");
+
+                    b.Property<string>("Sha")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("subject");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_commits");
+
+                    b.HasIndex("AgentId")
+                        .HasDatabaseName("ix_commits_agent_id");
+
+                    b.HasIndex("CommittedAt")
+                        .HasDatabaseName("ix_commits_committed_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_commits_user_id");
+
+                    b.HasIndex("ProjectKey", "Sha")
+                        .IsUnique()
+                        .HasDatabaseName("ix_commits_project_key_sha");
+
+                    b.ToTable("commits", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.EnrollmentToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.Property<Guid?>("UsedByAgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("used_by_agent_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_enrollment_tokens");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_enrollment_tokens_expires_at");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_enrollment_tokens_token_hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_enrollment_tokens_user_id");
+
+                    b.ToTable("enrollment_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.IngestBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AcceptedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("accepted_count");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<string>("BatchId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("batch_id");
+
+                    b.Property<int>("DuplicateCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("duplicate_count");
+
+                    b.Property<int>("EventsCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("events_count");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<int>("RejectedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("rejected_count");
+
+                    b.Property<string>("ResponseJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("response_json");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ingest_batches");
+
+                    b.HasIndex("ReceivedAt")
+                        .HasDatabaseName("ix_ingest_batches_received_at");
+
+                    b.HasIndex("AgentId", "BatchId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ingest_batches_agent_id_batch_id");
+
+                    b.ToTable("ingest_batches", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.IngestEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<string>("BatchId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("batch_id");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("error_message");
+
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("event_id");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ingest_events");
+
+                    b.HasIndex("OccurredAt")
+                        .HasDatabaseName("ix_ingest_events_occurred_at");
+
+                    b.HasIndex("AgentId", "EventId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ingest_events_agent_id_event_id");
+
+                    b.ToTable("ingest_events", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.UsageReconciliation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("ActiveSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("active_seconds");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<string>("Branch")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("branch");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<string>("ProjectKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("project_key");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<int>("Sessions")
+                        .HasColumnType("integer")
+                        .HasColumnName("sessions");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("source");
+
+                    b.Property<long>("TokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_creation");
+
+                    b.Property<long>("TokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_read");
+
+                    b.Property<long>("TokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_input");
+
+                    b.Property<long>("TokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_output");
+
+                    b.Property<int>("Turns")
+                        .HasColumnType("integer")
+                        .HasColumnName("turns");
+
+                    b.HasKey("Id")
+                        .HasName("pk_usage_reconciliations");
+
+                    b.HasIndex("AgentId", "Date")
+                        .HasDatabaseName("ix_usage_reconciliations_agent_id_date");
+
+                    b.ToTable("usage_reconciliations", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("ActiveSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("active_seconds");
+
+                    b.Property<Guid>("AgentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agent_id");
+
+                    b.Property<string>("AgentVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("agent_version");
+
+                    b.Property<double>("BreakSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("break_seconds");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("ExternalSessionId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("external_session_id");
+
+                    b.Property<bool>("IsFinal")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_final");
+
+                    b.Property<string>("ModelsJson")
+                        .HasColumnType("text")
+                        .HasColumnName("models_json");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("payload_hash");
+
+                    b.Property<string>("ProjectKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("project_key");
+
+                    b.Property<string>("RepositoryUrl")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("repository_url");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<long>("SubagentTokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_cache_creation");
+
+                    b.Property<long>("SubagentTokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_cache_read");
+
+                    b.Property<long>("SubagentTokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_input");
+
+                    b.Property<long>("SubagentTokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_output");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("time_zone");
+
+                    b.Property<long>("TokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_creation");
+
+                    b.Property<long>("TokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_read");
+
+                    b.Property<long>("TokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_input");
+
+                    b.Property<long>("TokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_output");
+
+                    b.Property<int>("TurnCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("turn_count");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<double>("WaitSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("wait_seconds");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_sessions");
+
+                    b.HasIndex("StartedAt")
+                        .HasDatabaseName("ix_work_sessions_started_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_work_sessions_user_id");
+
+                    b.HasIndex("AgentId", "ExternalSessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_sessions_agent_id_external_session_id");
+
+                    b.HasIndex("ProjectKey", "StartedAt")
+                        .HasDatabaseName("ix_work_sessions_project_key_started_at");
+
+                    b.ToTable("work_sessions", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkSessionBranchToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Branch")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("branch");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<long>("SubagentTokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_cache_creation");
+
+                    b.Property<long>("SubagentTokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_cache_read");
+
+                    b.Property<long>("SubagentTokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_input");
+
+                    b.Property<long>("SubagentTokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("subagent_tokens_output");
+
+                    b.Property<long>("TokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_creation");
+
+                    b.Property<long>("TokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_read");
+
+                    b.Property<long>("TokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_input");
+
+                    b.Property<long>("TokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_output");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_session_branch_tokens");
+
+                    b.HasIndex("Branch")
+                        .HasDatabaseName("ix_work_session_branch_tokens_branch");
+
+                    b.HasIndex("SessionId", "Branch")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_session_branch_tokens_session_id_branch");
+
+                    b.ToTable("work_session_branch_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkTurn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("ActiveSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("active_seconds");
+
+                    b.Property<string>("Branch")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("branch");
+
+                    b.Property<double>("BreakBeforeSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("break_before_seconds");
+
+                    b.Property<double>("BreakSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("break_seconds");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<bool>("IsSubagent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_subagent");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("model");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("StageKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("stage_key");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<long>("TokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_creation");
+
+                    b.Property<long>("TokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_read");
+
+                    b.Property<long>("TokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_input");
+
+                    b.Property<long>("TokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_output");
+
+                    b.Property<int>("ToolCalls")
+                        .HasColumnType("integer")
+                        .HasColumnName("tool_calls");
+
+                    b.Property<string>("ToolNamesJson")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("tool_names_json");
+
+                    b.Property<string>("TurnId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("turn_id");
+
+                    b.Property<double>("WaitBeforeSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("wait_before_seconds");
+
+                    b.Property<double>("WaitSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("wait_seconds");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_turns");
+
+                    b.HasIndex("SessionId", "TurnId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_turns_session_id_turn_id");
+
+                    b.HasIndex("StageKey", "StartedAt")
+                        .HasDatabaseName("ix_work_turns_stage_key_started_at");
+
+                    b.ToTable("work_turns", (string)null);
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Organizations.Organization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -443,6 +1279,112 @@ namespace DevPlan.Infrastructure.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Harness.Agent", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_agents_users_user_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.AgentError", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.Agent", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_agent_errors_agents_agent_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.AgentToken", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.Agent", "Agent")
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_agent_tokens_agents_agent_id");
+
+                    b.Navigation("Agent");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.Commit", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.Agent", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_commits_agents_agent_id");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_commits_users_user_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.EnrollmentToken", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_enrollment_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.UsageReconciliation", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.Agent", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_usage_reconciliations_agents_agent_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkSession", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.Agent", null)
+                        .WithMany()
+                        .HasForeignKey("AgentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_sessions_agents_agent_id");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_sessions_users_user_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkSessionBranchToken", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.WorkSession", null)
+                        .WithMany("BranchTokens")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_session_branch_tokens_work_sessions_session_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkTurn", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Harness.WorkSession", null)
+                        .WithMany("Turns")
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_work_turns_work_sessions_session_id");
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Security.SecuritySettingChange", b =>
                 {
                     b.HasOne("DevPlan.Domain.Users.AppUser", null)
@@ -517,6 +1459,13 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Harness.WorkSession", b =>
+                {
+                    b.Navigation("BranchTokens");
+
+                    b.Navigation("Turns");
                 });
 #pragma warning restore 612, 618
         }

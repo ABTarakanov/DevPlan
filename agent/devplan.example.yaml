@@ -1,0 +1,17 @@
+service_url: http://localhost:5081
+timezone: Europe/Moscow
+claude_projects_dir: C:\Users\<user>\.claude\projects
+repositories:
+  - path: D:\Projects\Accounting
+    project_key: accounting
+    repository_url: https://git.rscloud.ru/rbcode/rbcode-accounting.git
+    stage_pattern: "^stage/(?<key>[0-9]+[a-z]?)-"
+    fix_pattern: "^fix/(?<key>.+)$"
+spool:
+  path: .devplan/spool.db
+  max_mb: 100
+  max_days: 30
+privacy:
+  send_commit_subject: true
+  send_commit_author: true
+  send_tool_names: false

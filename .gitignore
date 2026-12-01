@@ -42,6 +42,9 @@ docker-data/
 *.backup
 *.bak
 *.sql.gz
+agent/.devplan/
+agent/devplan.yaml
+agent/dist/
 
 # ===== ОС и редакторы =====
 .DS_Store

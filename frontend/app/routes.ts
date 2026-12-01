@@ -16,6 +16,7 @@ export default [
     route("plans", "routes/plans.tsx"),
     route("workload", "routes/workload.tsx"),
     route("plan-fact", "routes/plan-fact.tsx"),
+    route("agents", "routes/agents.tsx"),
     route("settings/security", "routes/settings-security.tsx"),
     route("users", "routes/users.tsx"),
     route("profile", "routes/profile.tsx"),

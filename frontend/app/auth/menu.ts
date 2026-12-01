@@ -12,6 +12,7 @@ export function menuItems(role: UserRole): MenuItem[] {
     { to: "/plans", label: "Планы" },
     { to: "/workload", label: "Занятость" },
     { to: "/plan-fact", label: "План / факт" },
+    { to: "/agents", label: "Агенты" },
   ];
   if (role === "Admin") items.push({ to: "/users", label: "Пользователи" });
   // Второй фактор при входе — только администратор.

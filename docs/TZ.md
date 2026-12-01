@@ -570,6 +570,7 @@ eta_tokens = today + ceil(remaining_tokens / v_tokens)
 | `enrollment_tokens` | id, user_id, token_hash, expires_at, used_at | Одноразовые коды |
 | `work_sessions` | id, agent_id, user_id, external_session_id, project_id, started_at, ended_at, timezone, is_final, revision, totals | Сессии |
 | `work_turns` | id, session_id, turn_id, seq, started_at, ended_at, branch, stage_id, active_seconds, wait_seconds, break_seconds, tokens_*, model, is_subagent, tool_calls | Ходы |
+| `work_session_branch_tokens` | id, session_id, branch, tokens_*, subagent_tokens_* | Токены сессии по веткам — точная сверка по ветке |
 | `commits` | id, project_id, stage_id, sha, branch, author_user_id, committed_at, subject, files_changed, insertions, deletions, source | Коммиты |
 | `manual_time_entries` | id, user_id, project_id, stage_id, work_date, minutes, category, note, status, created_by, approved_by | Ручные отметки |
 | `absences` | id, user_id, from_date, to_date, type, minutes_per_day, note | Отсутствия |
@@ -651,6 +652,7 @@ erDiagram
 | `POST` | `/ingest/v1/enroll` | Обмен одноразового кода на токен агента |
 | `GET` | `/ingest/v1/config` | Конфигурация: интервалы, пороги, приватность, проекты |
 | `POST` | `/ingest/v1/batches` | Батч событий |
+| `GET` | `/ingest/v1/reconciliation` | Итоги по ветке и периоду для сверки агента |
 | `GET` | `/ingest/v1/health` | Проверка доступности и времени сервера |
 
 Полный контракт, схемы событий и примеры — [`HARNESS_CONTRACT.md`](HARNESS_CONTRACT.md).
