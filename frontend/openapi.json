@@ -1669,6 +1669,646 @@
         }
       }
     },
+    "/api/v1/stages/{stageId}/plans": {
+      "get": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "История версий плана стадии, от новой к старой.",
+        "parameters": [
+          {
+            "name": "stageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StagePlanDetail"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "Создать новую версию-черновик; при SourcePlanId копируется план той же стадии или проекта.",
+        "parameters": [
+          {
+            "name": "stageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStagePlanRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStagePlanRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStagePlanRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagePlanDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stages/{stageId}/plan": {
+      "get": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "Активный план стадии или null, если активная версия ещё не утверждена.",
+        "parameters": [
+          {
+            "name": "stageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagePlanDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{planId}": {
+      "get": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "Конкретная версия плана со шагами.",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagePlanDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "Сохранить черновик: полная замена полей и шагов; активные версии неизменяемы.",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStagePlanRequest"
+                  }
+                ],
+                "description": "Полная замена содержимого черновика; активные и архивные версии неизменяемы."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStagePlanRequest"
+                  }
+                ],
+                "description": "Полная замена содержимого черновика; активные и архивные версии неизменяемы."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStagePlanRequest"
+                  }
+                ],
+                "description": "Полная замена содержимого черновика; активные и архивные версии неизменяемы."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagePlanDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{planId}/activate": {
+      "post": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "Утвердить черновик. При замене активного плана причина обязательна.",
+        "parameters": [
+          {
+            "name": "planId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivateStagePlanRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivateStagePlanRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivateStagePlanRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagePlanDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/steps/{stepId}": {
+      "patch": {
+        "tags": [
+          "StagePlans"
+        ],
+        "summary": "Изменить статус шага активного плана; завершение фиксирует дату и автора.",
+        "parameters": [
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStageStepRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStageStepRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStageStepRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagePlanDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/stages": {
       "get": {
         "tags": [
@@ -3232,6 +3872,17 @@
   },
   "components": {
     "schemas": {
+      "ActivateStagePlanRequest": {
+        "type": "object",
+        "properties": {
+          "Reason": {
+            "maxLength": 1000,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "AgentConfigResponse": {
         "required": [
           "agent_id",
@@ -3697,6 +4348,76 @@
         },
         "additionalProperties": false
       },
+      "CreateStagePlanRequest": {
+        "required": [
+          "PlannedTokensBasis"
+        ],
+        "type": "object",
+        "properties": {
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedTokens": {
+            "maximum": 9.223372036854776E+18,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "PlannedTokensBasis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlannedTokensBasis"
+              }
+            ]
+          },
+          "PlannedActiveHours": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedPeopleHours": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedCalendarDays": {
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Note": {
+            "maxLength": 4000,
+            "type": "string",
+            "nullable": true
+          },
+          "SourcePlanId": {
+            "type": "string",
+            "description": "Скопировать оценки и шаги из плана той же стадии или другой стадии того же проекта.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "Steps": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageStepInput"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateStageRequest": {
         "required": [
           "Key",
@@ -4143,6 +4864,48 @@
         },
         "additionalProperties": false
       },
+      "PlanProgressSummary": {
+        "required": [
+          "CompletedSteps",
+          "StagesWithActivePlan",
+          "TotalStages",
+          "TotalSteps"
+        ],
+        "type": "object",
+        "properties": {
+          "TotalStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "StagesWithActivePlan": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TotalSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CompletedSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ProgressPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Прогресс активных планов проекта; без планов процент равен null, а не нулю."
+      },
+      "PlannedTokensBasis": {
+        "enum": [
+          "Total",
+          "Io"
+        ],
+        "type": "string"
+      },
       "PrivacyResponse": {
         "required": [
           "send_commit_author",
@@ -4300,6 +5063,15 @@
             "items": {
               "$ref": "#/components/schemas/CommitListItem"
             }
+          },
+          "PlanProgress": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanProgressSummary"
+              }
+            ],
+            "description": "Прогресс активных планов проекта; без планов процент равен null, а не нулю.",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4723,6 +5495,7 @@
       },
       "StageDetail": {
         "required": [
+          "CanUpdateSteps",
           "Commits",
           "CreatedAt",
           "Facts",
@@ -4845,6 +5618,25 @@
             "items": {
               "$ref": "#/components/schemas/StageHistoryItem"
             }
+          },
+          "ActivePlan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StagePlanDetail"
+              }
+            ],
+            "nullable": true
+          },
+          "LatestPlan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StagePlanSummary"
+              }
+            ],
+            "nullable": true
+          },
+          "CanUpdateSteps": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -5074,6 +5866,22 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "ActivePlan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StagePlanSummary"
+              }
+            ],
+            "nullable": true
+          },
+          "LatestPlan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StagePlanSummary"
+              }
+            ],
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5099,6 +5907,238 @@
         },
         "additionalProperties": false
       },
+      "StagePlanDetail": {
+        "required": [
+          "CompletedSteps",
+          "CreatedAt",
+          "Id",
+          "IsBaseline",
+          "PlannedTokensBasis",
+          "StageId",
+          "Status",
+          "Steps",
+          "TotalSteps",
+          "Version"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StagePlanStatus"
+              }
+            ]
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "PlannedTokensBasis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlannedTokensBasis"
+              }
+            ]
+          },
+          "PlannedActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedPeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedCalendarDays": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "IsBaseline": {
+            "type": "boolean"
+          },
+          "TotalSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CompletedSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ProgressPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "Note": {
+            "type": "string",
+            "nullable": true
+          },
+          "ChangeReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "SourcePlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "CreatedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "CreatedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ApprovedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ApprovedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ApprovedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ArchivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ArchiveReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "Steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageStepDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "StagePlanStatus": {
+        "enum": [
+          "Draft",
+          "Active",
+          "Archived"
+        ],
+        "type": "string"
+      },
+      "StagePlanSummary": {
+        "required": [
+          "CompletedSteps",
+          "Id",
+          "IsBaseline",
+          "PlannedTokensBasis",
+          "Status",
+          "TotalSteps",
+          "Version"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StagePlanStatus"
+              }
+            ]
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "PlannedTokensBasis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlannedTokensBasis"
+              }
+            ]
+          },
+          "PlannedActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedPeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedCalendarDays": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "IsBaseline": {
+            "type": "boolean"
+          },
+          "TotalSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CompletedSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ProgressPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "StageStatus": {
         "enum": [
           "NotStarted",
@@ -5108,6 +6148,118 @@
           "AcceptanceIssues",
           "Closed",
           "PartiallyClosed",
+          "Cancelled"
+        ],
+        "type": "string"
+      },
+      "StageStepDetail": {
+        "required": [
+          "Id",
+          "PlanId",
+          "Seq",
+          "Status",
+          "Title"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "PlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Seq": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "EstimateTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "EstimateHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "AssigneeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "AssigneeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStepStatus"
+              }
+            ]
+          },
+          "CompletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CompletedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "CompletedByName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageStepInput": {
+        "required": [
+          "Title"
+        ],
+        "type": "object",
+        "properties": {
+          "Title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "EstimateTokens": {
+            "maximum": 9.223372036854776E+18,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "EstimateHours": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "AssigneeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageStepStatus": {
+        "enum": [
+          "Planned",
+          "InProgress",
+          "Done",
           "Cancelled"
         ],
         "type": "string"
@@ -5324,6 +6476,71 @@
         },
         "additionalProperties": false
       },
+      "UpdateStagePlanRequest": {
+        "required": [
+          "PlannedTokensBasis"
+        ],
+        "type": "object",
+        "properties": {
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedTokens": {
+            "maximum": 9.223372036854776E+18,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "PlannedTokensBasis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlannedTokensBasis"
+              }
+            ]
+          },
+          "PlannedActiveHours": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedPeopleHours": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedCalendarDays": {
+            "maximum": 3650,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Note": {
+            "maxLength": 4000,
+            "type": "string",
+            "nullable": true
+          },
+          "Steps": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageStepInput"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Полная замена содержимого черновика; активные и архивные версии неизменяемы."
+      },
       "UpdateStageRequest": {
         "required": [
           "ClearBranch",
@@ -5370,6 +6587,22 @@
           },
           "ClearDates": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateStageStepRequest": {
+        "required": [
+          "Status"
+        ],
+        "type": "object",
+        "properties": {
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStepStatus"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -5496,6 +6729,10 @@
     {
       "name": "SecuritySettings",
       "description": "«Настройки → Безопасность»: второй фактор при входе — на всю систему, меняет только администратор. Смена — в историю\r\nи в лог. Читать настройки и историю тоже может только администратор; остальным достаточно `TwoFactorRequired`\r\nв `/api/v1/auth/me`."
+    },
+    {
+      "name": "StagePlans",
+      "description": "Версии плана стадии. Чтение — все полные сессии; создание и утверждение — тимлид+;\r\nстатус шага — участник стадии или тимлид+, наблюдатель не изменяет данные."
     },
     {
       "name": "Stages",

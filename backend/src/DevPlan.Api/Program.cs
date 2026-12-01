@@ -40,6 +40,8 @@ builder.Services.AddDevPlanDatabase(connectionString);
 builder.Services.AddDevPlanAuth(builder.Configuration);
 builder.Services.AddHarnessIngest(builder.Configuration);
 builder.Services.AddScoped<ProjectQueries>();
+builder.Services.AddScoped<StagePlanQueries>();
+builder.Services.AddScoped<StagePlanService>();
 builder.Services.AddScoped<StageMappingService>();
 builder.Services.AddScoped<UnmappedService>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);

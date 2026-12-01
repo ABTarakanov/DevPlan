@@ -9,7 +9,7 @@ namespace DevPlan.Api.Projects;
 /// Выборки проектов, стадий, фактов и unmapped. Факты считаются по ходам и коммитам, уже привязанным
 /// к проекту/стадии; если привязки нет, карточка показывает «нет данных», а не нули плана.
 /// </summary>
-public sealed class ProjectQueries(DevPlanDbContext db)
+public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQueries)
 {
     public async Task<IReadOnlyList<ProjectListItem>> ListProjectsAsync(
         ProjectStatus? status,
@@ -104,6 +104,7 @@ public sealed class ProjectQueries(DevPlanDbContext db)
             .Where(u => memberIds.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, cancellationToken);
         var stages = await ListStagesAsync(project.Id, includeArchived: true, cancellationToken);
+        var planProgress = await planQueries.ProjectProgressAsync(project.Id, cancellationToken);
         var participants = await LoadProjectParticipantsAsync(project.Id, cancellationToken);
         var recentCommits = await LoadCommitsAsync(
             db.Commits.AsNoTracking().Where(c => c.ProjectId == project.Id), cancellationToken);
@@ -170,7 +171,8 @@ public sealed class ProjectQueries(DevPlanDbContext db)
                 .ToList(),
             participants,
             stages,
-            recentCommits.Take(15).ToList());
+            recentCommits.Take(15).ToList(),
+            planProgress);
     }
 
     public async Task<IReadOnlyList<StageListItem>> ListStagesAsync(
@@ -216,11 +218,13 @@ public sealed class ProjectQueries(DevPlanDbContext db)
             .Select(g => new { StageId = g.Key, Count = g.Count(), Last = g.Max(c => (DateTimeOffset?)c.CommittedAt) })
             .ToDictionaryAsync(x => x.StageId, cancellationToken);
         var owners = await LoadUserNamesAsync(rows.Select(x => x.stage.OwnerId), cancellationToken);
+        var planSummaries = await planQueries.SummariesForStagesAsync(stageIds, cancellationToken);
 
         return rows.Select(x =>
         {
             turnStats.TryGetValue(x.stage.Id, out var turns);
             commitStats.TryGetValue(x.stage.Id, out var commit);
+            planSummaries.TryGetValue(x.stage.Id, out var plans);
             return new StageListItem(
                 x.stage.Id,
                 x.stage.ProjectId,
@@ -243,11 +247,18 @@ public sealed class ProjectQueries(DevPlanDbContext db)
                 turns?.ActiveSeconds ?? 0,
                 turns?.Tokens ?? 0,
                 commit?.Count ?? 0,
-                Latest(turns?.LastTurn, commit?.Last));
+                Latest(turns?.LastTurn, commit?.Last),
+                plans?.Active,
+                plans?.Latest);
         }).ToList();
     }
 
-    public async Task<StageDetail?> StageDetailAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<StageDetail?> StageDetailAsync(
+        Guid id,
+        CancellationToken cancellationToken,
+        Guid? userId = null,
+        bool canManagePlans = false,
+        bool canParticipate = true)
     {
         var row = await (
                 from stage in db.Stages.AsNoTracking()
@@ -299,6 +310,10 @@ public sealed class ProjectQueries(DevPlanDbContext db)
             .OrderBy(h => h.ChangedAt)
             .ToListAsync(cancellationToken);
         var changedBy = await LoadUserNamesAsync(histories.Select(h => h.ChangedBy), cancellationToken);
+        var activePlan = await planQueries.ActiveForStageAsync(id, cancellationToken);
+        var planSummaries = await planQueries.SummariesForStagesAsync([id], cancellationToken);
+        var canUpdateSteps = await planQueries.CanUpdateStepsAsync(
+            id, userId, canManagePlans, canParticipate, cancellationToken);
 
         var tokensInput = turnStats?.Input ?? 0;
         var tokensOutput = turnStats?.Output ?? 0;
@@ -347,7 +362,10 @@ public sealed class ProjectQueries(DevPlanDbContext db)
                 h.ChangedBy,
                 h.ChangedBy is { } actor ? changedBy.GetValueOrDefault(actor) : null,
                 h.ChangedAt,
-                h.Reason)).ToList());
+                h.Reason)).ToList(),
+            activePlan,
+            planSummaries.GetValueOrDefault(id)?.Latest,
+            canUpdateSteps);
     }
 
     public async Task<IReadOnlyList<UnmappedItem>> UnmappedAsync(CancellationToken cancellationToken)

@@ -334,9 +334,48 @@ export default function Project() {
       <Card withBorder padding="lg">
         <Stack>
           <Group justify="space-between">
+            <Title order={3}>Планы</Title>
+            <Link to="/plans">Все планы</Link>
+          </Group>
+          {project.PlanProgress ? (
+            <>
+              <SimpleGrid cols={{ base: 2, sm: 4 }}>
+                <Fact
+                  label="Стадий с активным планом"
+                  value={`${String(project.PlanProgress.StagesWithActivePlan)} / ${String(project.PlanProgress.TotalStages)}`}
+                />
+                <Fact
+                  label="Шагов"
+                  value={`${String(project.PlanProgress.CompletedSteps)} / ${String(project.PlanProgress.TotalSteps)}`}
+                />
+                <Fact
+                  label="Прогресс"
+                  value={
+                    project.PlanProgress.ProgressPercent === null
+                      ? "нет данных"
+                      : `${Number(project.PlanProgress.ProgressPercent).toFixed(0)} %`
+                  }
+                />
+              </SimpleGrid>
+              {project.PlanProgress.StagesWithActivePlan === 0 ? (
+                <Text size="sm" c="dimmed">
+                  Активных планов пока нет: создайте черновик в карточке стадии
+                  или на экране «Планы».
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <Text c="dimmed">Планы не заданы.</Text>
+          )}
+        </Stack>
+      </Card>
+
+      <Card withBorder padding="lg">
+        <Stack>
+          <Group justify="space-between">
             <Title order={3}>Стадии</Title>
             <Text size="sm" c="dimmed">
-              Ветки распознаются автоматически; план появится на этапе 03.
+              Ветки распознаются автоматически; план и прогресс ведутся вручную.
             </Text>
           </Group>
           {project.Stages.length === 0 ? (
@@ -345,13 +384,14 @@ export default function Project() {
               `stage/…`.
             </Text>
           ) : (
-            <Table.ScrollContainer minWidth={820}>
+            <Table.ScrollContainer minWidth={960}>
               <Table striped verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>Ключ</Table.Th>
                     <Table.Th>Стадия</Table.Th>
                     <Table.Th>Статус</Table.Th>
+                    <Table.Th>План</Table.Th>
                     <Table.Th>Ветка</Table.Th>
                     <Table.Th>Ответственный</Table.Th>
                     <Table.Th>Ходы</Table.Th>
@@ -376,6 +416,24 @@ export default function Project() {
                         >
                           {STAGE_STATUS_LABELS[stage.Status]}
                         </Badge>
+                      </Table.Td>
+                      <Table.Td>
+                        {stage.ActivePlan ? (
+                          <Link to={`/plans/${stage.Id}`}>
+                            v{stage.ActivePlan.Version} ·{" "}
+                            {stage.ActivePlan.ProgressPercent === null
+                              ? "нет данных"
+                              : `${Number(stage.ActivePlan.ProgressPercent).toFixed(0)} %`}
+                          </Link>
+                        ) : stage.LatestPlan ? (
+                          <Link to={`/plans/${stage.Id}`}>
+                            черновик v{stage.LatestPlan.Version}
+                          </Link>
+                        ) : (
+                          <Text size="sm" c="dimmed">
+                            не задан
+                          </Text>
+                        )}
                       </Table.Td>
                       <Table.Td>
                         <Text size="sm" ff="monospace">

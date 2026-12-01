@@ -65,6 +65,9 @@ const STAGE: StageDetail = {
     LastActivityAt: "2026-12-01T10:20:00Z",
   },
   Participants: [{ UserId: LEAD.Id, UserName: "lead", DisplayName: "Тимлид" }],
+  ActivePlan: null,
+  LatestPlan: null,
+  CanUpdateSteps: true,
   Commits: [],
   History: [
     {
@@ -111,8 +114,11 @@ describe("экран «Стадия»", () => {
     expect(screen.getByText("160")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "План стадии не задан: версии плана, шаги и baseline появятся на этапе 03. Факты ниже считаются автоматически по harness.",
+        "План не задан: создайте черновик, заполните шаги и утвердите его.",
       ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Создать план" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Сменить статус" }),

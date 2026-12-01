@@ -8,6 +8,7 @@ import {
   Divider,
   Group,
   NativeSelect,
+  Progress,
   SimpleGrid,
   Stack,
   Table,
@@ -33,6 +34,7 @@ import {
   postStagesByIdArchive,
   postStagesByIdStatus,
   postStagesByIdUnarchive,
+  type StageDetail,
 } from "~/api/generated";
 import { requireUser } from "~/auth/session.server";
 import { CommitTable } from "~/components/CommitTable";
@@ -43,6 +45,13 @@ import {
   formatNumber,
 } from "~/lib/dates";
 import { formBool, formText, optionalText } from "~/lib/form";
+import {
+  PLAN_STATUS_COLORS,
+  PLAN_STATUS_LABELS,
+  progressValue,
+  STEP_STATUS_COLORS,
+  STEP_STATUS_LABELS,
+} from "~/lib/plans";
 import {
   canManageStages,
   STAGE_STATUS_COLORS,
@@ -277,11 +286,17 @@ export default function Stage() {
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
         <Card withBorder padding="lg">
           <Stack>
-            <Title order={3}>План</Title>
-            <Text c="dimmed">
-              План стадии не задан: версии плана, шаги и baseline появятся на
-              этапе 03. Факты ниже считаются автоматически по harness.
-            </Text>
+            <Group justify="space-between">
+              <Title order={3}>План</Title>
+              <Link to={`/plans/${stage.Id}`}>
+                {stage.ActivePlan
+                  ? "Открыть план"
+                  : canEdit
+                    ? "Создать план"
+                    : "Открыть"}
+              </Link>
+            </Group>
+            <PlanOverview stage={stage} />
           </Stack>
         </Card>
 
@@ -477,6 +492,122 @@ export default function Stage() {
         Создана {formatDateTime(stage.CreatedAt)}; обновлена{" "}
         {formatDateTime(stage.UpdatedAt)}.
       </Text>
+    </Stack>
+  );
+}
+
+function PlanOverview({ stage }: { stage: StageDetail }) {
+  const active = stage.ActivePlan;
+  const latest = stage.LatestPlan;
+  if (!active) {
+    if (latest) {
+      return (
+        <Stack gap="xs">
+          <Group gap="xs">
+            <Badge color={PLAN_STATUS_COLORS[latest.Status]} variant="light">
+              v{latest.Version} · {PLAN_STATUS_LABELS[latest.Status]}
+            </Badge>
+          </Group>
+          <Text size="sm" c="dimmed">
+            Активной версии ещё нет: план нужно утвердить.
+          </Text>
+          <Link to={`/plans/${stage.Id}?plan=${latest.Id}`}>
+            Открыть черновик
+          </Link>
+        </Stack>
+      );
+    }
+    return (
+      <Text c="dimmed">
+        План не задан: создайте черновик, заполните шаги и утвердите его.
+      </Text>
+    );
+  }
+
+  const percent = progressValue(active.ProgressPercent);
+  return (
+    <Stack gap="sm">
+      <Group gap="xs">
+        <Badge color={PLAN_STATUS_COLORS[active.Status]} variant="light">
+          v{active.Version} · {PLAN_STATUS_LABELS[active.Status]}
+        </Badge>
+        {active.IsBaseline ? (
+          <Badge color="teal" variant="outline">
+            базовый
+          </Badge>
+        ) : null}
+        {active.DueDate ? (
+          <Text size="sm" c="dimmed">
+            срок: {formatDate(active.DueDate)}
+          </Text>
+        ) : null}
+      </Group>
+      <SimpleGrid cols={{ base: 2, sm: 3 }}>
+        <Fact
+          label="Шаги"
+          value={`${String(active.CompletedSteps)} / ${String(active.TotalSteps)}`}
+        />
+        <Fact
+          label="Прогресс"
+          value={
+            percent === null ? (
+              "нет данных"
+            ) : (
+              <Stack gap={2}>
+                <Progress value={percent} size="sm" />
+                <Text size="xs" c="dimmed">
+                  {percent.toFixed(0)} %
+                </Text>
+              </Stack>
+            )
+          }
+        />
+        <Fact
+          label="Токены"
+          value={
+            active.PlannedTokens === null || active.PlannedTokens === undefined
+              ? "—"
+              : formatNumber(active.PlannedTokens)
+          }
+        />
+        <Fact label="Активные часы" value={active.PlannedActiveHours ?? "—"} />
+        <Fact label="Человеко-часы" value={active.PlannedPeopleHours ?? "—"} />
+        <Fact
+          label="Календарные дни"
+          value={active.PlannedCalendarDays ?? "—"}
+        />
+      </SimpleGrid>
+      {active.Steps.length > 0 ? (
+        <Table verticalSpacing="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Шаг</Table.Th>
+              <Table.Th>Ответственный</Table.Th>
+              <Table.Th>Статус</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {active.Steps.map((step) => (
+              <Table.Tr key={step.Id}>
+                <Table.Td>{step.Title}</Table.Td>
+                <Table.Td>{step.AssigneeName ?? "—"}</Table.Td>
+                <Table.Td>
+                  <Badge
+                    color={STEP_STATUS_COLORS[step.Status]}
+                    variant="light"
+                  >
+                    {STEP_STATUS_LABELS[step.Status]}
+                  </Badge>
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      ) : (
+        <Text size="sm" c="dimmed">
+          В активном плане нет шагов.
+        </Text>
+      )}
     </Stack>
   );
 }

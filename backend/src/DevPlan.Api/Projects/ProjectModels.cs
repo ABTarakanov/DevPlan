@@ -68,7 +68,8 @@ public sealed record ProjectDetail(
     IReadOnlyList<ProjectMemberItem> Members,
     IReadOnlyList<ProjectParticipant> Participants,
     IReadOnlyList<StageListItem> Stages,
-    IReadOnlyList<CommitListItem> RecentCommits);
+    IReadOnlyList<CommitListItem> RecentCommits,
+    PlanProgressSummary? PlanProgress);
 
 public sealed record StageListItem(
     Guid Id,
@@ -92,7 +93,9 @@ public sealed record StageListItem(
     double ActiveSeconds,
     long TokensTotal,
     int Commits,
-    DateTimeOffset? LastActivityAt);
+    DateTimeOffset? LastActivityAt,
+    StagePlanSummary? ActivePlan,
+    StagePlanSummary? LatestPlan);
 
 public sealed record StageParticipant(
     Guid UserId,
@@ -145,7 +148,10 @@ public sealed record StageDetail(
     StageFacts Facts,
     IReadOnlyList<StageParticipant> Participants,
     IReadOnlyList<CommitListItem> Commits,
-    IReadOnlyList<StageHistoryItem> History);
+    IReadOnlyList<StageHistoryItem> History,
+    StagePlanDetail? ActivePlan,
+    StagePlanSummary? LatestPlan,
+    bool CanUpdateSteps);
 
 public sealed record CommitListItem(
     Guid Id,

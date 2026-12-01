@@ -16,8 +16,8 @@ public enum StageStatus
 }
 
 /// <summary>
-/// Стадия — единица работы в проекте: ключ, ветка, статус, ответственный и даты.
-/// Факты (сессии, ходы, токены, коммиты) берутся из harness, а план появится на этапе 03.
+/// Стадия — единица работы в проекте: ключ, ветка, статус, ответственный, даты и активный план.
+/// Факты (сессии, ходы, токены, коммиты) берутся из harness, план ведётся вручную.
 /// </summary>
 public sealed class Stage
 {
@@ -46,6 +46,9 @@ public sealed class Stage
 
     public DateOnly? PlannedEnd { get; set; }
 
+    /// <summary>Активная версия плана; baseline хранится отдельно как первая утверждённая версия.</summary>
+    public Guid? CurrentPlanId { get; set; }
+
     public DateTimeOffset? ActualStart { get; set; }
 
     public DateTimeOffset? ActualEnd { get; set; }
@@ -65,6 +68,8 @@ public sealed class Stage
     public Project? Project { get; set; }
 
     public List<StageStatusHistory> History { get; set; } = [];
+
+    public List<StagePlan> Plans { get; set; } = [];
 }
 
 /// <summary>История смены статуса: кто, когда и почему. Первая запись — создание стадии.</summary>

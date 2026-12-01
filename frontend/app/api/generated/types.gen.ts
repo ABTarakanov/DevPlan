@@ -4,6 +4,10 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type ActivateStagePlanRequest = {
+    Reason?: string | null;
+};
+
 /**
  * Конфигурация агента с сервера.
  */
@@ -124,6 +128,21 @@ export type CreateStageFromUnmappedRequest = {
     ProjectId: string;
     Key?: string | null;
     Title?: string | null;
+};
+
+export type CreateStagePlanRequest = {
+    DueDate?: string | null;
+    PlannedTokens?: number | null;
+    PlannedTokensBasis: PlannedTokensBasis;
+    PlannedActiveHours?: string | null;
+    PlannedPeopleHours?: string | null;
+    PlannedCalendarDays?: number | null;
+    Note?: string | null;
+    /**
+     * Скопировать оценки и шаги из плана той же стадии или другой стадии того же проекта.
+     */
+    SourcePlanId?: string | null;
+    Steps?: Array<StageStepInput> | null;
 };
 
 export type CreateStageRequest = {
@@ -281,6 +300,19 @@ export type LoginResponse = {
     Next: LoginNextStep;
 };
 
+/**
+ * Прогресс активных планов проекта; без планов процент равен null, а не нулю.
+ */
+export type PlanProgressSummary = {
+    TotalStages: number;
+    StagesWithActivePlan: number;
+    TotalSteps: number;
+    CompletedSteps: number;
+    ProgressPercent?: string | null;
+};
+
+export type PlannedTokensBasis = 'Total' | 'Io';
+
 export type PrivacyResponse = {
     send_commit_subject: boolean;
     send_commit_author: boolean;
@@ -316,6 +348,10 @@ export type ProjectDetail = {
     Participants: Array<ProjectParticipant>;
     Stages: Array<StageListItem>;
     RecentCommits: Array<CommitListItem>;
+    /**
+     * Прогресс активных планов проекта; без планов процент равен null, а не нулю.
+     */
+    PlanProgress?: PlanProgressSummary | null;
 };
 
 export type ProjectFacts = {
@@ -485,6 +521,9 @@ export type StageDetail = {
     Participants: Array<StageParticipant>;
     Commits: Array<CommitListItem>;
     History: Array<StageHistoryItem>;
+    ActivePlan?: StagePlanDetail | null;
+    LatestPlan?: StagePlanSummary | null;
+    CanUpdateSteps: boolean;
 };
 
 export type StageFacts = {
@@ -535,6 +574,8 @@ export type StageListItem = {
     TokensTotal: number;
     Commits: number;
     LastActivityAt?: string | null;
+    ActivePlan?: StagePlanSummary | null;
+    LatestPlan?: StagePlanSummary | null;
 };
 
 export type StageParticipant = {
@@ -543,7 +584,78 @@ export type StageParticipant = {
     DisplayName: string;
 };
 
+export type StagePlanDetail = {
+    Id: string;
+    StageId: string;
+    Version: number;
+    Status: StagePlanStatus;
+    DueDate?: string | null;
+    PlannedTokens?: number | null;
+    PlannedTokensBasis: PlannedTokensBasis;
+    PlannedActiveHours?: string | null;
+    PlannedPeopleHours?: string | null;
+    PlannedCalendarDays?: number | null;
+    IsBaseline: boolean;
+    TotalSteps: number;
+    CompletedSteps: number;
+    ProgressPercent?: string | null;
+    Note?: string | null;
+    ChangeReason?: string | null;
+    SourcePlanId?: string | null;
+    CreatedBy?: string | null;
+    CreatedByName?: string | null;
+    CreatedAt: string;
+    ApprovedBy?: string | null;
+    ApprovedByName?: string | null;
+    ApprovedAt?: string | null;
+    ArchivedAt?: string | null;
+    ArchiveReason?: string | null;
+    Steps: Array<StageStepDetail>;
+};
+
+export type StagePlanStatus = 'Draft' | 'Active' | 'Archived';
+
+export type StagePlanSummary = {
+    Id: string;
+    Version: number;
+    Status: StagePlanStatus;
+    DueDate?: string | null;
+    PlannedTokens?: number | null;
+    PlannedTokensBasis: PlannedTokensBasis;
+    PlannedActiveHours?: string | null;
+    PlannedPeopleHours?: string | null;
+    PlannedCalendarDays?: number | null;
+    IsBaseline: boolean;
+    TotalSteps: number;
+    CompletedSteps: number;
+    ProgressPercent?: string | null;
+};
+
 export type StageStatus = 'NotStarted' | 'Draft' | 'InProgress' | 'AwaitingAcceptance' | 'AcceptanceIssues' | 'Closed' | 'PartiallyClosed' | 'Cancelled';
+
+export type StageStepDetail = {
+    Id: string;
+    PlanId: string;
+    Seq: number;
+    Title: string;
+    EstimateTokens?: number | null;
+    EstimateHours?: string | null;
+    AssigneeId?: string | null;
+    AssigneeName?: string | null;
+    Status: StageStepStatus;
+    CompletedAt?: string | null;
+    CompletedBy?: string | null;
+    CompletedByName?: string | null;
+};
+
+export type StageStepInput = {
+    Title: string;
+    EstimateTokens?: number | null;
+    EstimateHours?: string | null;
+    AssigneeId?: string | null;
+};
+
+export type StageStepStatus = 'Planned' | 'InProgress' | 'Done' | 'Cancelled';
 
 export type TokenTotals = {
     input: number;
@@ -612,6 +724,20 @@ export type UpdateRepositoryRequest = {
     FixPattern?: string | null;
 };
 
+/**
+ * Полная замена содержимого черновика; активные и архивные версии неизменяемы.
+ */
+export type UpdateStagePlanRequest = {
+    DueDate?: string | null;
+    PlannedTokens?: number | null;
+    PlannedTokensBasis: PlannedTokensBasis;
+    PlannedActiveHours?: string | null;
+    PlannedPeopleHours?: string | null;
+    PlannedCalendarDays?: number | null;
+    Note?: string | null;
+    Steps?: Array<StageStepInput> | null;
+};
+
 export type UpdateStageRequest = {
     Title?: string | null;
     Branch?: string | null;
@@ -622,6 +748,10 @@ export type UpdateStageRequest = {
     PlannedStart?: string | null;
     PlannedEnd?: string | null;
     ClearDates: boolean;
+};
+
+export type UpdateStageStepRequest = {
+    Status: StageStepStatus;
 };
 
 /**
@@ -1492,6 +1622,289 @@ export type GetApiV1SettingsSecurityHistoryResponses = {
 };
 
 export type GetApiV1SettingsSecurityHistoryResponse = GetApiV1SettingsSecurityHistoryResponses[keyof GetApiV1SettingsSecurityHistoryResponses];
+
+export type GetApiV1StagesByStageIdPlansData = {
+    body?: never;
+    path: {
+        stageId: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{stageId}/plans';
+};
+
+export type GetApiV1StagesByStageIdPlansErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1StagesByStageIdPlansError = GetApiV1StagesByStageIdPlansErrors[keyof GetApiV1StagesByStageIdPlansErrors];
+
+export type GetApiV1StagesByStageIdPlansResponses = {
+    /**
+     * OK
+     */
+    200: Array<StagePlanDetail>;
+};
+
+export type GetApiV1StagesByStageIdPlansResponse = GetApiV1StagesByStageIdPlansResponses[keyof GetApiV1StagesByStageIdPlansResponses];
+
+export type PostApiV1StagesByStageIdPlansData = {
+    body?: CreateStagePlanRequest;
+    headers?: {
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        stageId: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{stageId}/plans';
+};
+
+export type PostApiV1StagesByStageIdPlansErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1StagesByStageIdPlansError = PostApiV1StagesByStageIdPlansErrors[keyof PostApiV1StagesByStageIdPlansErrors];
+
+export type PostApiV1StagesByStageIdPlansResponses = {
+    /**
+     * Created
+     */
+    201: StagePlanDetail;
+};
+
+export type PostApiV1StagesByStageIdPlansResponse = PostApiV1StagesByStageIdPlansResponses[keyof PostApiV1StagesByStageIdPlansResponses];
+
+export type GetApiV1StagesByStageIdPlanData = {
+    body?: never;
+    path: {
+        stageId: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{stageId}/plan';
+};
+
+export type GetApiV1StagesByStageIdPlanErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1StagesByStageIdPlanError = GetApiV1StagesByStageIdPlanErrors[keyof GetApiV1StagesByStageIdPlanErrors];
+
+export type GetApiV1StagesByStageIdPlanResponses = {
+    /**
+     * OK
+     */
+    200: StagePlanDetail;
+};
+
+export type GetApiV1StagesByStageIdPlanResponse = GetApiV1StagesByStageIdPlanResponses[keyof GetApiV1StagesByStageIdPlanResponses];
+
+export type GetApiV1PlansByPlanIdData = {
+    body?: never;
+    path: {
+        planId: string;
+    };
+    query?: never;
+    url: '/api/v1/plans/{planId}';
+};
+
+export type GetApiV1PlansByPlanIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1PlansByPlanIdError = GetApiV1PlansByPlanIdErrors[keyof GetApiV1PlansByPlanIdErrors];
+
+export type GetApiV1PlansByPlanIdResponses = {
+    /**
+     * OK
+     */
+    200: StagePlanDetail;
+};
+
+export type GetApiV1PlansByPlanIdResponse = GetApiV1PlansByPlanIdResponses[keyof GetApiV1PlansByPlanIdResponses];
+
+export type PutApiV1PlansByPlanIdData = {
+    /**
+     * Полная замена содержимого черновика; активные и архивные версии неизменяемы.
+     */
+    body?: UpdateStagePlanRequest;
+    path: {
+        planId: string;
+    };
+    query?: never;
+    url: '/api/v1/plans/{planId}';
+};
+
+export type PutApiV1PlansByPlanIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PutApiV1PlansByPlanIdError = PutApiV1PlansByPlanIdErrors[keyof PutApiV1PlansByPlanIdErrors];
+
+export type PutApiV1PlansByPlanIdResponses = {
+    /**
+     * OK
+     */
+    200: StagePlanDetail;
+};
+
+export type PutApiV1PlansByPlanIdResponse = PutApiV1PlansByPlanIdResponses[keyof PutApiV1PlansByPlanIdResponses];
+
+export type PostApiV1PlansByPlanIdActivateData = {
+    body?: ActivateStagePlanRequest;
+    path: {
+        planId: string;
+    };
+    query?: never;
+    url: '/api/v1/plans/{planId}/activate';
+};
+
+export type PostApiV1PlansByPlanIdActivateErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1PlansByPlanIdActivateError = PostApiV1PlansByPlanIdActivateErrors[keyof PostApiV1PlansByPlanIdActivateErrors];
+
+export type PostApiV1PlansByPlanIdActivateResponses = {
+    /**
+     * OK
+     */
+    200: StagePlanDetail;
+};
+
+export type PostApiV1PlansByPlanIdActivateResponse = PostApiV1PlansByPlanIdActivateResponses[keyof PostApiV1PlansByPlanIdActivateResponses];
+
+export type PatchApiV1StepsByStepIdData = {
+    body?: UpdateStageStepRequest;
+    path: {
+        stepId: string;
+    };
+    query?: never;
+    url: '/api/v1/steps/{stepId}';
+};
+
+export type PatchApiV1StepsByStepIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PatchApiV1StepsByStepIdError = PatchApiV1StepsByStepIdErrors[keyof PatchApiV1StepsByStepIdErrors];
+
+export type PatchApiV1StepsByStepIdResponses = {
+    /**
+     * OK
+     */
+    200: StagePlanDetail;
+};
+
+export type PatchApiV1StepsByStepIdResponse = PatchApiV1StepsByStepIdResponses[keyof PatchApiV1StepsByStepIdResponses];
 
 export type GetApiV1StagesData = {
     body?: never;

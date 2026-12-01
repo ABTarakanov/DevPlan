@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1DevelopersData, GetApiV1DevelopersErrors, GetApiV1DevelopersResponses, GetApiV1ProjectsByIdData, GetApiV1ProjectsByIdErrors, GetApiV1ProjectsByIdResponses, GetApiV1ProjectsData, GetApiV1ProjectsErrors, GetApiV1ProjectsResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1StagesByIdData, GetApiV1StagesByIdErrors, GetApiV1StagesByIdResponses, GetApiV1StagesData, GetApiV1StagesErrors, GetApiV1StagesResponses, GetApiV1UnmappedData, GetApiV1UnmappedErrors, GetApiV1UnmappedResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PatchApiV1ProjectsByIdData, PatchApiV1ProjectsByIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdResponses, PatchApiV1StagesByIdData, PatchApiV1StagesByIdErrors, PatchApiV1StagesByIdResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1ProjectsByIdArchiveData, PostApiV1ProjectsByIdArchiveErrors, PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdRepositoriesData, PostApiV1ProjectsByIdRepositoriesErrors, PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdUnarchiveData, PostApiV1ProjectsByIdUnarchiveErrors, PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByProjectIdStagesData, PostApiV1ProjectsByProjectIdStagesErrors, PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsData, PostApiV1ProjectsErrors, PostApiV1ProjectsResponses, PostApiV1StagesByIdArchiveData, PostApiV1StagesByIdArchiveErrors, PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdStatusData, PostApiV1StagesByIdStatusErrors, PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdUnarchiveData, PostApiV1StagesByIdUnarchiveErrors, PostApiV1StagesByIdUnarchiveResponses, PostApiV1UnmappedCreateStageData, PostApiV1UnmappedCreateStageErrors, PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedIgnoreData, PostApiV1UnmappedIgnoreErrors, PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedLinkData, PostApiV1UnmappedLinkErrors, PostApiV1UnmappedLinkResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
+import type { DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1DevelopersData, GetApiV1DevelopersErrors, GetApiV1DevelopersResponses, GetApiV1PlansByPlanIdData, GetApiV1PlansByPlanIdErrors, GetApiV1PlansByPlanIdResponses, GetApiV1ProjectsByIdData, GetApiV1ProjectsByIdErrors, GetApiV1ProjectsByIdResponses, GetApiV1ProjectsData, GetApiV1ProjectsErrors, GetApiV1ProjectsResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1StagesByIdData, GetApiV1StagesByIdErrors, GetApiV1StagesByIdResponses, GetApiV1StagesByStageIdPlanData, GetApiV1StagesByStageIdPlanErrors, GetApiV1StagesByStageIdPlanResponses, GetApiV1StagesByStageIdPlansData, GetApiV1StagesByStageIdPlansErrors, GetApiV1StagesByStageIdPlansResponses, GetApiV1StagesData, GetApiV1StagesErrors, GetApiV1StagesResponses, GetApiV1UnmappedData, GetApiV1UnmappedErrors, GetApiV1UnmappedResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PatchApiV1ProjectsByIdData, PatchApiV1ProjectsByIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdResponses, PatchApiV1StagesByIdData, PatchApiV1StagesByIdErrors, PatchApiV1StagesByIdResponses, PatchApiV1StepsByStepIdData, PatchApiV1StepsByStepIdErrors, PatchApiV1StepsByStepIdResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1PlansByPlanIdActivateData, PostApiV1PlansByPlanIdActivateErrors, PostApiV1PlansByPlanIdActivateResponses, PostApiV1ProjectsByIdArchiveData, PostApiV1ProjectsByIdArchiveErrors, PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdRepositoriesData, PostApiV1ProjectsByIdRepositoriesErrors, PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdUnarchiveData, PostApiV1ProjectsByIdUnarchiveErrors, PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByProjectIdStagesData, PostApiV1ProjectsByProjectIdStagesErrors, PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsData, PostApiV1ProjectsErrors, PostApiV1ProjectsResponses, PostApiV1StagesByIdArchiveData, PostApiV1StagesByIdArchiveErrors, PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdStatusData, PostApiV1StagesByIdStatusErrors, PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdUnarchiveData, PostApiV1StagesByIdUnarchiveErrors, PostApiV1StagesByIdUnarchiveResponses, PostApiV1StagesByStageIdPlansData, PostApiV1StagesByStageIdPlansErrors, PostApiV1StagesByStageIdPlansResponses, PostApiV1UnmappedCreateStageData, PostApiV1UnmappedCreateStageErrors, PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedIgnoreData, PostApiV1UnmappedIgnoreErrors, PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedLinkData, PostApiV1UnmappedLinkErrors, PostApiV1UnmappedLinkResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1PlansByPlanIdData, PutApiV1PlansByPlanIdErrors, PutApiV1PlansByPlanIdResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -223,6 +223,69 @@ export const putSettingsSecurity = <ThrowOnError extends boolean = false>(option
  * Последние изменения настроек доступа (новые сверху).
  */
 export const getSettingsSecurityHistory = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1SettingsSecurityHistoryData, ThrowOnError>): RequestResult<GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityHistoryErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityHistoryErrors, ThrowOnError>({ url: '/api/v1/settings/security/history', ...options });
+
+/**
+ * История версий плана стадии, от новой к старой.
+ */
+export const getStagesByStageIdPlans = <ThrowOnError extends boolean = false>(options: Options<GetApiV1StagesByStageIdPlansData, ThrowOnError>): RequestResult<GetApiV1StagesByStageIdPlansResponses, GetApiV1StagesByStageIdPlansErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1StagesByStageIdPlansResponses, GetApiV1StagesByStageIdPlansErrors, ThrowOnError>({ url: '/api/v1/stages/{stageId}/plans', ...options });
+
+/**
+ * Создать новую версию-черновик; при SourcePlanId копируется план той же стадии или проекта.
+ */
+export const postStagesByStageIdPlans = <ThrowOnError extends boolean = false>(options: Options<PostApiV1StagesByStageIdPlansData, ThrowOnError>): RequestResult<PostApiV1StagesByStageIdPlansResponses, PostApiV1StagesByStageIdPlansErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1StagesByStageIdPlansResponses, PostApiV1StagesByStageIdPlansErrors, ThrowOnError>({
+    url: '/api/v1/stages/{stageId}/plans',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Активный план стадии или null, если активная версия ещё не утверждена.
+ */
+export const getStagesByStageIdPlan = <ThrowOnError extends boolean = false>(options: Options<GetApiV1StagesByStageIdPlanData, ThrowOnError>): RequestResult<GetApiV1StagesByStageIdPlanResponses, GetApiV1StagesByStageIdPlanErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1StagesByStageIdPlanResponses, GetApiV1StagesByStageIdPlanErrors, ThrowOnError>({ url: '/api/v1/stages/{stageId}/plan', ...options });
+
+/**
+ * Конкретная версия плана со шагами.
+ */
+export const getPlansByPlanId = <ThrowOnError extends boolean = false>(options: Options<GetApiV1PlansByPlanIdData, ThrowOnError>): RequestResult<GetApiV1PlansByPlanIdResponses, GetApiV1PlansByPlanIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1PlansByPlanIdResponses, GetApiV1PlansByPlanIdErrors, ThrowOnError>({ url: '/api/v1/plans/{planId}', ...options });
+
+/**
+ * Сохранить черновик: полная замена полей и шагов; активные версии неизменяемы.
+ */
+export const putPlansByPlanId = <ThrowOnError extends boolean = false>(options: Options<PutApiV1PlansByPlanIdData, ThrowOnError>): RequestResult<PutApiV1PlansByPlanIdResponses, PutApiV1PlansByPlanIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiV1PlansByPlanIdResponses, PutApiV1PlansByPlanIdErrors, ThrowOnError>({
+    url: '/api/v1/plans/{planId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Утвердить черновик. При замене активного плана причина обязательна.
+ */
+export const postPlansByPlanIdActivate = <ThrowOnError extends boolean = false>(options: Options<PostApiV1PlansByPlanIdActivateData, ThrowOnError>): RequestResult<PostApiV1PlansByPlanIdActivateResponses, PostApiV1PlansByPlanIdActivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1PlansByPlanIdActivateResponses, PostApiV1PlansByPlanIdActivateErrors, ThrowOnError>({
+    url: '/api/v1/plans/{planId}/activate',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Изменить статус шага активного плана; завершение фиксирует дату и автора.
+ */
+export const patchStepsByStepId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV1StepsByStepIdData, ThrowOnError>): RequestResult<PatchApiV1StepsByStepIdResponses, PatchApiV1StepsByStepIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchApiV1StepsByStepIdResponses, PatchApiV1StepsByStepIdErrors, ThrowOnError>({
+    url: '/api/v1/steps/{stepId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Список стадий; можно ограничить проектом и включить архив.

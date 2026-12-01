@@ -40,7 +40,14 @@ public sealed partial class StagesController(
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StageDetail>> Get(Guid id)
     {
-        var stage = await queries.StageDetailAsync(id, HttpContext.RequestAborted);
+        var stage = await queries.StageDetailAsync(
+            id,
+            HttpContext.RequestAborted,
+            CurrentUserId(),
+            User.IsInRole(AccessRoles.Admin)
+                || User.IsInRole(AccessRoles.Manager)
+                || User.IsInRole(AccessRoles.TechLead),
+            !User.IsInRole(AccessRoles.Viewer));
         return stage is null ? NotFound() : stage;
     }
 

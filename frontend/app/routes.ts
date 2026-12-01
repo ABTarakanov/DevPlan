@@ -17,6 +17,7 @@ export default [
     route("stages/:id", "routes/stage.tsx"),
     route("unmapped", "routes/unmapped.tsx"),
     route("plans", "routes/plans.tsx"),
+    route("plans/:stageId", "routes/plan.tsx"),
     route("workload", "routes/workload.tsx"),
     route("plan-fact", "routes/plan-fact.tsx"),
     route("agents", "routes/agents.tsx"),

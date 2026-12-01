@@ -1186,6 +1186,10 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<Guid?>("CurrentPlanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("current_plan_id");
+
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -1233,6 +1237,9 @@ namespace DevPlan.Infrastructure.Data.Migrations
 
                     b.HasIndex("Branch")
                         .HasDatabaseName("ix_stages_branch");
+
+                    b.HasIndex("CurrentPlanId")
+                        .HasDatabaseName("ix_stages_current_plan_id");
 
                     b.HasIndex("OwnerId")
                         .HasDatabaseName("ix_stages_owner_id");
@@ -1298,6 +1305,135 @@ namespace DevPlan.Infrastructure.Data.Migrations
                     b.ToTable("stage_branch_mappings", (string)null);
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Projects.StagePlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<Guid?>("ApprovedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approved_by");
+
+                    b.Property<string>("ArchiveReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("archive_reason");
+
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<Guid?>("ArchivedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("archived_by");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("change_reason");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("note");
+
+                    b.Property<decimal?>("PlannedActiveHours")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("planned_active_hours");
+
+                    b.Property<int?>("PlannedCalendarDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("planned_calendar_days");
+
+                    b.Property<decimal?>("PlannedPeopleHours")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("planned_people_hours");
+
+                    b.Property<long?>("PlannedTokens")
+                        .HasColumnType("bigint")
+                        .HasColumnName("planned_tokens");
+
+                    b.Property<string>("PlannedTokensBasis")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("planned_tokens_basis");
+
+                    b.Property<Guid?>("SourcePlanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_plan_id");
+
+                    b.Property<Guid>("StageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stage_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stage_plans");
+
+                    b.HasIndex("ApprovedBy")
+                        .HasDatabaseName("ix_stage_plans_approved_by");
+
+                    b.HasIndex("ArchivedBy")
+                        .HasDatabaseName("ix_stage_plans_archived_by");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_stage_plans_created_by");
+
+                    b.HasIndex("SourcePlanId")
+                        .HasDatabaseName("ix_stage_plans_source_plan_id");
+
+                    b.HasIndex("StageId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stage_plans_stage_id")
+                        .HasFilter("\"status\" = 'Active'");
+
+                    b.HasIndex("StageId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stage_plans_stage_id_version");
+
+                    b.HasIndex("StageId", "CreatedBy", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stage_plans_stage_id_created_by_idempotency_key")
+                        .HasFilter("\"idempotency_key\" IS NOT NULL");
+
+                    b.ToTable("stage_plans", (string)null);
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Projects.StageStatusHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1344,6 +1480,70 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasDatabaseName("ix_stage_status_history_stage_id_changed_at");
 
                     b.ToTable("stage_status_history", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Projects.StageStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AssigneeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("assignee_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<Guid?>("CompletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("completed_by");
+
+                    b.Property<decimal?>("EstimateHours")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("estimate_hours");
+
+                    b.Property<long?>("EstimateTokens")
+                        .HasColumnType("bigint")
+                        .HasColumnName("estimate_tokens");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plan_id");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stage_steps");
+
+                    b.HasIndex("AssigneeId")
+                        .HasDatabaseName("ix_stage_steps_assignee_id");
+
+                    b.HasIndex("CompletedBy")
+                        .HasDatabaseName("ix_stage_steps_completed_by");
+
+                    b.HasIndex("PlanId", "Seq")
+                        .IsUnique()
+                        .HasDatabaseName("ix_stage_steps_plan_id_seq");
+
+                    b.ToTable("stage_steps", (string)null);
                 });
 
             modelBuilder.Entity("DevPlan.Domain.Security.SecuritySetting", b =>
@@ -1914,6 +2114,12 @@ namespace DevPlan.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("DevPlan.Domain.Projects.Stage", b =>
                 {
+                    b.HasOne("DevPlan.Domain.Projects.StagePlan", null)
+                        .WithMany()
+                        .HasForeignKey("CurrentPlanId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stages_stage_plans_current_plan_id");
+
                     b.HasOne("DevPlan.Domain.Users.AppUser", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
@@ -1945,6 +2151,40 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasConstraintName("fk_stage_branch_mappings_stages_stage_id");
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Projects.StagePlan", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stage_plans_users_approved_by");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ArchivedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stage_plans_users_archived_by");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stage_plans_users_created_by");
+
+                    b.HasOne("DevPlan.Domain.Projects.StagePlan", null)
+                        .WithMany()
+                        .HasForeignKey("SourcePlanId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stage_plans_stage_plans_source_plan_id");
+
+                    b.HasOne("DevPlan.Domain.Projects.Stage", null)
+                        .WithMany("Plans")
+                        .HasForeignKey("StageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_stage_plans_stages_stage_id");
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Projects.StageStatusHistory", b =>
                 {
                     b.HasOne("DevPlan.Domain.Users.AppUser", null)
@@ -1959,6 +2199,28 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_stage_status_history_stages_stage_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Projects.StageStep", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneeId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stage_steps_users_assignee_id");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CompletedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_stage_steps_users_completed_by");
+
+                    b.HasOne("DevPlan.Domain.Projects.StagePlan", null)
+                        .WithMany("Steps")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_stage_steps_stage_plans_plan_id");
                 });
 
             modelBuilder.Entity("DevPlan.Domain.Security.SecuritySettingChange", b =>
@@ -2056,6 +2318,13 @@ namespace DevPlan.Infrastructure.Data.Migrations
             modelBuilder.Entity("DevPlan.Domain.Projects.Stage", b =>
                 {
                     b.Navigation("History");
+
+                    b.Navigation("Plans");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Projects.StagePlan", b =>
+                {
+                    b.Navigation("Steps");
                 });
 #pragma warning restore 612, 618
         }

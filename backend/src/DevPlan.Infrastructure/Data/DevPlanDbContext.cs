@@ -65,6 +65,10 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
 
     public DbSet<StageBranchMapping> StageBranchMappings => Set<StageBranchMapping>();
 
+    public DbSet<StagePlan> StagePlans => Set<StagePlan>();
+
+    public DbSet<StageStep> StageSteps => Set<StageStep>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -416,6 +420,75 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             stage.HasOne<AppUser>()
                 .WithMany()
                 .HasForeignKey(s => s.OwnerId)
+                .OnDelete(DeleteBehavior.SetNull);
+            stage.HasOne<StagePlan>()
+                .WithMany()
+                .HasForeignKey(s => s.CurrentPlanId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StagePlan>(plan =>
+        {
+            plan.ToTable("stage_plans");
+            plan.HasKey(p => p.Id);
+            plan.Property(p => p.Status).HasConversion<string>().HasMaxLength(32);
+            plan.Property(p => p.PlannedTokensBasis).HasConversion<string>().HasMaxLength(16);
+            plan.Property(p => p.PlannedActiveHours).HasPrecision(9, 2);
+            plan.Property(p => p.PlannedPeopleHours).HasPrecision(9, 2);
+            plan.Property(p => p.Note).HasMaxLength(StagePlan.NoteMaxLength);
+            plan.Property(p => p.ChangeReason).HasMaxLength(StagePlan.ChangeReasonMaxLength);
+            plan.Property(p => p.ArchiveReason).HasMaxLength(StagePlan.ArchiveReasonMaxLength);
+            plan.Property(p => p.IdempotencyKey).HasMaxLength(StagePlan.IdempotencyKeyMaxLength);
+            plan.HasIndex(p => new { p.StageId, p.Version }).IsUnique();
+            plan.HasIndex(p => p.StageId)
+                .IsUnique()
+                .HasFilter("\"status\" = 'Active'");
+            plan.HasIndex(p => new { p.StageId, p.CreatedBy, p.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("\"idempotency_key\" IS NOT NULL");
+            plan.HasIndex(p => p.SourcePlanId);
+            plan.HasOne<Stage>()
+                .WithMany(s => s.Plans)
+                .HasForeignKey(p => p.StageId)
+                .OnDelete(DeleteBehavior.Cascade);
+            plan.HasOne<StagePlan>()
+                .WithMany()
+                .HasForeignKey(p => p.SourcePlanId)
+                .OnDelete(DeleteBehavior.SetNull);
+            plan.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(p => p.CreatedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+            plan.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(p => p.ApprovedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+            plan.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(p => p.ArchivedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StageStep>(step =>
+        {
+            step.ToTable("stage_steps");
+            step.HasKey(s => s.Id);
+            step.Property(s => s.Title).HasMaxLength(StageStep.TitleMaxLength).IsRequired();
+            step.Property(s => s.EstimateHours).HasPrecision(9, 2);
+            step.Property(s => s.Status).HasConversion<string>().HasMaxLength(32);
+            step.HasIndex(s => new { s.PlanId, s.Seq }).IsUnique();
+            step.HasIndex(s => s.AssigneeId);
+            step.HasOne<StagePlan>()
+                .WithMany(p => p.Steps)
+                .HasForeignKey(s => s.PlanId)
+                .OnDelete(DeleteBehavior.Cascade);
+            step.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(s => s.AssigneeId)
+                .OnDelete(DeleteBehavior.SetNull);
+            step.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(s => s.CompletedBy)
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
