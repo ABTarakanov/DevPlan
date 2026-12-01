@@ -51,6 +51,10 @@ export type AgentProjectResponse = {
     fix_pattern: string;
 };
 
+export type ArchiveRequest = {
+    Reason: string;
+};
+
 /**
  * Батч событий.
  */
@@ -77,6 +81,59 @@ export type BatchResponse = {
 export type ChangePasswordRequest = {
     CurrentPassword: string;
     NewPassword: string;
+};
+
+export type ChangeStageStatusRequest = {
+    Status: StageStatus;
+    Reason: string;
+};
+
+export type CommitListItem = {
+    Id: string;
+    ProjectId?: string | null;
+    StageId?: string | null;
+    StageKey?: string | null;
+    Sha: string;
+    ShortSha: string;
+    Branch?: string | null;
+    CommittedAt: string;
+    AuthorEmail?: string | null;
+    Subject?: string | null;
+    FilesChanged: number;
+    Insertions: number;
+    Deletions: number;
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+};
+
+export type CreateProjectRequest = {
+    Key: string;
+    Name: string;
+    Description?: string | null;
+    OwnerId?: string | null;
+    StartDate?: string | null;
+    DueDate?: string | null;
+    MemberIds?: Array<string> | null;
+    Repositories?: Array<ProjectRepositoryRequest> | null;
+};
+
+export type CreateStageFromUnmappedRequest = {
+    RepositoryUrl: string;
+    Branch?: string | null;
+    ProjectId: string;
+    Key?: string | null;
+    Title?: string | null;
+};
+
+export type CreateStageRequest = {
+    Key: string;
+    Title: string;
+    Branch?: string | null;
+    Number?: number | null;
+    OwnerId?: string | null;
+    PlannedStart?: string | null;
+    PlannedEnd?: string | null;
 };
 
 /**
@@ -129,7 +186,16 @@ export type DashboardResponse = {
     Projects: number;
     Stages: number;
     AgentsOnline: number;
+    Unmapped: number;
     GeneratedAt: string;
+};
+
+export type DeveloperListItem = {
+    Id: string;
+    UserName: string;
+    DisplayName: string;
+    Role: UserRole;
+    IsBlocked: boolean;
 };
 
 /**
@@ -179,9 +245,20 @@ export type EventEnvelope = {
     payload: unknown;
 };
 
+export type IgnoreUnmappedRequest = {
+    RepositoryUrl: string;
+    Branch?: string | null;
+};
+
 export type IngestHealthResponse = {
     status: string;
     server_time: string;
+};
+
+export type LinkUnmappedRequest = {
+    RepositoryUrl: string;
+    Branch?: string | null;
+    StageId: string;
 };
 
 /**
@@ -218,6 +295,87 @@ export type ProblemDetails = {
     instance?: string | null;
     [key: string]: unknown;
 };
+
+export type ProjectDetail = {
+    Id: string;
+    Key: string;
+    Name: string;
+    Description: string;
+    Status: ProjectStatus;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    StartDate?: string | null;
+    DueDate?: string | null;
+    CreatedAt: string;
+    UpdatedAt: string;
+    ArchivedAt?: string | null;
+    ArchiveReason?: string | null;
+    Facts: ProjectFacts;
+    Repositories: Array<ProjectRepositoryItem>;
+    Members: Array<ProjectMemberItem>;
+    Participants: Array<ProjectParticipant>;
+    Stages: Array<StageListItem>;
+    RecentCommits: Array<CommitListItem>;
+};
+
+export type ProjectFacts = {
+    ActiveStages: number;
+    TotalStages: number;
+    Participants: number;
+    Sessions: number;
+    Turns: number;
+    TokensTotal: number;
+    ActiveSeconds: number;
+    Commits: number;
+    UnmappedCount: number;
+    LastActivityAt?: string | null;
+};
+
+export type ProjectListItem = {
+    Id: string;
+    Key: string;
+    Name: string;
+    Status: ProjectStatus;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    ActiveStages: number;
+    TotalStages: number;
+    Participants: number;
+    UnmappedCount: number;
+    LastActivityAt?: string | null;
+    CreatedAt: string;
+};
+
+export type ProjectMemberItem = {
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+    Role: string;
+};
+
+export type ProjectParticipant = {
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+};
+
+export type ProjectRepositoryItem = {
+    Id: string;
+    Provider: string;
+    Url: string;
+    DefaultBranch?: string | null;
+    StagePattern: string;
+    FixPattern: string;
+};
+
+export type ProjectRepositoryRequest = {
+    Url: string;
+    DefaultBranch?: string | null;
+    StagePattern?: string | null;
+    FixPattern?: string | null;
+};
+
+export type ProjectStatus = 'Active' | 'Archived';
 
 /**
  * Сверка локальных и серверных итогов по ветке и периоду.
@@ -303,6 +461,90 @@ export type SecuritySettingsResponse = {
     DevelopmentEnvironment: boolean;
 };
 
+export type StageDetail = {
+    Id: string;
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    Key: string;
+    Number?: number | null;
+    Title: string;
+    Status: StageStatus;
+    Branch?: string | null;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    PlannedStart?: string | null;
+    PlannedEnd?: string | null;
+    ActualStart?: string | null;
+    ActualEnd?: string | null;
+    CreatedAt: string;
+    UpdatedAt: string;
+    ArchivedAt?: string | null;
+    ArchiveReason?: string | null;
+    Facts: StageFacts;
+    Participants: Array<StageParticipant>;
+    Commits: Array<CommitListItem>;
+    History: Array<StageHistoryItem>;
+};
+
+export type StageFacts = {
+    Sessions: number;
+    Turns: number;
+    ActiveSeconds: number;
+    WaitSeconds: number;
+    BreakSeconds: number;
+    TokensInput: number;
+    TokensOutput: number;
+    TokensCacheCreation: number;
+    TokensCacheRead: number;
+    TokensTotal: number;
+    Commits: number;
+    LastActivityAt?: string | null;
+};
+
+export type StageHistoryItem = {
+    Id: string;
+    FromStatus?: StageStatus | null;
+    ToStatus: StageStatus;
+    ChangedBy?: string | null;
+    ChangedByName?: string | null;
+    ChangedAt: string;
+    Reason: string;
+};
+
+export type StageListItem = {
+    Id: string;
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    Key: string;
+    Number?: number | null;
+    Title: string;
+    Status: StageStatus;
+    Branch?: string | null;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    PlannedStart?: string | null;
+    PlannedEnd?: string | null;
+    ActualStart?: string | null;
+    ActualEnd?: string | null;
+    ArchivedAt?: string | null;
+    ArchiveReason?: string | null;
+    Turns: number;
+    ActiveSeconds: number;
+    TokensTotal: number;
+    Commits: number;
+    LastActivityAt?: string | null;
+};
+
+export type StageParticipant = {
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+};
+
+export type StageStatus = 'NotStarted' | 'Draft' | 'InProgress' | 'AwaitingAcceptance' | 'AcceptanceIssues' | 'Closed' | 'PartiallyClosed' | 'Cancelled';
+
 export type TokenTotals = {
     input: number;
     output: number;
@@ -330,6 +572,56 @@ export type TwoFactorSetupResponse = {
  */
 export type TwoFactorStatusResponse = {
     RecoveryCodesLeft: number;
+};
+
+export type UnmappedItem = {
+    RepositoryUrl: string;
+    Branch: string;
+    ProjectId?: string | null;
+    ProjectKey?: string | null;
+    ProjectName?: string | null;
+    Turns: number;
+    TokensTotal: number;
+    ActiveSeconds: number;
+    Participants: Array<ProjectParticipant>;
+    FirstSeenAt: string;
+    LastSeenAt: string;
+};
+
+export type UpdateProjectRequest = {
+    Name?: string | null;
+    Description?: string | null;
+    OwnerId?: string | null;
+    /**
+     * Явно снять владельца: `OwnerId` = null недостаточно для PATCH.
+     */
+    ClearOwner: boolean;
+    StartDate?: string | null;
+    DueDate?: string | null;
+    ClearDates: boolean;
+    /**
+     * Полный состав участников; null — не менять.
+     */
+    MemberIds?: Array<string> | null;
+};
+
+export type UpdateRepositoryRequest = {
+    Url?: string | null;
+    DefaultBranch?: string | null;
+    StagePattern?: string | null;
+    FixPattern?: string | null;
+};
+
+export type UpdateStageRequest = {
+    Title?: string | null;
+    Branch?: string | null;
+    ClearBranch: boolean;
+    Number?: number | null;
+    OwnerId?: string | null;
+    ClearOwner: boolean;
+    PlannedStart?: string | null;
+    PlannedEnd?: string | null;
+    ClearDates: boolean;
 };
 
 /**
@@ -594,6 +886,35 @@ export type GetApiV1DashboardResponses = {
 
 export type GetApiV1DashboardResponse = GetApiV1DashboardResponses[keyof GetApiV1DashboardResponses];
 
+export type GetApiV1DevelopersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/developers';
+};
+
+export type GetApiV1DevelopersErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1DevelopersError = GetApiV1DevelopersErrors[keyof GetApiV1DevelopersErrors];
+
+export type GetApiV1DevelopersResponses = {
+    /**
+     * OK
+     */
+    200: Array<DeveloperListItem>;
+};
+
+export type GetApiV1DevelopersResponse = GetApiV1DevelopersResponses[keyof GetApiV1DevelopersResponses];
+
 export type PostIngestV1EnrollData = {
     /**
      * Регистрация агента по одноразовому коду.
@@ -748,6 +1069,336 @@ export type GetIngestV1ReconciliationResponses = {
 
 export type GetIngestV1ReconciliationResponse = GetIngestV1ReconciliationResponses[keyof GetIngestV1ReconciliationResponses];
 
+export type GetApiV1ProjectsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        status?: ProjectStatus;
+        ownerId?: string;
+        q?: string;
+        includeArchived?: boolean;
+    };
+    url: '/api/v1/projects';
+};
+
+export type GetApiV1ProjectsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1ProjectsError = GetApiV1ProjectsErrors[keyof GetApiV1ProjectsErrors];
+
+export type GetApiV1ProjectsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ProjectListItem>;
+};
+
+export type GetApiV1ProjectsResponse = GetApiV1ProjectsResponses[keyof GetApiV1ProjectsResponses];
+
+export type PostApiV1ProjectsData = {
+    body?: CreateProjectRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/projects';
+};
+
+export type PostApiV1ProjectsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1ProjectsError = PostApiV1ProjectsErrors[keyof PostApiV1ProjectsErrors];
+
+export type PostApiV1ProjectsResponses = {
+    /**
+     * Created
+     */
+    201: ProjectDetail;
+};
+
+export type PostApiV1ProjectsResponse = PostApiV1ProjectsResponses[keyof PostApiV1ProjectsResponses];
+
+export type GetApiV1ProjectsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}';
+};
+
+export type GetApiV1ProjectsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1ProjectsByIdError = GetApiV1ProjectsByIdErrors[keyof GetApiV1ProjectsByIdErrors];
+
+export type GetApiV1ProjectsByIdResponses = {
+    /**
+     * OK
+     */
+    200: ProjectDetail;
+};
+
+export type GetApiV1ProjectsByIdResponse = GetApiV1ProjectsByIdResponses[keyof GetApiV1ProjectsByIdResponses];
+
+export type PatchApiV1ProjectsByIdData = {
+    body?: UpdateProjectRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}';
+};
+
+export type PatchApiV1ProjectsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PatchApiV1ProjectsByIdError = PatchApiV1ProjectsByIdErrors[keyof PatchApiV1ProjectsByIdErrors];
+
+export type PatchApiV1ProjectsByIdResponses = {
+    /**
+     * OK
+     */
+    200: ProjectDetail;
+};
+
+export type PatchApiV1ProjectsByIdResponse = PatchApiV1ProjectsByIdResponses[keyof PatchApiV1ProjectsByIdResponses];
+
+export type PostApiV1ProjectsByIdArchiveData = {
+    body?: ArchiveRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}/archive';
+};
+
+export type PostApiV1ProjectsByIdArchiveErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1ProjectsByIdArchiveError = PostApiV1ProjectsByIdArchiveErrors[keyof PostApiV1ProjectsByIdArchiveErrors];
+
+export type PostApiV1ProjectsByIdArchiveResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1ProjectsByIdArchiveResponse = PostApiV1ProjectsByIdArchiveResponses[keyof PostApiV1ProjectsByIdArchiveResponses];
+
+export type PostApiV1ProjectsByIdUnarchiveData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}/unarchive';
+};
+
+export type PostApiV1ProjectsByIdUnarchiveErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1ProjectsByIdUnarchiveError = PostApiV1ProjectsByIdUnarchiveErrors[keyof PostApiV1ProjectsByIdUnarchiveErrors];
+
+export type PostApiV1ProjectsByIdUnarchiveResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1ProjectsByIdUnarchiveResponse = PostApiV1ProjectsByIdUnarchiveResponses[keyof PostApiV1ProjectsByIdUnarchiveResponses];
+
+export type PostApiV1ProjectsByIdRepositoriesData = {
+    body?: ProjectRepositoryRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}/repositories';
+};
+
+export type PostApiV1ProjectsByIdRepositoriesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1ProjectsByIdRepositoriesError = PostApiV1ProjectsByIdRepositoriesErrors[keyof PostApiV1ProjectsByIdRepositoriesErrors];
+
+export type PostApiV1ProjectsByIdRepositoriesResponses = {
+    /**
+     * Created
+     */
+    201: ProjectRepositoryItem;
+};
+
+export type PostApiV1ProjectsByIdRepositoriesResponse = PostApiV1ProjectsByIdRepositoriesResponses[keyof PostApiV1ProjectsByIdRepositoriesResponses];
+
+export type DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData = {
+    body?: never;
+    path: {
+        id: string;
+        repositoryId: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}/repositories/{repositoryId}';
+};
+
+export type DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdError = DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors[keyof DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors];
+
+export type DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponse = DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses[keyof DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses];
+
+export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData = {
+    body?: UpdateRepositoryRequest;
+    path: {
+        id: string;
+        repositoryId: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{id}/repositories/{repositoryId}';
+};
+
+export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdError = PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors[keyof PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors];
+
+export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses = {
+    /**
+     * OK
+     */
+    200: ProjectRepositoryItem;
+};
+
+export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponse = PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses[keyof PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses];
+
 export type GetApiV1SettingsSecurityData = {
     body?: never;
     path?: never;
@@ -841,6 +1492,260 @@ export type GetApiV1SettingsSecurityHistoryResponses = {
 };
 
 export type GetApiV1SettingsSecurityHistoryResponse = GetApiV1SettingsSecurityHistoryResponses[keyof GetApiV1SettingsSecurityHistoryResponses];
+
+export type GetApiV1StagesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        projectId?: string;
+        includeArchived?: boolean;
+    };
+    url: '/api/v1/stages';
+};
+
+export type GetApiV1StagesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1StagesError = GetApiV1StagesErrors[keyof GetApiV1StagesErrors];
+
+export type GetApiV1StagesResponses = {
+    /**
+     * OK
+     */
+    200: Array<StageListItem>;
+};
+
+export type GetApiV1StagesResponse = GetApiV1StagesResponses[keyof GetApiV1StagesResponses];
+
+export type GetApiV1StagesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{id}';
+};
+
+export type GetApiV1StagesByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1StagesByIdError = GetApiV1StagesByIdErrors[keyof GetApiV1StagesByIdErrors];
+
+export type GetApiV1StagesByIdResponses = {
+    /**
+     * OK
+     */
+    200: StageDetail;
+};
+
+export type GetApiV1StagesByIdResponse = GetApiV1StagesByIdResponses[keyof GetApiV1StagesByIdResponses];
+
+export type PatchApiV1StagesByIdData = {
+    body?: UpdateStageRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{id}';
+};
+
+export type PatchApiV1StagesByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PatchApiV1StagesByIdError = PatchApiV1StagesByIdErrors[keyof PatchApiV1StagesByIdErrors];
+
+export type PatchApiV1StagesByIdResponses = {
+    /**
+     * OK
+     */
+    200: StageDetail;
+};
+
+export type PatchApiV1StagesByIdResponse = PatchApiV1StagesByIdResponses[keyof PatchApiV1StagesByIdResponses];
+
+export type PostApiV1ProjectsByProjectIdStagesData = {
+    body?: CreateStageRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/api/v1/projects/{projectId}/stages';
+};
+
+export type PostApiV1ProjectsByProjectIdStagesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1ProjectsByProjectIdStagesError = PostApiV1ProjectsByProjectIdStagesErrors[keyof PostApiV1ProjectsByProjectIdStagesErrors];
+
+export type PostApiV1ProjectsByProjectIdStagesResponses = {
+    /**
+     * Created
+     */
+    201: StageDetail;
+};
+
+export type PostApiV1ProjectsByProjectIdStagesResponse = PostApiV1ProjectsByProjectIdStagesResponses[keyof PostApiV1ProjectsByProjectIdStagesResponses];
+
+export type PostApiV1StagesByIdStatusData = {
+    body?: ChangeStageStatusRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{id}/status';
+};
+
+export type PostApiV1StagesByIdStatusErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1StagesByIdStatusError = PostApiV1StagesByIdStatusErrors[keyof PostApiV1StagesByIdStatusErrors];
+
+export type PostApiV1StagesByIdStatusResponses = {
+    /**
+     * OK
+     */
+    200: StageDetail;
+};
+
+export type PostApiV1StagesByIdStatusResponse = PostApiV1StagesByIdStatusResponses[keyof PostApiV1StagesByIdStatusResponses];
+
+export type PostApiV1StagesByIdArchiveData = {
+    body?: ArchiveRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{id}/archive';
+};
+
+export type PostApiV1StagesByIdArchiveErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1StagesByIdArchiveError = PostApiV1StagesByIdArchiveErrors[keyof PostApiV1StagesByIdArchiveErrors];
+
+export type PostApiV1StagesByIdArchiveResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1StagesByIdArchiveResponse = PostApiV1StagesByIdArchiveResponses[keyof PostApiV1StagesByIdArchiveResponses];
+
+export type PostApiV1StagesByIdUnarchiveData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/stages/{id}/unarchive';
+};
+
+export type PostApiV1StagesByIdUnarchiveErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1StagesByIdUnarchiveError = PostApiV1StagesByIdUnarchiveErrors[keyof PostApiV1StagesByIdUnarchiveErrors];
+
+export type PostApiV1StagesByIdUnarchiveResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1StagesByIdUnarchiveResponse = PostApiV1StagesByIdUnarchiveResponses[keyof PostApiV1StagesByIdUnarchiveResponses];
 
 export type PostApiV1AuthLoginTwoFactorData = {
     /**
@@ -1043,6 +1948,138 @@ export type PostApiV1AuthTwoFactorRecoveryCodesResponses = {
 };
 
 export type PostApiV1AuthTwoFactorRecoveryCodesResponse = PostApiV1AuthTwoFactorRecoveryCodesResponses[keyof PostApiV1AuthTwoFactorRecoveryCodesResponses];
+
+export type GetApiV1UnmappedData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/unmapped';
+};
+
+export type GetApiV1UnmappedErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1UnmappedError = GetApiV1UnmappedErrors[keyof GetApiV1UnmappedErrors];
+
+export type GetApiV1UnmappedResponses = {
+    /**
+     * OK
+     */
+    200: Array<UnmappedItem>;
+};
+
+export type GetApiV1UnmappedResponse = GetApiV1UnmappedResponses[keyof GetApiV1UnmappedResponses];
+
+export type PostApiV1UnmappedLinkData = {
+    body?: LinkUnmappedRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/unmapped/link';
+};
+
+export type PostApiV1UnmappedLinkErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1UnmappedLinkError = PostApiV1UnmappedLinkErrors[keyof PostApiV1UnmappedLinkErrors];
+
+export type PostApiV1UnmappedLinkResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1UnmappedLinkResponse = PostApiV1UnmappedLinkResponses[keyof PostApiV1UnmappedLinkResponses];
+
+export type PostApiV1UnmappedCreateStageData = {
+    body?: CreateStageFromUnmappedRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/unmapped/create-stage';
+};
+
+export type PostApiV1UnmappedCreateStageErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1UnmappedCreateStageError = PostApiV1UnmappedCreateStageErrors[keyof PostApiV1UnmappedCreateStageErrors];
+
+export type PostApiV1UnmappedCreateStageResponses = {
+    /**
+     * Created
+     */
+    201: StageDetail;
+};
+
+export type PostApiV1UnmappedCreateStageResponse = PostApiV1UnmappedCreateStageResponses[keyof PostApiV1UnmappedCreateStageResponses];
+
+export type PostApiV1UnmappedIgnoreData = {
+    body?: IgnoreUnmappedRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/unmapped/ignore';
+};
+
+export type PostApiV1UnmappedIgnoreErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PostApiV1UnmappedIgnoreError = PostApiV1UnmappedIgnoreErrors[keyof PostApiV1UnmappedIgnoreErrors];
+
+export type PostApiV1UnmappedIgnoreResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiV1UnmappedIgnoreResponse = PostApiV1UnmappedIgnoreResponses[keyof PostApiV1UnmappedIgnoreResponses];
 
 export type GetApiV1UsersData = {
     body?: never;

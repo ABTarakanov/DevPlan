@@ -417,6 +417,48 @@
         }
       }
     },
+    "/api/v1/developers": {
+      "get": {
+        "tags": [
+          "Developers"
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeveloperListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/ingest/v1/enroll": {
       "post": {
         "tags": [
@@ -720,6 +762,748 @@
         }
       }
     },
+    "/api/v1/projects": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Список проектов с фильтрами по статусу, владельцу и поиску.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ProjectStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "ownerId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Создать проект с репозиториями и участниками.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Карточка проекта: репозитории, участники, стадии, последние коммиты и факты.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Изменить проект, участников и владельца. Ключ проекта не меняется.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateProjectRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateProjectRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateProjectRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/archive": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Архивировать проект. Данные и история сохраняются.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ArchiveRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ArchiveRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ArchiveRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/unarchive": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Вернуть проект из архива.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/repositories": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Добавить репозиторий и сразу перепривязать исторические данные.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectRepositoryRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectRepositoryRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectRepositoryRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRepositoryItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/repositories/{repositoryId}": {
+      "patch": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Изменить URL или шаблоны веток репозитория.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "repositoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateRepositoryRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateRepositoryRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateRepositoryRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRepositoryItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Убрать репозиторий из проекта; факты и стадии остаются.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "repositoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/settings/security": {
       "get": {
         "tags": [
@@ -878,6 +1662,571 @@
                   "items": {
                     "$ref": "#/components/schemas/SecuritySettingChangeResponse"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stages": {
+      "get": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Список стадий; можно ограничить проектом и включить архив.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeArchived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StageListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stages/{id}": {
+      "get": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Карточка стадии с фактами, коммитами, участниками и историей статусов.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Изменить шапку стадии: название, ветку, ответственного и плановые даты.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStageRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStageRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateStageRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/stages": {
+      "post": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Создать стадию вручную.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStageRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStageRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStageRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stages/{id}/status": {
+      "post": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Сменить статус с обязательной причиной; переход сохраняется в истории.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ChangeStageStatusRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ChangeStageStatusRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ChangeStageStatusRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stages/{id}/archive": {
+      "post": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Архивировать стадию с причиной; факты сохраняются.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ArchiveRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ArchiveRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ArchiveRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stages/{id}/unarchive": {
+      "post": {
+        "tags": [
+          "Stages"
+        ],
+        "summary": "Вернуть стадию из архива.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1297,6 +2646,288 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/unmapped": {
+      "get": {
+        "tags": [
+          "Unmapped"
+        ],
+        "summary": "Активность без стадии, кроме проигнорированных веток.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UnmappedItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unmapped/link": {
+      "post": {
+        "tags": [
+          "Unmapped"
+        ],
+        "summary": "Привязать ветку к существующей стадии; правило запоминается.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LinkUnmappedRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LinkUnmappedRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/LinkUnmappedRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unmapped/create-stage": {
+      "post": {
+        "tags": [
+          "Unmapped"
+        ],
+        "summary": "Создать стадию из unmapped-ветки и сразу привязать активность.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStageFromUnmappedRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStageFromUnmappedRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateStageFromUnmappedRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unmapped/ignore": {
+      "post": {
+        "tags": [
+          "Unmapped"
+        ],
+        "summary": "Игнорировать ветку: она больше не попадает в очередь.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/IgnoreUnmappedRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/IgnoreUnmappedRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/IgnoreUnmappedRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1764,6 +3395,20 @@
         "additionalProperties": false,
         "description": "Проект и шаблоны веток; на этапе 01 список пуст — проекты появятся на этапе 02."
       },
+      "ArchiveRequest": {
+        "required": [
+          "Reason"
+        ],
+        "type": "object",
+        "properties": {
+          "Reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "BatchRequest": {
         "required": [
           "agent_id",
@@ -1856,6 +3501,244 @@
             "maxLength": 256,
             "minLength": 1,
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChangeStageStatusRequest": {
+        "required": [
+          "Reason",
+          "Status"
+        ],
+        "type": "object",
+        "properties": {
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "Reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CommitListItem": {
+        "required": [
+          "CommittedAt",
+          "Deletions",
+          "DisplayName",
+          "FilesChanged",
+          "Id",
+          "Insertions",
+          "Sha",
+          "ShortSha",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sha": {
+            "type": "string"
+          },
+          "ShortSha": {
+            "type": "string"
+          },
+          "Branch": {
+            "type": "string",
+            "nullable": true
+          },
+          "CommittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "AuthorEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "Subject": {
+            "type": "string",
+            "nullable": true
+          },
+          "FilesChanged": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Insertions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Deletions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateProjectRequest": {
+        "required": [
+          "Key",
+          "Name"
+        ],
+        "type": "object",
+        "properties": {
+          "Key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "type": "string"
+          },
+          "Name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Description": {
+            "maxLength": 4000,
+            "type": "string",
+            "nullable": true
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "MemberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
+          "Repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectRepositoryRequest"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateStageFromUnmappedRequest": {
+        "required": [
+          "ProjectId",
+          "RepositoryUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "RepositoryUrl": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Branch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Key": {
+            "maxLength": 64,
+            "type": "string",
+            "nullable": true
+          },
+          "Title": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateStageRequest": {
+        "required": [
+          "Key",
+          "Title"
+        ],
+        "type": "object",
+        "properties": {
+          "Key": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "type": "string"
+          },
+          "Title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Branch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "Number": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "PlannedStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1955,6 +3838,7 @@
           "GeneratedAt",
           "Projects",
           "Stages",
+          "Unmapped",
           "Users"
         ],
         "type": "object",
@@ -1975,9 +3859,46 @@
             "type": "integer",
             "format": "int32"
           },
+          "Unmapped": {
+            "type": "integer",
+            "format": "int32"
+          },
           "GeneratedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeveloperListItem": {
+        "required": [
+          "DisplayName",
+          "Id",
+          "IsBlocked",
+          "Role",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ]
+          },
+          "IsBlocked": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2115,6 +4036,25 @@
         "additionalProperties": false,
         "description": "Конверт события."
       },
+      "IgnoreUnmappedRequest": {
+        "required": [
+          "RepositoryUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "RepositoryUrl": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Branch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "IngestHealthResponse": {
         "required": [
           "server_time",
@@ -2128,6 +4068,30 @@
           "server_time": {
             "type": "string",
             "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LinkUnmappedRequest": {
+        "required": [
+          "RepositoryUrl",
+          "StageId"
+        ],
+        "type": "object",
+        "properties": {
+          "RepositoryUrl": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "Branch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -2225,6 +4189,361 @@
           }
         },
         "additionalProperties": { }
+      },
+      "ProjectDetail": {
+        "required": [
+          "CreatedAt",
+          "Description",
+          "Facts",
+          "Id",
+          "Key",
+          "Members",
+          "Name",
+          "Participants",
+          "RecentCommits",
+          "Repositories",
+          "Stages",
+          "Status",
+          "UpdatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Key": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Description": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectStatus"
+              }
+            ]
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "UpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ArchivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ArchiveReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "Facts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectFacts"
+              }
+            ]
+          },
+          "Repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectRepositoryItem"
+            }
+          },
+          "Members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectMemberItem"
+            }
+          },
+          "Participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectParticipant"
+            }
+          },
+          "Stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageListItem"
+            }
+          },
+          "RecentCommits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommitListItem"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectFacts": {
+        "required": [
+          "ActiveSeconds",
+          "ActiveStages",
+          "Commits",
+          "Participants",
+          "Sessions",
+          "TokensTotal",
+          "TotalStages",
+          "Turns",
+          "UnmappedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "ActiveStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TotalStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Participants": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "UnmappedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectListItem": {
+        "required": [
+          "ActiveStages",
+          "CreatedAt",
+          "Id",
+          "Key",
+          "Name",
+          "Participants",
+          "Status",
+          "TotalStages",
+          "UnmappedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Key": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectStatus"
+              }
+            ]
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ActiveStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TotalStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Participants": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "UnmappedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectMemberItem": {
+        "required": [
+          "DisplayName",
+          "Role",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Role": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectParticipant": {
+        "required": [
+          "DisplayName",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectRepositoryItem": {
+        "required": [
+          "FixPattern",
+          "Id",
+          "Provider",
+          "StagePattern",
+          "Url"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Provider": {
+            "type": "string"
+          },
+          "Url": {
+            "type": "string"
+          },
+          "DefaultBranch": {
+            "type": "string",
+            "nullable": true
+          },
+          "StagePattern": {
+            "type": "string"
+          },
+          "FixPattern": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectRepositoryRequest": {
+        "required": [
+          "Url"
+        ],
+        "type": "object",
+        "properties": {
+          "Url": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "DefaultBranch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "StagePattern": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "FixPattern": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectStatus": {
+        "enum": [
+          "Active",
+          "Archived"
+        ],
+        "type": "string"
       },
       "ReconciliationResponse": {
         "required": [
@@ -2402,6 +4721,397 @@
         "additionalProperties": false,
         "description": "Настройки доступа."
       },
+      "StageDetail": {
+        "required": [
+          "Commits",
+          "CreatedAt",
+          "Facts",
+          "History",
+          "Id",
+          "Key",
+          "Participants",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "Status",
+          "Title",
+          "UpdatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "Key": {
+            "type": "string"
+          },
+          "Number": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "Branch": {
+            "type": "string",
+            "nullable": true
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "PlannedStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ActualStart": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ActualEnd": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "UpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ArchivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ArchiveReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "Facts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageFacts"
+              }
+            ]
+          },
+          "Participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageParticipant"
+            }
+          },
+          "Commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommitListItem"
+            }
+          },
+          "History": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageHistoryItem"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageFacts": {
+        "required": [
+          "ActiveSeconds",
+          "BreakSeconds",
+          "Commits",
+          "Sessions",
+          "TokensCacheCreation",
+          "TokensCacheRead",
+          "TokensInput",
+          "TokensOutput",
+          "TokensTotal",
+          "Turns",
+          "WaitSeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ActiveSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "WaitSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "BreakSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "TokensInput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensOutput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheCreation": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheRead": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageHistoryItem": {
+        "required": [
+          "ChangedAt",
+          "Id",
+          "Reason",
+          "ToStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "FromStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ],
+            "nullable": true
+          },
+          "ToStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "ChangedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ChangedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ChangedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageListItem": {
+        "required": [
+          "ActiveSeconds",
+          "Commits",
+          "Id",
+          "Key",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "Status",
+          "Title",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "Key": {
+            "type": "string"
+          },
+          "Number": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "Branch": {
+            "type": "string",
+            "nullable": true
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "PlannedStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ActualStart": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ActualEnd": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ArchivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ArchiveReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ActiveSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageParticipant": {
+        "required": [
+          "DisplayName",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StageStatus": {
+        "enum": [
+          "NotStarted",
+          "Draft",
+          "InProgress",
+          "AwaitingAcceptance",
+          "AcceptanceIssues",
+          "Closed",
+          "PartiallyClosed",
+          "Cancelled"
+        ],
+        "type": "string"
+      },
       "TokenTotals": {
         "required": [
           "cache_creation",
@@ -2475,6 +5185,194 @@
         },
         "additionalProperties": false,
         "description": "Сколько кодов восстановления осталось."
+      },
+      "UnmappedItem": {
+        "required": [
+          "ActiveSeconds",
+          "Branch",
+          "FirstSeenAt",
+          "LastSeenAt",
+          "Participants",
+          "RepositoryUrl",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "RepositoryUrl": {
+            "type": "string"
+          },
+          "Branch": {
+            "type": "string"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ProjectKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "ProjectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "Participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectParticipant"
+            }
+          },
+          "FirstSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateProjectRequest": {
+        "required": [
+          "ClearDates",
+          "ClearOwner"
+        ],
+        "type": "object",
+        "properties": {
+          "Name": {
+            "maxLength": 200,
+            "type": "string",
+            "nullable": true
+          },
+          "Description": {
+            "maxLength": 4000,
+            "type": "string",
+            "nullable": true
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ClearOwner": {
+            "type": "boolean",
+            "description": "Явно снять владельца: `OwnerId` = null недостаточно для PATCH."
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ClearDates": {
+            "type": "boolean"
+          },
+          "MemberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Полный состав участников; null — не менять.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateRepositoryRequest": {
+        "type": "object",
+        "properties": {
+          "Url": {
+            "maxLength": 512,
+            "type": "string",
+            "nullable": true
+          },
+          "DefaultBranch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "StagePattern": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "FixPattern": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateStageRequest": {
+        "required": [
+          "ClearBranch",
+          "ClearDates",
+          "ClearOwner"
+        ],
+        "type": "object",
+        "properties": {
+          "Title": {
+            "maxLength": 300,
+            "type": "string",
+            "nullable": true
+          },
+          "Branch": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "ClearBranch": {
+            "type": "boolean"
+          },
+          "Number": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ClearOwner": {
+            "type": "boolean"
+          },
+          "PlannedStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ClearDates": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "UserListItem": {
         "required": [
@@ -2581,19 +5479,35 @@
     },
     {
       "name": "Dashboard",
-      "description": "Сводка для главного экрана: пользователи, проекты, стадии и агенты онлайн."
+      "description": "Сводка для главного экрана: пользователи, проекты, стадии, unmapped и агенты онлайн."
+    },
+    {
+      "name": "Developers",
+      "description": "Сотрудники для выбора ответственного и участников проекта. Доступ — тимлид и выше."
     },
     {
       "name": "Ingest",
       "description": "Ingestion API агента: регистрация, конфигурация, батчи, здоровье и сверка."
     },
     {
+      "name": "Projects",
+      "description": "Проекты и репозитории. Читают все полные сессии; создают, меняют и архивируют — администратор и руководитель."
+    },
+    {
       "name": "SecuritySettings",
       "description": "«Настройки → Безопасность»: второй фактор при входе — на всю систему, меняет только администратор. Смена — в историю\r\nи в лог. Читать настройки и историю тоже может только администратор; остальным достаточно `TwoFactorRequired`\r\nв `/api/v1/auth/me`."
     },
     {
+      "name": "Stages",
+      "description": "Стадии: карточка, создание, изменение, статусы с причиной и архив. Меняют администратор, руководитель\r\nи тимлид; читают все полные сессии."
+    },
+    {
       "name": "TwoFactor",
       "description": "Второй фактор (TOTP): шаг кода при входе, подключение приложения, коды восстановления."
+    },
+    {
+      "name": "Unmapped",
+      "description": "Очередь unmapped: ветки и репозитории, которые не удалось привязать к проекту или стадии.\r\nЧитают все полные сессии, разбирают — администратор, руководитель и тимлид."
     },
     {
       "name": "Users",

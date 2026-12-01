@@ -1,5 +1,6 @@
 using DevPlan.Domain.Harness;
 using DevPlan.Domain.Organizations;
+using DevPlan.Domain.Projects;
 using DevPlan.Domain.Security;
 using DevPlan.Domain.Users;
 using Microsoft.AspNetCore.Identity;
@@ -51,6 +52,18 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<AgentError> AgentErrors => Set<AgentError>();
 
     public DbSet<UsageReconciliation> UsageReconciliations => Set<UsageReconciliation>();
+
+    public DbSet<Project> Projects => Set<Project>();
+
+    public DbSet<ProjectRepository> ProjectRepositories => Set<ProjectRepository>();
+
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+
+    public DbSet<Stage> Stages => Set<Stage>();
+
+    public DbSet<StageStatusHistory> StageStatusHistory => Set<StageStatusHistory>();
+
+    public DbSet<StageBranchMapping> StageBranchMappings => Set<StageBranchMapping>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -202,12 +215,15 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             session.Property(s => s.ExternalSessionId).HasMaxLength(WorkSession.ExternalIdMaxLength).IsRequired();
             session.Property(s => s.ProjectKey).HasMaxLength(WorkSession.ProjectKeyMaxLength).IsRequired();
             session.Property(s => s.RepositoryUrl).HasMaxLength(WorkSession.RepositoryUrlMaxLength).IsRequired();
+            session.Property(s => s.RepositoryKey).HasMaxLength(WorkSession.RepositoryUrlMaxLength).IsRequired();
             session.Property(s => s.TimeZone).HasMaxLength(WorkSession.TimeZoneMaxLength).IsRequired();
             session.Property(s => s.AgentVersion).HasMaxLength(Agent.VersionMaxLength).IsRequired();
             session.Property(s => s.PayloadHash).HasMaxLength(WorkSession.HashMaxLength).IsRequired();
             session.HasIndex(s => new { s.AgentId, s.ExternalSessionId }).IsUnique();
             session.HasIndex(s => s.StartedAt);
             session.HasIndex(s => new { s.ProjectKey, s.StartedAt });
+            session.HasIndex(s => new { s.RepositoryKey, s.StartedAt });
+            session.HasIndex(s => new { s.ProjectId, s.StartedAt });
             session.HasOne<Agent>()
                 .WithMany()
                 .HasForeignKey(s => s.AgentId)
@@ -216,6 +232,10 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
                 .WithMany()
                 .HasForeignKey(s => s.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+            session.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(s => s.ProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<WorkTurn>(turn =>
@@ -229,10 +249,21 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             turn.Property(t => t.ToolNamesJson).HasMaxLength(WorkTurn.ToolNamesMaxLength);
             turn.HasIndex(t => new { t.SessionId, t.TurnId }).IsUnique();
             turn.HasIndex(t => new { t.StageKey, t.StartedAt });
+            turn.HasIndex(t => new { t.ProjectId, t.StartedAt });
+            turn.HasIndex(t => new { t.StageId, t.StartedAt });
+            turn.HasIndex(t => new { t.ProjectId, t.Branch });
             turn.HasOne<WorkSession>()
                 .WithMany(s => s.Turns)
                 .HasForeignKey(t => t.SessionId)
                 .OnDelete(DeleteBehavior.Cascade);
+            turn.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(t => t.ProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
+            turn.HasOne<Stage>()
+                .WithMany()
+                .HasForeignKey(t => t.StageId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<WorkSessionBranchToken>(token =>
@@ -254,12 +285,16 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             commit.HasKey(c => c.Id);
             commit.Property(c => c.ProjectKey).HasMaxLength(Commit.ProjectKeyMaxLength).IsRequired();
             commit.Property(c => c.RepositoryUrl).HasMaxLength(Commit.RepositoryUrlMaxLength).IsRequired();
+            commit.Property(c => c.RepositoryKey).HasMaxLength(Commit.RepositoryUrlMaxLength).IsRequired();
             commit.Property(c => c.Sha).HasMaxLength(Commit.ShaMaxLength).IsRequired();
             commit.Property(c => c.Branch).HasMaxLength(Commit.BranchMaxLength);
             commit.Property(c => c.AuthorEmail).HasMaxLength(Commit.AuthorMaxLength);
             commit.Property(c => c.Subject).HasMaxLength(Commit.SubjectMaxLength);
             commit.HasIndex(c => new { c.ProjectKey, c.Sha }).IsUnique();
             commit.HasIndex(c => c.CommittedAt);
+            commit.HasIndex(c => new { c.RepositoryKey, c.CommittedAt });
+            commit.HasIndex(c => new { c.ProjectId, c.CommittedAt });
+            commit.HasIndex(c => new { c.StageId, c.CommittedAt });
             commit.HasOne<Agent>()
                 .WithMany()
                 .HasForeignKey(c => c.AgentId)
@@ -268,6 +303,14 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
                 .WithMany()
                 .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
+            commit.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(c => c.ProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
+            commit.HasOne<Stage>()
+                .WithMany()
+                .HasForeignKey(c => c.StageId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<AgentError>(error =>
@@ -296,6 +339,122 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
                 .WithMany()
                 .HasForeignKey(u => u.AgentId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Project>(project =>
+        {
+            project.ToTable("projects");
+            project.HasKey(p => p.Id);
+            project.Property(p => p.Key).HasMaxLength(Project.KeyMaxLength).IsRequired();
+            project.Property(p => p.Name).HasMaxLength(Project.NameMaxLength).IsRequired();
+            project.Property(p => p.Description).HasMaxLength(Project.DescriptionMaxLength).IsRequired();
+            project.Property(p => p.Status).HasConversion<string>().HasMaxLength(32);
+            project.Property(p => p.ArchiveReason).HasMaxLength(Project.ArchiveReasonMaxLength);
+            project.HasIndex(p => new { p.OrganizationId, p.Key }).IsUnique();
+            project.HasIndex(p => new { p.Status, p.OwnerId });
+            project.HasOne<Organization>()
+                .WithMany()
+                .HasForeignKey(p => p.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            project.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(p => p.OwnerId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<ProjectRepository>(repository =>
+        {
+            repository.ToTable("project_repositories");
+            repository.HasKey(r => r.Id);
+            repository.Property(r => r.Provider).HasMaxLength(ProjectRepository.ProviderMaxLength).IsRequired();
+            repository.Property(r => r.Url).HasMaxLength(ProjectRepository.UrlMaxLength).IsRequired();
+            repository.Property(r => r.RepositoryKey).HasMaxLength(ProjectRepository.RepositoryKeyMaxLength).IsRequired();
+            repository.Property(r => r.DefaultBranch).HasMaxLength(ProjectRepository.DefaultBranchMaxLength);
+            repository.Property(r => r.StagePattern).HasMaxLength(ProjectRepository.PatternMaxLength).IsRequired();
+            repository.Property(r => r.FixPattern).HasMaxLength(ProjectRepository.PatternMaxLength).IsRequired();
+            repository.HasIndex(r => new { r.ProjectId, r.RepositoryKey }).IsUnique();
+            repository.HasIndex(r => r.RepositoryKey);
+            repository.HasOne(r => r.Project)
+                .WithMany(p => p.Repositories)
+                .HasForeignKey(r => r.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<ProjectMember>(member =>
+        {
+            member.ToTable("project_members");
+            member.HasKey(m => m.Id);
+            member.Property(m => m.Role).HasMaxLength(ProjectMember.RoleMaxLength).IsRequired();
+            member.HasIndex(m => new { m.ProjectId, m.UserId }).IsUnique();
+            member.HasIndex(m => m.UserId);
+            member.HasOne(m => m.Project)
+                .WithMany(p => p.Members)
+                .HasForeignKey(m => m.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+            member.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(m => m.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Stage>(stage =>
+        {
+            stage.ToTable("stages");
+            stage.HasKey(s => s.Id);
+            stage.Property(s => s.Key).HasMaxLength(Stage.KeyMaxLength).IsRequired();
+            stage.Property(s => s.Title).HasMaxLength(Stage.TitleMaxLength).IsRequired();
+            stage.Property(s => s.Status).HasConversion<string>().HasMaxLength(32);
+            stage.Property(s => s.Branch).HasMaxLength(Stage.BranchMaxLength);
+            stage.Property(s => s.ArchiveReason).HasMaxLength(Stage.ArchiveReasonMaxLength);
+            stage.HasIndex(s => new { s.ProjectId, s.Key }).IsUnique();
+            stage.HasIndex(s => new { s.ProjectId, s.Status });
+            stage.HasIndex(s => s.Branch);
+            stage.HasOne(s => s.Project)
+                .WithMany(p => p.Stages)
+                .HasForeignKey(s => s.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+            stage.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(s => s.OwnerId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StageStatusHistory>(history =>
+        {
+            history.ToTable("stage_status_history");
+            history.HasKey(h => h.Id);
+            history.Property(h => h.FromStatus).HasConversion<string>().HasMaxLength(32);
+            history.Property(h => h.ToStatus).HasConversion<string>().HasMaxLength(32);
+            history.Property(h => h.Reason)
+                .HasMaxLength(DevPlan.Domain.Projects.StageStatusHistory.ReasonMaxLength)
+                .IsRequired();
+            history.HasIndex(h => new { h.StageId, h.ChangedAt });
+            history.HasOne<Stage>()
+                .WithMany(s => s.History)
+                .HasForeignKey(h => h.StageId)
+                .OnDelete(DeleteBehavior.Cascade);
+            history.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(h => h.ChangedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StageBranchMapping>(mapping =>
+        {
+            mapping.ToTable("stage_branch_mappings");
+            mapping.HasKey(m => m.Id);
+            mapping.Property(m => m.RepositoryKey).HasMaxLength(ProjectRepository.RepositoryKeyMaxLength).IsRequired();
+            mapping.Property(m => m.Branch).HasMaxLength(StageBranchMapping.BranchMaxLength).IsRequired();
+            mapping.HasIndex(m => new { m.RepositoryKey, m.Branch }).IsUnique();
+            mapping.HasIndex(m => m.StageId);
+            mapping.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(m => m.ProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
+            mapping.HasOne<Stage>()
+                .WithMany()
+                .HasForeignKey(m => m.StageId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         builder.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");

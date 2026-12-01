@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using DevPlan.Api.Projects;
 using DevPlan.Domain.Harness;
+using DevPlan.Domain.Projects;
 using DevPlan.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -14,6 +16,7 @@ namespace DevPlan.Api.Ingest;
 /// </summary>
 public sealed partial class IngestBatchService(
     DevPlanDbContext db,
+    StageMappingService mapping,
     IOptions<HarnessOptions> options,
     TimeProvider clock,
     ILogger<IngestBatchService> logger)
@@ -262,6 +265,7 @@ public sealed partial class IngestBatchService(
         };
         session.ProjectKey = Truncate(payload.ProjectKey!, WorkSession.ProjectKeyMaxLength);
         session.RepositoryUrl = Truncate(payload.RepositoryUrl!, WorkSession.RepositoryUrlMaxLength);
+        session.RepositoryKey = RepositoryUrls.Normalize(payload.RepositoryUrl!);
         session.StartedAt = payload.StartedAt.ToUniversalTime();
         session.EndedAt = payload.EndedAt.ToUniversalTime();
         session.TimeZone = Truncate(payload.Timezone!, WorkSession.TimeZoneMaxLength);
@@ -288,6 +292,7 @@ public sealed partial class IngestBatchService(
         session.UpdatedAt = now;
         ApplyTurns(session, payload, now);
         ApplyBranchTokens(session, payload, now);
+        await mapping.ApplySnapshotAsync(session, now, cancellationToken);
 
         if (existing is null)
         {
@@ -429,13 +434,18 @@ public sealed partial class IngestBatchService(
             return EventOutcome.Duplicate();
         }
 
+        var resolution = await mapping.ResolveCommitAsync(
+            payload.RepositoryUrl!, payload.ProjectKey!, payload.Branch, now, cancellationToken);
         db.Commits.Add(new Commit
         {
             Id = Guid.CreateVersion7(now),
             AgentId = agent.Agent.Id,
             UserId = agent.User.Id,
+            ProjectId = resolution.ProjectId,
+            StageId = resolution.StageId,
             ProjectKey = projectKey,
             RepositoryUrl = Truncate(payload.RepositoryUrl!, Commit.RepositoryUrlMaxLength),
+            RepositoryKey = resolution.RepositoryKey,
             Sha = sha,
             Branch = TruncateNullable(payload.Branch, Commit.BranchMaxLength),
             CommittedAt = payload.CommittedAt.ToUniversalTime(),

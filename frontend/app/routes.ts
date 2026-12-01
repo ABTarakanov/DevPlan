@@ -13,6 +13,9 @@ export default [
   layout("routes/app-layout.tsx", [
     index("routes/home.tsx"),
     route("projects", "routes/projects.tsx"),
+    route("projects/:id", "routes/project.tsx"),
+    route("stages/:id", "routes/stage.tsx"),
+    route("unmapped", "routes/unmapped.tsx"),
     route("plans", "routes/plans.tsx"),
     route("workload", "routes/workload.tsx"),
     route("plan-fact", "routes/plan-fact.tsx"),

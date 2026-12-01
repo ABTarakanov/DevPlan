@@ -7,6 +7,7 @@ describe("меню по роли", () => {
     expect(menuItems("Admin").map((item) => item.label)).toEqual([
       "Обзор",
       "Проекты",
+      "Unmapped",
       "Планы",
       "Занятость",
       "План / факт",
@@ -24,6 +25,7 @@ describe("меню по роли", () => {
     expect(labels).toEqual([
       "Обзор",
       "Проекты",
+      "Unmapped",
       "Планы",
       "Занятость",
       "План / факт",

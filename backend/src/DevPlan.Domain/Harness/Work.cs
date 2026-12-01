@@ -18,11 +18,17 @@ public sealed class WorkSession
 
     public Guid UserId { get; set; }
 
+    /// <summary>Проект, к которому отнесён репозиторий сессии; null — проект не найден.</summary>
+    public Guid? ProjectId { get; set; }
+
     public string ExternalSessionId { get; set; } = "";
 
     public string ProjectKey { get; set; } = "";
 
     public string RepositoryUrl { get; set; } = "";
+
+    /// <summary>Нормализованный URL репозитория для сопоставления без `.git` и хвостового `/`.</summary>
+    public string RepositoryKey { get; set; } = "";
 
     public DateTimeOffset StartedAt { get; set; }
 
@@ -115,6 +121,12 @@ public sealed class WorkTurn
 
     public Guid SessionId { get; set; }
 
+    /// <summary>Проект хода; дублируется из сессии, чтобы выборки по проекту не джойнили сессии.</summary>
+    public Guid? ProjectId { get; set; }
+
+    /// <summary>Стадия, распознанная по ветке; null — unmapped или ветка проигнорирована.</summary>
+    public Guid? StageId { get; set; }
+
     public string TurnId { get; set; } = "";
 
     public int Seq { get; set; }
@@ -171,9 +183,17 @@ public sealed class Commit
 
     public Guid UserId { get; set; }
 
+    /// <summary>Проект, к которому отнесён коммит; null — репозиторий ещё не привязан.</summary>
+    public Guid? ProjectId { get; set; }
+
+    /// <summary>Стадия, распознанная по ветке коммита.</summary>
+    public Guid? StageId { get; set; }
+
     public string ProjectKey { get; set; } = "";
 
     public string RepositoryUrl { get; set; } = "";
+
+    public string RepositoryKey { get; set; } = "";
 
     public string Sha { get; set; } = "";
 

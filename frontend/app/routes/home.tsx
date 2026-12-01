@@ -67,16 +67,18 @@ function Section({
   title: string;
   text: string;
   to: string;
-  soon: string;
+  soon?: string;
 }) {
   return (
     <Card withBorder padding="lg">
       <Stack gap="xs">
         <Group justify="space-between">
           <Title order={3}>{title}</Title>
-          <Badge color="gray" variant="light">
-            {soon}
-          </Badge>
+          {soon ? (
+            <Badge color="gray" variant="light">
+              {soon}
+            </Badge>
+          ) : null}
         </Group>
         <Text size="sm" c="dimmed">
           {text}
@@ -100,7 +102,7 @@ export default function Home() {
         </Text>
       </div>
 
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>
+      <SimpleGrid cols={{ base: 1, sm: 2, lg: 5 }}>
         <Metric
           label="Пользователи"
           value={dashboard.Users}
@@ -109,12 +111,17 @@ export default function Home() {
         <Metric
           label="Проекты"
           value={dashboard.Projects}
-          hint="Появятся на этапе 02"
+          hint="Активные проекты"
         />
         <Metric
           label="Стадии"
           value={dashboard.Stages}
-          hint="Появятся на этапе 02"
+          hint="В работе, заготовке и приёмке"
+        />
+        <Metric
+          label="Unmapped"
+          value={dashboard.Unmapped}
+          hint="Ветки без стадии"
         />
         <Metric
           label="Агенты онлайн"
@@ -128,7 +135,6 @@ export default function Home() {
           title="Проекты и стадии"
           text="Актуальные проекты, ветки, коммиты и состояние стадий."
           to="/projects"
-          soon="этап 02"
         />
         <Section
           title="Планы"

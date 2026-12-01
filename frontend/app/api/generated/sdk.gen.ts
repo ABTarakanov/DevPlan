@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
+import type { DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1DevelopersData, GetApiV1DevelopersErrors, GetApiV1DevelopersResponses, GetApiV1ProjectsByIdData, GetApiV1ProjectsByIdErrors, GetApiV1ProjectsByIdResponses, GetApiV1ProjectsData, GetApiV1ProjectsErrors, GetApiV1ProjectsResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1StagesByIdData, GetApiV1StagesByIdErrors, GetApiV1StagesByIdResponses, GetApiV1StagesData, GetApiV1StagesErrors, GetApiV1StagesResponses, GetApiV1UnmappedData, GetApiV1UnmappedErrors, GetApiV1UnmappedResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PatchApiV1ProjectsByIdData, PatchApiV1ProjectsByIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdResponses, PatchApiV1StagesByIdData, PatchApiV1StagesByIdErrors, PatchApiV1StagesByIdResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1ProjectsByIdArchiveData, PostApiV1ProjectsByIdArchiveErrors, PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdRepositoriesData, PostApiV1ProjectsByIdRepositoriesErrors, PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdUnarchiveData, PostApiV1ProjectsByIdUnarchiveErrors, PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByProjectIdStagesData, PostApiV1ProjectsByProjectIdStagesErrors, PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsData, PostApiV1ProjectsErrors, PostApiV1ProjectsResponses, PostApiV1StagesByIdArchiveData, PostApiV1StagesByIdArchiveErrors, PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdStatusData, PostApiV1StagesByIdStatusErrors, PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdUnarchiveData, PostApiV1StagesByIdUnarchiveErrors, PostApiV1StagesByIdUnarchiveResponses, PostApiV1UnmappedCreateStageData, PostApiV1UnmappedCreateStageErrors, PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedIgnoreData, PostApiV1UnmappedIgnoreErrors, PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedLinkData, PostApiV1UnmappedLinkErrors, PostApiV1UnmappedLinkResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -80,6 +80,8 @@ export const postAuthPassword = <ThrowOnError extends boolean = false>(options?:
 
 export const getDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1DashboardData, ThrowOnError>): RequestResult<GetApiV1DashboardResponses, GetApiV1DashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1DashboardResponses, GetApiV1DashboardErrors, ThrowOnError>({ url: '/api/v1/dashboard', ...options });
 
+export const getDevelopers = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1DevelopersData, ThrowOnError>): RequestResult<GetApiV1DevelopersResponses, GetApiV1DevelopersErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1DevelopersResponses, GetApiV1DevelopersErrors, ThrowOnError>({ url: '/api/v1/developers', ...options });
+
 /**
  * Обмен одноразового кода на токен агента.
  */
@@ -120,6 +122,86 @@ export const getIngestV1Health = <ThrowOnError extends boolean = false>(options?
 export const getIngestV1Reconciliation = <ThrowOnError extends boolean = false>(options?: Options<GetIngestV1ReconciliationData, ThrowOnError>): RequestResult<GetIngestV1ReconciliationResponses, GetIngestV1ReconciliationErrors, ThrowOnError> => (options?.client ?? client).get<GetIngestV1ReconciliationResponses, GetIngestV1ReconciliationErrors, ThrowOnError>({ url: '/ingest/v1/reconciliation', ...options });
 
 /**
+ * Список проектов с фильтрами по статусу, владельцу и поиску.
+ */
+export const getProjects = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1ProjectsData, ThrowOnError>): RequestResult<GetApiV1ProjectsResponses, GetApiV1ProjectsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1ProjectsResponses, GetApiV1ProjectsErrors, ThrowOnError>({ url: '/api/v1/projects', ...options });
+
+/**
+ * Создать проект с репозиториями и участниками.
+ */
+export const postProjects = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1ProjectsData, ThrowOnError>): RequestResult<PostApiV1ProjectsResponses, PostApiV1ProjectsErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1ProjectsResponses, PostApiV1ProjectsErrors, ThrowOnError>({
+    url: '/api/v1/projects',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Карточка проекта: репозитории, участники, стадии, последние коммиты и факты.
+ */
+export const getProjectsById = <ThrowOnError extends boolean = false>(options: Options<GetApiV1ProjectsByIdData, ThrowOnError>): RequestResult<GetApiV1ProjectsByIdResponses, GetApiV1ProjectsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1ProjectsByIdResponses, GetApiV1ProjectsByIdErrors, ThrowOnError>({ url: '/api/v1/projects/{id}', ...options });
+
+/**
+ * Изменить проект, участников и владельца. Ключ проекта не меняется.
+ */
+export const patchProjectsById = <ThrowOnError extends boolean = false>(options: Options<PatchApiV1ProjectsByIdData, ThrowOnError>): RequestResult<PatchApiV1ProjectsByIdResponses, PatchApiV1ProjectsByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchApiV1ProjectsByIdResponses, PatchApiV1ProjectsByIdErrors, ThrowOnError>({
+    url: '/api/v1/projects/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Архивировать проект. Данные и история сохраняются.
+ */
+export const postProjectsByIdArchive = <ThrowOnError extends boolean = false>(options: Options<PostApiV1ProjectsByIdArchiveData, ThrowOnError>): RequestResult<PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdArchiveErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdArchiveErrors, ThrowOnError>({
+    url: '/api/v1/projects/{id}/archive',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Вернуть проект из архива.
+ */
+export const postProjectsByIdUnarchive = <ThrowOnError extends boolean = false>(options: Options<PostApiV1ProjectsByIdUnarchiveData, ThrowOnError>): RequestResult<PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByIdUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByIdUnarchiveErrors, ThrowOnError>({ url: '/api/v1/projects/{id}/unarchive', ...options });
+
+/**
+ * Добавить репозиторий и сразу перепривязать исторические данные.
+ */
+export const postProjectsByIdRepositories = <ThrowOnError extends boolean = false>(options: Options<PostApiV1ProjectsByIdRepositoriesData, ThrowOnError>): RequestResult<PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdRepositoriesErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdRepositoriesErrors, ThrowOnError>({
+    url: '/api/v1/projects/{id}/repositories',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Убрать репозиторий из проекта; факты и стадии остаются.
+ */
+export const deleteProjectsByIdRepositoriesByRepositoryId = <ThrowOnError extends boolean = false>(options: Options<DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData, ThrowOnError>): RequestResult<DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, ThrowOnError>({ url: '/api/v1/projects/{id}/repositories/{repositoryId}', ...options });
+
+/**
+ * Изменить URL или шаблоны веток репозитория.
+ */
+export const patchProjectsByIdRepositoriesByRepositoryId = <ThrowOnError extends boolean = false>(options: Options<PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData, ThrowOnError>): RequestResult<PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, ThrowOnError>({
+    url: '/api/v1/projects/{id}/repositories/{repositoryId}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Настройки доступа.
  */
 export const getSettingsSecurity = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1SettingsSecurityData, ThrowOnError>): RequestResult<GetApiV1SettingsSecurityResponses, GetApiV1SettingsSecurityErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1SettingsSecurityResponses, GetApiV1SettingsSecurityErrors, ThrowOnError>({ url: '/api/v1/settings/security', ...options });
@@ -141,6 +223,69 @@ export const putSettingsSecurity = <ThrowOnError extends boolean = false>(option
  * Последние изменения настроек доступа (новые сверху).
  */
 export const getSettingsSecurityHistory = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1SettingsSecurityHistoryData, ThrowOnError>): RequestResult<GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityHistoryErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityHistoryErrors, ThrowOnError>({ url: '/api/v1/settings/security/history', ...options });
+
+/**
+ * Список стадий; можно ограничить проектом и включить архив.
+ */
+export const getStages = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1StagesData, ThrowOnError>): RequestResult<GetApiV1StagesResponses, GetApiV1StagesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1StagesResponses, GetApiV1StagesErrors, ThrowOnError>({ url: '/api/v1/stages', ...options });
+
+/**
+ * Карточка стадии с фактами, коммитами, участниками и историей статусов.
+ */
+export const getStagesById = <ThrowOnError extends boolean = false>(options: Options<GetApiV1StagesByIdData, ThrowOnError>): RequestResult<GetApiV1StagesByIdResponses, GetApiV1StagesByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1StagesByIdResponses, GetApiV1StagesByIdErrors, ThrowOnError>({ url: '/api/v1/stages/{id}', ...options });
+
+/**
+ * Изменить шапку стадии: название, ветку, ответственного и плановые даты.
+ */
+export const patchStagesById = <ThrowOnError extends boolean = false>(options: Options<PatchApiV1StagesByIdData, ThrowOnError>): RequestResult<PatchApiV1StagesByIdResponses, PatchApiV1StagesByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchApiV1StagesByIdResponses, PatchApiV1StagesByIdErrors, ThrowOnError>({
+    url: '/api/v1/stages/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Создать стадию вручную.
+ */
+export const postProjectsByProjectIdStages = <ThrowOnError extends boolean = false>(options: Options<PostApiV1ProjectsByProjectIdStagesData, ThrowOnError>): RequestResult<PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsByProjectIdStagesErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsByProjectIdStagesErrors, ThrowOnError>({
+    url: '/api/v1/projects/{projectId}/stages',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Сменить статус с обязательной причиной; переход сохраняется в истории.
+ */
+export const postStagesByIdStatus = <ThrowOnError extends boolean = false>(options: Options<PostApiV1StagesByIdStatusData, ThrowOnError>): RequestResult<PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdStatusErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdStatusErrors, ThrowOnError>({
+    url: '/api/v1/stages/{id}/status',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Архивировать стадию с причиной; факты сохраняются.
+ */
+export const postStagesByIdArchive = <ThrowOnError extends boolean = false>(options: Options<PostApiV1StagesByIdArchiveData, ThrowOnError>): RequestResult<PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdArchiveErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdArchiveErrors, ThrowOnError>({
+    url: '/api/v1/stages/{id}/archive',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Вернуть стадию из архива.
+ */
+export const postStagesByIdUnarchive = <ThrowOnError extends boolean = false>(options: Options<PostApiV1StagesByIdUnarchiveData, ThrowOnError>): RequestResult<PostApiV1StagesByIdUnarchiveResponses, PostApiV1StagesByIdUnarchiveErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1StagesByIdUnarchiveResponses, PostApiV1StagesByIdUnarchiveErrors, ThrowOnError>({ url: '/api/v1/stages/{id}/unarchive', ...options });
 
 /**
  * Шаг 2 входа: код из приложения-аутентификатора.
@@ -193,6 +338,47 @@ export const getAuthTwoFactor = <ThrowOnError extends boolean = false>(options?:
  */
 export const postAuthTwoFactorRecoveryCodes = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1AuthTwoFactorRecoveryCodesData, ThrowOnError>): RequestResult<PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorRecoveryCodesErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorRecoveryCodesErrors, ThrowOnError>({
     url: '/api/v1/auth/two-factor/recovery-codes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Активность без стадии, кроме проигнорированных веток.
+ */
+export const getUnmapped = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1UnmappedData, ThrowOnError>): RequestResult<GetApiV1UnmappedResponses, GetApiV1UnmappedErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1UnmappedResponses, GetApiV1UnmappedErrors, ThrowOnError>({ url: '/api/v1/unmapped', ...options });
+
+/**
+ * Привязать ветку к существующей стадии; правило запоминается.
+ */
+export const postUnmappedLink = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1UnmappedLinkData, ThrowOnError>): RequestResult<PostApiV1UnmappedLinkResponses, PostApiV1UnmappedLinkErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1UnmappedLinkResponses, PostApiV1UnmappedLinkErrors, ThrowOnError>({
+    url: '/api/v1/unmapped/link',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Создать стадию из unmapped-ветки и сразу привязать активность.
+ */
+export const postUnmappedCreateStage = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1UnmappedCreateStageData, ThrowOnError>): RequestResult<PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedCreateStageErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedCreateStageErrors, ThrowOnError>({
+    url: '/api/v1/unmapped/create-stage',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Игнорировать ветку: она больше не попадает в очередь.
+ */
+export const postUnmappedIgnore = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1UnmappedIgnoreData, ThrowOnError>): RequestResult<PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedIgnoreErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedIgnoreErrors, ThrowOnError>({
+    url: '/api/v1/unmapped/ignore',
     ...options,
     headers: {
         'Content-Type': 'application/json',

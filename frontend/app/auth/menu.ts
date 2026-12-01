@@ -9,6 +9,7 @@ export function menuItems(role: UserRole): MenuItem[] {
   const items: MenuItem[] = [
     { to: "/", label: "Обзор" },
     { to: "/projects", label: "Проекты" },
+    { to: "/unmapped", label: "Unmapped" },
     { to: "/plans", label: "Планы" },
     { to: "/workload", label: "Занятость" },
     { to: "/plan-fact", label: "План / факт" },

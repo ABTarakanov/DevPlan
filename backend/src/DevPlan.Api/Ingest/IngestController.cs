@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using DevPlan.Domain.Harness;
+using DevPlan.Domain.Projects;
 using DevPlan.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -53,7 +54,7 @@ public sealed class IngestController(
             agentId,
             result.AgentToken!,
             result.TokenExpiresAt!.Value,
-            BuildConfig(agentId)));
+            await BuildConfigAsync(agentId, HttpContext.RequestAborted)));
     }
 
     /// <summary>Конфигурация агента: интервалы, пороги, приватность и проекты.</summary>
@@ -61,10 +62,10 @@ public sealed class IngestController(
     [Authorize(AuthenticationSchemes = AgentAuth.Scheme, Policy = AgentAuth.ConfigPolicy)]
     [ProducesResponseType<AgentConfigResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public ActionResult<AgentConfigResponse> Config()
+    public async Task<ActionResult<AgentConfigResponse>> Config()
     {
         var agent = AuthenticatedAgent();
-        return BuildConfig(agent.Agent.Id);
+        return await BuildConfigAsync(agent.Agent.Id, HttpContext.RequestAborted);
     }
 
     /// <summary>Батч событий. 202 — батч принят, часть событий может быть отклонена.</summary>
@@ -164,8 +165,17 @@ public sealed class IngestController(
             tokens);
     }
 
-    private AgentConfigResponse BuildConfig(Guid agentId) =>
-        new(
+    private async Task<AgentConfigResponse> BuildConfigAsync(Guid agentId, CancellationToken cancellationToken)
+    {
+        var projects = await (
+                from project in db.Projects.AsNoTracking()
+                join repository in db.ProjectRepositories.AsNoTracking() on project.Id equals repository.ProjectId
+                where project.Status == ProjectStatus.Active
+                orderby project.Key, repository.Url
+                select new { project.Key, repository.Url, repository.StagePattern, repository.FixPattern })
+            .ToListAsync(cancellationToken);
+
+        return new(
             "1.0",
             agentId,
             options.Value.HeartbeatIntervalSeconds,
@@ -179,8 +189,11 @@ public sealed class IngestController(
                 options.Value.SendCommitSubject,
                 options.Value.SendCommitAuthor,
                 options.Value.SendToolNames),
-            [],
+            projects
+                .Select(item => new AgentProjectResponse(item.Key, item.Url, item.StagePattern, item.FixPattern))
+                .ToList(),
             clock.GetUtcNow());
+    }
 
     private AuthenticatedAgent AuthenticatedAgent() =>
         (AuthenticatedAgent)HttpContext.Items[AgentAuth.AuthenticatedAgentItem]!;

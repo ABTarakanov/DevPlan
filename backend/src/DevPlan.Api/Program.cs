@@ -2,6 +2,7 @@ using DevPlan.Api.Auth;
 using DevPlan.Api.Contract;
 using DevPlan.Api.Health;
 using DevPlan.Api.Ingest;
+using DevPlan.Api.Projects;
 using DevPlan.Api.Security;
 using DevPlan.Api.Users;
 using DevPlan.Infrastructure.Data;
@@ -38,6 +39,9 @@ else if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDevPlanDatabase(connectionString);
 builder.Services.AddDevPlanAuth(builder.Configuration);
 builder.Services.AddHarnessIngest(builder.Configuration);
+builder.Services.AddScoped<ProjectQueries>();
+builder.Services.AddScoped<StageMappingService>();
+builder.Services.AddScoped<UnmappedService>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 builder.Services.AddApiContract();
 
