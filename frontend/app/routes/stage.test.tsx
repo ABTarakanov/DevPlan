@@ -64,6 +64,7 @@ const STAGE: StageDetail = {
     Commits: 3,
     LastActivityAt: "2026-12-01T10:20:00Z",
   },
+  Models: [],
   Participants: [{ UserId: LEAD.Id, UserName: "lead", DisplayName: "Тимлид" }],
   ActivePlan: null,
   LatestPlan: null,

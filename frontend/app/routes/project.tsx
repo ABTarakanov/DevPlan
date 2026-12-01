@@ -39,6 +39,7 @@ import {
 } from "~/api/generated";
 import { requireUser } from "~/auth/session.server";
 import { CommitTable } from "~/components/CommitTable";
+import { ModelUsageTable } from "~/components/ModelUsageTable";
 import {
   formatDate,
   formatDateTime,
@@ -367,6 +368,16 @@ export default function Project() {
           ) : (
             <Text c="dimmed">Планы не заданы.</Text>
           )}
+        </Stack>
+      </Card>
+
+      <Card withBorder padding="lg">
+        <Stack>
+          <Title order={3}>Модели</Title>
+          <Text size="sm" c="dimmed">
+            Токены по каждой модели, которая работала в проекте.
+          </Text>
+          <ModelUsageTable models={project.Models} />
         </Stack>
       </Card>
 

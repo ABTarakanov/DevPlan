@@ -23,6 +23,17 @@ public sealed record ProjectParticipant(
     string UserName,
     string DisplayName);
 
+/// <summary>Токены и ходы по одной модели: нужны для детализации стадии и проекта.</summary>
+public sealed record ModelTokenUsage(
+    string Model,
+    int Sessions,
+    int Turns,
+    long TokensInput,
+    long TokensOutput,
+    long TokensCacheCreation,
+    long TokensCacheRead,
+    long TokensTotal);
+
 public sealed record ProjectFacts(
     int ActiveStages,
     int TotalStages,
@@ -64,6 +75,7 @@ public sealed record ProjectDetail(
     DateTimeOffset? ArchivedAt,
     string? ArchiveReason,
     ProjectFacts Facts,
+    IReadOnlyList<ModelTokenUsage> Models,
     IReadOnlyList<ProjectRepositoryItem> Repositories,
     IReadOnlyList<ProjectMemberItem> Members,
     IReadOnlyList<ProjectParticipant> Participants,
@@ -146,6 +158,7 @@ public sealed record StageDetail(
     DateTimeOffset? ArchivedAt,
     string? ArchiveReason,
     StageFacts Facts,
+    IReadOnlyList<ModelTokenUsage> Models,
     IReadOnlyList<StageParticipant> Participants,
     IReadOnlyList<CommitListItem> Commits,
     IReadOnlyList<StageHistoryItem> History,

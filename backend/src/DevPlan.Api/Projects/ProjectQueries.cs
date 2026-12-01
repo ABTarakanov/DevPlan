@@ -122,6 +122,8 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
                 LastTurn = g.Max(t => (DateTimeOffset?)t.EndedAt),
             })
             .SingleOrDefaultAsync(cancellationToken);
+        var models = await LoadModelsAsync(
+            db.WorkTurns.AsNoTracking().Where(t => t.ProjectId == project.Id), cancellationToken);
         var sessions = await db.WorkSessions.AsNoTracking()
             .CountAsync(s => s.ProjectId == project.Id, cancellationToken);
         var commits = await db.Commits.AsNoTracking()
@@ -155,6 +157,7 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
                 commits,
                 unmappedCount,
                 Latest(turnStats?.LastTurn, lastCommit)),
+            models,
             project.Repositories
                 .OrderBy(r => r.Url)
                 .Select(r => new ProjectRepositoryItem(
@@ -288,6 +291,8 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
                 LastTurn = g.Max(t => (DateTimeOffset?)t.EndedAt),
             })
             .SingleOrDefaultAsync(cancellationToken);
+        var models = await LoadModelsAsync(
+            db.WorkTurns.AsNoTracking().Where(t => t.StageId == id), cancellationToken);
         var sessions = await db.WorkTurns.AsNoTracking()
             .Where(t => t.StageId == id)
             .Select(t => t.SessionId)
@@ -353,6 +358,7 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
                 tokensInput + tokensOutput + tokensCacheCreation + tokensCacheRead,
                 commits.Count,
                 Latest(turnStats?.LastTurn, lastCommit)),
+            models,
             participants.Select(p => new StageParticipant(p.Id, p.UserName ?? "", p.DisplayName)).ToList(),
             commits,
             histories.Select(h => new StageHistoryItem(
@@ -524,6 +530,38 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
             x.u.Id,
             x.u.UserName ?? "",
             x.u.DisplayName)).ToList();
+    }
+
+    private static async Task<IReadOnlyList<ModelTokenUsage>> LoadModelsAsync(
+        IQueryable<WorkTurn> turns, CancellationToken cancellationToken)
+    {
+        var rows = await turns
+            .GroupBy(t => t.Model)
+            .Select(g => new
+            {
+                Model = g.Key,
+                Sessions = g.Select(t => t.SessionId).Distinct().Count(),
+                Turns = g.Count(),
+                Input = g.Sum(t => t.TokensInput),
+                Output = g.Sum(t => t.TokensOutput),
+                CacheCreation = g.Sum(t => t.TokensCacheCreation),
+                CacheRead = g.Sum(t => t.TokensCacheRead),
+            })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new ModelTokenUsage(
+                row.Model,
+                row.Sessions,
+                row.Turns,
+                row.Input,
+                row.Output,
+                row.CacheCreation,
+                row.CacheRead,
+                row.Input + row.Output + row.CacheCreation + row.CacheRead))
+            .OrderByDescending(row => row.TokensTotal)
+            .ThenBy(row => row.Model, StringComparer.Ordinal)
+            .ToList();
     }
 
     private async Task<IReadOnlyList<ProjectParticipant>> LoadProjectParticipantsAsync(

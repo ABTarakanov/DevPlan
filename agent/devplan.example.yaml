@@ -1,6 +1,7 @@
 service_url: http://localhost:5081
 timezone: Europe/Moscow
 claude_projects_dir: C:\Users\<user>\.claude\projects
+# opencode_db: C:\Users\<user>\.local\share\opencode\opencode.db
 repositories:
   - path: D:\Projects\Accounting
     project_key: accounting

@@ -17,6 +17,9 @@ public sealed class AgentConfig
 
     public string ClaudeProjectsDir { get; set; } = "";
 
+    /// <summary>База OpenCode (SQLite). Пусто — стандартный путь <c>~/.local/share/opencode/opencode.db</c>.</summary>
+    public string OpenCodeDb { get; set; } = "";
+
     public List<RepositoryConfig> Repositories { get; set; } = [];
 
     public SpoolConfig Spool { get; set; } = new();
@@ -72,10 +75,15 @@ public static class ConfigLoader
             .Build();
         var config = deserializer.Deserialize<AgentConfig>(yaml) ?? new AgentConfig();
         config.ServiceUrl = config.ServiceUrl.TrimEnd('/');
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (string.IsNullOrWhiteSpace(config.ClaudeProjectsDir))
         {
-            config.ClaudeProjectsDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".claude", "projects");
+            config.ClaudeProjectsDir = Path.Combine(profile, ".claude", "projects");
+        }
+
+        if (string.IsNullOrWhiteSpace(config.OpenCodeDb))
+        {
+            config.OpenCodeDb = Path.Combine(profile, ".local", "share", "opencode", "opencode.db");
         }
 
         if (string.IsNullOrWhiteSpace(config.TimeZone))

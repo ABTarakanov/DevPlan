@@ -34,6 +34,15 @@ public sealed class JournalScan
     public int FilesRead { get; set; }
 
     public int BadLines { get; set; }
+
+    /// <summary>Добавляет записи другого источника (Claude Code, OpenCode и т.п.) в общий скан.</summary>
+    public void Merge(JournalScan other)
+    {
+        Records.AddRange(other.Records);
+        Tokens.AddRange(other.Tokens);
+        FilesRead += other.FilesRead;
+        BadLines += other.BadLines;
+    }
 }
 
 /// <summary>
@@ -127,7 +136,7 @@ public sealed class ClaudeJournalReader(AgentConfig config)
                 return;
             }
 
-            var repository = MatchRepository(GetString(root, "cwd"));
+            var repository = RepositoryMatcher.Match(config.Repositories, GetString(root, "cwd"));
             if (repository is null)
             {
                 return;
@@ -143,8 +152,9 @@ public sealed class ClaudeJournalReader(AgentConfig config)
             var isSidechain = GetBool(root, "isSidechain") == true;
             var isSubagent = isSubFile || isSidechain;
             var uuid = GetString(root, "uuid");
-            var model = type == "assistant" ? GetNestedString(root, "message", "model") : null;
-            var usage = type == "assistant" ? ParseUsage(root, model) : null;
+            var rawModel = type == "assistant" ? GetNestedString(root, "message", "model") : null;
+            var usage = type == "assistant" ? ParseUsage(root, rawModel) : null;
+            var model = rawModel == "<synthetic>" ? null : rawModel;
 
             if (usage is not null)
             {
@@ -180,25 +190,6 @@ public sealed class ClaudeJournalReader(AgentConfig config)
                 sessionId, timestamp, string.IsNullOrWhiteSpace(branch) ? null : branch,
                 prompt, false, uuid, toolCalls, toolNames, model, repository));
         }
-    }
-
-    private RepositoryConfig? MatchRepository(string? cwd)
-    {
-        if (string.IsNullOrWhiteSpace(cwd))
-        {
-            return null;
-        }
-
-        var normalized = Normalize(cwd);
-        return config.Repositories
-            .Where(r =>
-            {
-                var repo = Normalize(r.Path);
-                return normalized.Equals(repo, StringComparison.Ordinal)
-                    || normalized.StartsWith(repo + "\\", StringComparison.Ordinal);
-            })
-            .OrderByDescending(r => r.Path.Length)
-            .FirstOrDefault();
     }
 
     private static bool IsHumanPrompt(JsonElement root)
@@ -312,7 +303,4 @@ public sealed class ClaudeJournalReader(AgentConfig config)
 
     private static long GetLong(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.TryGetInt64(out var number) ? number : 0;
-
-    private static string Normalize(string path) =>
-        Path.TrimEndingDirectorySeparator(path.Replace('/', '\\')).ToLowerInvariant();
 }

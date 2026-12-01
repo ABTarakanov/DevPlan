@@ -301,6 +301,20 @@ export type LoginResponse = {
 };
 
 /**
+ * Токены и ходы по одной модели: нужны для детализации стадии и проекта.
+ */
+export type ModelTokenUsage = {
+    Model: string;
+    Sessions: number;
+    Turns: number;
+    TokensInput: number;
+    TokensOutput: number;
+    TokensCacheCreation: number;
+    TokensCacheRead: number;
+    TokensTotal: number;
+};
+
+/**
  * Прогресс активных планов проекта; без планов процент равен null, а не нулю.
  */
 export type PlanProgressSummary = {
@@ -343,6 +357,7 @@ export type ProjectDetail = {
     ArchivedAt?: string | null;
     ArchiveReason?: string | null;
     Facts: ProjectFacts;
+    Models: Array<ModelTokenUsage>;
     Repositories: Array<ProjectRepositoryItem>;
     Members: Array<ProjectMemberItem>;
     Participants: Array<ProjectParticipant>;
@@ -518,6 +533,7 @@ export type StageDetail = {
     ArchivedAt?: string | null;
     ArchiveReason?: string | null;
     Facts: StageFacts;
+    Models: Array<ModelTokenUsage>;
     Participants: Array<StageParticipant>;
     Commits: Array<CommitListItem>;
     History: Array<StageHistoryItem>;

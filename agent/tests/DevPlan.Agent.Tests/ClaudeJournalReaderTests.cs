@@ -113,6 +113,7 @@ public sealed class ClaudeJournalReaderTests : IDisposable
         Assert.Equal(2, scan.Tokens.Count);
         Assert.Contains(scan.Tokens, t => t.IsSubagent && t.Tokens.Output == 50);
         Assert.DoesNotContain(scan.Tokens, t => t.Model == "<synthetic>");
+        Assert.DoesNotContain(scan.Records, r => r.Model == "<synthetic>");
     }
 
     public void Dispose()

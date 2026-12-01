@@ -164,7 +164,39 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
             return serverConfig.SnapshotIntervalSeconds;
         }
 
-        var scan = new ClaudeJournalReader(config).Scan(cancellationToken);
+        var scan = new JournalScan();
+        var sources = 0;
+        try
+        {
+            if (Directory.Exists(config.ClaudeProjectsDir))
+            {
+                scan.Merge(new ClaudeJournalReader(config).Scan(cancellationToken));
+                sources++;
+            }
+        }
+        catch (AgentException exception)
+        {
+            log.Warn(exception.Message);
+        }
+
+        try
+        {
+            if (File.Exists(config.OpenCodeDb))
+            {
+                scan.Merge(new OpenCodeJournalReader(config).Scan(cancellationToken));
+                sources++;
+            }
+        }
+        catch (AgentException exception)
+        {
+            log.Warn(exception.Message);
+        }
+
+        if (sources == 0)
+        {
+            log.Warn("Не найдены источники сессий: ни журналы Claude Code, ни база OpenCode.");
+        }
+
         var report = new UsageCalculator(serverConfig.IdleGapSeconds, serverConfig.BreakGapSeconds)
             .Calculate(scan);
         var events = new List<EventEnvelope>();
@@ -469,7 +501,9 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
         output.WriteLine($"Агент DevPlan {MachineIdentity.Version}, конфиг {paths.ConfigPath}");
         output.WriteLine($"Сервис: {config.ServiceUrl}");
         output.WriteLine($"Токен: {(credentials is null ? "нет — выполните enroll" : $"есть, агент {credentials.AgentId}")}");
-        output.WriteLine($"Папка журналов: {config.ClaudeProjectsDir}, файлов: {CountJournals(config.ClaudeProjectsDir)}");
+        output.WriteLine($"Claude Code: {config.ClaudeProjectsDir}, файлов: {CountJournals(config.ClaudeProjectsDir)}");
+        output.WriteLine(
+            $"OpenCode: {config.OpenCodeDb}, база: {(File.Exists(config.OpenCodeDb) ? "есть" : "нет")}");
         foreach (var repository in config.Repositories)
         {
             var git = Directory.Exists(Path.Combine(repository.Path, ".git"));

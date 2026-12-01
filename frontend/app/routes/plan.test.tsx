@@ -145,6 +145,7 @@ const STAGE: StageDetail = {
     Commits: 1,
     LastActivityAt: null,
   },
+  Models: [],
   Participants: [],
   Commits: [],
   History: [],

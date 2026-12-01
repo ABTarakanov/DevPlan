@@ -38,6 +38,7 @@ import {
 } from "~/api/generated";
 import { requireUser } from "~/auth/session.server";
 import { CommitTable } from "~/components/CommitTable";
+import { ModelUsageTable } from "~/components/ModelUsageTable";
 import {
   formatDate,
   formatDateTime,
@@ -282,6 +283,16 @@ export default function Stage() {
           }
         />
       </SimpleGrid>
+
+      <Card withBorder padding="lg">
+        <Stack>
+          <Title order={3}>Модели</Title>
+          <Text size="sm" c="dimmed">
+            Токены по каждой модели, которая работала на стадии.
+          </Text>
+          <ModelUsageTable models={stage.Models} />
+        </Stack>
+      </Card>
 
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
         <Card withBorder padding="lg">
