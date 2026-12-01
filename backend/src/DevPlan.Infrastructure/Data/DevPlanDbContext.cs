@@ -3,6 +3,7 @@ using DevPlan.Domain.Organizations;
 using DevPlan.Domain.Projects;
 using DevPlan.Domain.Security;
 using DevPlan.Domain.Users;
+using DevPlan.Domain.Workload;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -69,6 +70,10 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
 
     public DbSet<StageStep> StageSteps => Set<StageStep>();
 
+    public DbSet<ManualTimeEntry> ManualTimeEntries => Set<ManualTimeEntry>();
+
+    public DbSet<Absence> Absences => Set<Absence>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -93,6 +98,7 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             user.ToTable("users");
             user.Property(u => u.DisplayName).HasMaxLength(AppUser.DisplayNameMaxLength).IsRequired();
             user.Property(u => u.TimeZone).HasMaxLength(AppUser.TimeZoneMaxLength).IsRequired();
+            user.Property(u => u.CapacityMinutesPerDay).HasDefaultValue(AppUser.DefaultCapacityMinutesPerDay);
             user.Property(u => u.OrganizationId).HasDefaultValue(Organization.DefaultId);
             user.HasOne<Organization>()
                 .WithMany()
@@ -489,6 +495,55 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             step.HasOne<AppUser>()
                 .WithMany()
                 .HasForeignKey(s => s.CompletedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<ManualTimeEntry>(entry =>
+        {
+            entry.ToTable("manual_time_entries");
+            entry.HasKey(e => e.Id);
+            entry.Property(e => e.Category).HasConversion<string>().HasMaxLength(32);
+            entry.Property(e => e.Note).HasMaxLength(ManualTimeEntry.NoteMaxLength);
+            entry.Property(e => e.IdempotencyKey).HasMaxLength(ManualTimeEntry.IdempotencyKeyMaxLength);
+            entry.HasIndex(e => new { e.UserId, e.WorkDate });
+            entry.HasIndex(e => new { e.ProjectId, e.WorkDate });
+            entry.HasIndex(e => new { e.StageId, e.WorkDate });
+            entry.HasIndex(e => new { e.UserId, e.IdempotencyKey })
+                .IsUnique()
+                .HasFilter("\"idempotency_key\" IS NOT NULL");
+            entry.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entry.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(e => e.ProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entry.HasOne<Stage>()
+                .WithMany()
+                .HasForeignKey(e => e.StageId)
+                .OnDelete(DeleteBehavior.SetNull);
+            entry.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(e => e.CreatedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<Absence>(absence =>
+        {
+            absence.ToTable("absences");
+            absence.HasKey(a => a.Id);
+            absence.Property(a => a.Type).HasConversion<string>().HasMaxLength(32);
+            absence.Property(a => a.Note).HasMaxLength(Absence.NoteMaxLength);
+            absence.HasIndex(a => new { a.UserId, a.FromDate });
+            absence.HasIndex(a => a.ToDate);
+            absence.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            absence.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(a => a.CreatedBy)
                 .OnDelete(DeleteBehavior.SetNull);
         });
 

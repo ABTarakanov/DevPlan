@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1DevelopersData, GetApiV1DevelopersErrors, GetApiV1DevelopersResponses, GetApiV1PlansByPlanIdData, GetApiV1PlansByPlanIdErrors, GetApiV1PlansByPlanIdResponses, GetApiV1ProjectsByIdData, GetApiV1ProjectsByIdErrors, GetApiV1ProjectsByIdResponses, GetApiV1ProjectsData, GetApiV1ProjectsErrors, GetApiV1ProjectsResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1StagesByIdData, GetApiV1StagesByIdErrors, GetApiV1StagesByIdResponses, GetApiV1StagesByStageIdPlanData, GetApiV1StagesByStageIdPlanErrors, GetApiV1StagesByStageIdPlanResponses, GetApiV1StagesByStageIdPlansData, GetApiV1StagesByStageIdPlansErrors, GetApiV1StagesByStageIdPlansResponses, GetApiV1StagesData, GetApiV1StagesErrors, GetApiV1StagesResponses, GetApiV1UnmappedData, GetApiV1UnmappedErrors, GetApiV1UnmappedResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PatchApiV1ProjectsByIdData, PatchApiV1ProjectsByIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdResponses, PatchApiV1StagesByIdData, PatchApiV1StagesByIdErrors, PatchApiV1StagesByIdResponses, PatchApiV1StepsByStepIdData, PatchApiV1StepsByStepIdErrors, PatchApiV1StepsByStepIdResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1PlansByPlanIdActivateData, PostApiV1PlansByPlanIdActivateErrors, PostApiV1PlansByPlanIdActivateResponses, PostApiV1ProjectsByIdArchiveData, PostApiV1ProjectsByIdArchiveErrors, PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdRepositoriesData, PostApiV1ProjectsByIdRepositoriesErrors, PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdUnarchiveData, PostApiV1ProjectsByIdUnarchiveErrors, PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByProjectIdStagesData, PostApiV1ProjectsByProjectIdStagesErrors, PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsData, PostApiV1ProjectsErrors, PostApiV1ProjectsResponses, PostApiV1StagesByIdArchiveData, PostApiV1StagesByIdArchiveErrors, PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdStatusData, PostApiV1StagesByIdStatusErrors, PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdUnarchiveData, PostApiV1StagesByIdUnarchiveErrors, PostApiV1StagesByIdUnarchiveResponses, PostApiV1StagesByStageIdPlansData, PostApiV1StagesByStageIdPlansErrors, PostApiV1StagesByStageIdPlansResponses, PostApiV1UnmappedCreateStageData, PostApiV1UnmappedCreateStageErrors, PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedIgnoreData, PostApiV1UnmappedIgnoreErrors, PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedLinkData, PostApiV1UnmappedLinkErrors, PostApiV1UnmappedLinkResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1PlansByPlanIdData, PutApiV1PlansByPlanIdErrors, PutApiV1PlansByPlanIdResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
+import type { DeleteApiV1AbsencesByIdData, DeleteApiV1AbsencesByIdErrors, DeleteApiV1AbsencesByIdResponses, DeleteApiV1ManualTimeByIdData, DeleteApiV1ManualTimeByIdErrors, DeleteApiV1ManualTimeByIdResponses, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdData, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, DeleteApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, GetApiV1AbsencesData, GetApiV1AbsencesErrors, GetApiV1AbsencesResponses, GetApiV1AgentsData, GetApiV1AgentsErrors, GetApiV1AgentsResponses, GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1DevelopersByUserIdWorkloadData, GetApiV1DevelopersByUserIdWorkloadErrors, GetApiV1DevelopersByUserIdWorkloadResponses, GetApiV1DevelopersData, GetApiV1DevelopersErrors, GetApiV1DevelopersResponses, GetApiV1PlansByPlanIdData, GetApiV1PlansByPlanIdErrors, GetApiV1PlansByPlanIdResponses, GetApiV1ProjectsByIdData, GetApiV1ProjectsByIdErrors, GetApiV1ProjectsByIdResponses, GetApiV1ProjectsData, GetApiV1ProjectsErrors, GetApiV1ProjectsResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1StagesByIdData, GetApiV1StagesByIdErrors, GetApiV1StagesByIdResponses, GetApiV1StagesByStageIdPlanData, GetApiV1StagesByStageIdPlanErrors, GetApiV1StagesByStageIdPlanResponses, GetApiV1StagesByStageIdPlansData, GetApiV1StagesByStageIdPlansErrors, GetApiV1StagesByStageIdPlansResponses, GetApiV1StagesData, GetApiV1StagesErrors, GetApiV1StagesResponses, GetApiV1UnmappedData, GetApiV1UnmappedErrors, GetApiV1UnmappedResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, GetApiV1WorkloadData, GetApiV1WorkloadErrors, GetApiV1WorkloadResponses, GetIngestV1ConfigData, GetIngestV1ConfigErrors, GetIngestV1ConfigResponses, GetIngestV1HealthData, GetIngestV1HealthResponses, GetIngestV1ReconciliationData, GetIngestV1ReconciliationErrors, GetIngestV1ReconciliationResponses, PatchApiV1AbsencesByIdData, PatchApiV1AbsencesByIdErrors, PatchApiV1AbsencesByIdResponses, PatchApiV1ManualTimeByIdData, PatchApiV1ManualTimeByIdErrors, PatchApiV1ManualTimeByIdResponses, PatchApiV1ProjectsByIdData, PatchApiV1ProjectsByIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdData, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdErrors, PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses, PatchApiV1ProjectsByIdResponses, PatchApiV1StagesByIdData, PatchApiV1StagesByIdErrors, PatchApiV1StagesByIdResponses, PatchApiV1StepsByStepIdData, PatchApiV1StepsByStepIdErrors, PatchApiV1StepsByStepIdResponses, PostApiV1AbsencesData, PostApiV1AbsencesErrors, PostApiV1AbsencesResponses, PostApiV1AgentsByIdRevokeData, PostApiV1AgentsByIdRevokeErrors, PostApiV1AgentsByIdRevokeResponses, PostApiV1AgentsEnrollmentCodesData, PostApiV1AgentsEnrollmentCodesErrors, PostApiV1AgentsEnrollmentCodesResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1ManualTimeData, PostApiV1ManualTimeErrors, PostApiV1ManualTimeResponses, PostApiV1PlansByPlanIdActivateData, PostApiV1PlansByPlanIdActivateErrors, PostApiV1PlansByPlanIdActivateResponses, PostApiV1ProjectsByIdArchiveData, PostApiV1ProjectsByIdArchiveErrors, PostApiV1ProjectsByIdArchiveResponses, PostApiV1ProjectsByIdRepositoriesData, PostApiV1ProjectsByIdRepositoriesErrors, PostApiV1ProjectsByIdRepositoriesResponses, PostApiV1ProjectsByIdUnarchiveData, PostApiV1ProjectsByIdUnarchiveErrors, PostApiV1ProjectsByIdUnarchiveResponses, PostApiV1ProjectsByProjectIdStagesData, PostApiV1ProjectsByProjectIdStagesErrors, PostApiV1ProjectsByProjectIdStagesResponses, PostApiV1ProjectsData, PostApiV1ProjectsErrors, PostApiV1ProjectsResponses, PostApiV1StagesByIdArchiveData, PostApiV1StagesByIdArchiveErrors, PostApiV1StagesByIdArchiveResponses, PostApiV1StagesByIdStatusData, PostApiV1StagesByIdStatusErrors, PostApiV1StagesByIdStatusResponses, PostApiV1StagesByIdUnarchiveData, PostApiV1StagesByIdUnarchiveErrors, PostApiV1StagesByIdUnarchiveResponses, PostApiV1StagesByStageIdPlansData, PostApiV1StagesByStageIdPlansErrors, PostApiV1StagesByStageIdPlansResponses, PostApiV1UnmappedCreateStageData, PostApiV1UnmappedCreateStageErrors, PostApiV1UnmappedCreateStageResponses, PostApiV1UnmappedIgnoreData, PostApiV1UnmappedIgnoreErrors, PostApiV1UnmappedIgnoreResponses, PostApiV1UnmappedLinkData, PostApiV1UnmappedLinkErrors, PostApiV1UnmappedLinkResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PostIngestV1BatchesData, PostIngestV1BatchesErrors, PostIngestV1BatchesResponses, PostIngestV1EnrollData, PostIngestV1EnrollErrors, PostIngestV1EnrollResponses, PutApiV1PlansByPlanIdData, PutApiV1PlansByPlanIdErrors, PutApiV1PlansByPlanIdResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -480,3 +480,76 @@ export const postUsersByIdUnblock = <ThrowOnError extends boolean = false>(optio
  * Сбросить второй фактор (потерян телефон): при следующем входе пользователь подключит приложение заново.
  */
 export const postUsersByIdResetTwoFactor = <ThrowOnError extends boolean = false>(options: Options<PostApiV1UsersByIdResetTwoFactorData, ThrowOnError>): RequestResult<PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdResetTwoFactorErrors, ThrowOnError> => (options.client ?? client).post<PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdResetTwoFactorErrors, ThrowOnError>({ url: '/api/v1/users/{id}/reset-two-factor', ...options });
+
+/**
+ * Загрузка команды за период: присутствие, текущая стадия, дневные агрегаты и итоги.
+ */
+export const getWorkload = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1WorkloadData, ThrowOnError>): RequestResult<GetApiV1WorkloadResponses, GetApiV1WorkloadErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1WorkloadResponses, GetApiV1WorkloadErrors, ThrowOnError>({ url: '/api/v1/workload', ...options });
+
+/**
+ * Карточка сотрудника: дневные агрегаты, сессии, стадии, ручные отметки и отсутствия.
+ */
+export const getDevelopersByUserIdWorkload = <ThrowOnError extends boolean = false>(options: Options<GetApiV1DevelopersByUserIdWorkloadData, ThrowOnError>): RequestResult<GetApiV1DevelopersByUserIdWorkloadResponses, GetApiV1DevelopersByUserIdWorkloadErrors, ThrowOnError> => (options.client ?? client).get<GetApiV1DevelopersByUserIdWorkloadResponses, GetApiV1DevelopersByUserIdWorkloadErrors, ThrowOnError>({ url: '/api/v1/developers/{userId}/workload', ...options });
+
+/**
+ * Отсутствия сотрудника за период: свои — любому, чужие — тимлиду+.
+ */
+export const getAbsences = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1AbsencesData, ThrowOnError>): RequestResult<GetApiV1AbsencesResponses, GetApiV1AbsencesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1AbsencesResponses, GetApiV1AbsencesErrors, ThrowOnError>({ url: '/api/v1/absences', ...options });
+
+/**
+ * Новое отсутствие; минуты в день не заданы — вычитается полный день.
+ */
+export const postAbsences = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1AbsencesData, ThrowOnError>): RequestResult<PostApiV1AbsencesResponses, PostApiV1AbsencesErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1AbsencesResponses, PostApiV1AbsencesErrors, ThrowOnError>({
+    url: '/api/v1/absences',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Новая ручная отметка. Повтор с тем же `Idempotency-Key` возвращает созданную.
+ */
+export const postManualTime = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1ManualTimeData, ThrowOnError>): RequestResult<PostApiV1ManualTimeResponses, PostApiV1ManualTimeErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1ManualTimeResponses, PostApiV1ManualTimeErrors, ThrowOnError>({
+    url: '/api/v1/manual-time',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Удаление ручной отметки по тем же правилам, что и изменение.
+ */
+export const deleteManualTimeById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiV1ManualTimeByIdData, ThrowOnError>): RequestResult<DeleteApiV1ManualTimeByIdResponses, DeleteApiV1ManualTimeByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiV1ManualTimeByIdResponses, DeleteApiV1ManualTimeByIdErrors, ThrowOnError>({ url: '/api/v1/manual-time/{id}', ...options });
+
+/**
+ * Изменение ручной отметки: своя — в пределах семи дней, чужая — тимлид+.
+ */
+export const patchManualTimeById = <ThrowOnError extends boolean = false>(options: Options<PatchApiV1ManualTimeByIdData, ThrowOnError>): RequestResult<PatchApiV1ManualTimeByIdResponses, PatchApiV1ManualTimeByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchApiV1ManualTimeByIdResponses, PatchApiV1ManualTimeByIdErrors, ThrowOnError>({
+    url: '/api/v1/manual-time/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Удаление отсутствия.
+ */
+export const deleteAbsencesById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiV1AbsencesByIdData, ThrowOnError>): RequestResult<DeleteApiV1AbsencesByIdResponses, DeleteApiV1AbsencesByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiV1AbsencesByIdResponses, DeleteApiV1AbsencesByIdErrors, ThrowOnError>({ url: '/api/v1/absences/{id}', ...options });
+
+/**
+ * Изменение отсутствия.
+ */
+export const patchAbsencesById = <ThrowOnError extends boolean = false>(options: Options<PatchApiV1AbsencesByIdData, ThrowOnError>): RequestResult<PatchApiV1AbsencesByIdResponses, PatchApiV1AbsencesByIdErrors, ThrowOnError> => (options.client ?? client).patch<PatchApiV1AbsencesByIdResponses, PatchApiV1AbsencesByIdErrors, ThrowOnError>({
+    url: '/api/v1/absences/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

@@ -5,6 +5,7 @@ using DevPlan.Api.Ingest;
 using DevPlan.Api.Projects;
 using DevPlan.Api.Security;
 using DevPlan.Api.Users;
+using DevPlan.Api.Workload;
 using DevPlan.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,8 @@ builder.Services.AddScoped<StagePlanQueries>();
 builder.Services.AddScoped<StagePlanService>();
 builder.Services.AddScoped<StageMappingService>();
 builder.Services.AddScoped<UnmappedService>();
+builder.Services.AddScoped<WorkloadQueries>();
+builder.Services.AddScoped<WorkloadService>();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 builder.Services.AddApiContract();
 

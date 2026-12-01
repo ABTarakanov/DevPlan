@@ -140,13 +140,11 @@ export default function Home() {
           title="Планы"
           text="Сроки, оценки токенов и часов, шаги стадии и базовый план."
           to="/plans"
-          soon="этап 03"
         />
         <Section
           title="Занятость"
           text="Кто онлайн, над чем работает, активное время и ручные отметки."
           to="/workload"
-          soon="этап 04"
         />
         <Section
           title="План / факт"

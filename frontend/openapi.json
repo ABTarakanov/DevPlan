@@ -3868,10 +3868,813 @@
           }
         }
       }
+    },
+    "/api/v1/workload": {
+      "get": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Загрузка команды за период: присутствие, текущая стадия, дневные агрегаты и итоги.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkloadTeamResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/developers/{userId}/workload": {
+      "get": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Карточка сотрудника: дневные агрегаты, сессии, стадии, ручные отметки и отсутствия.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeveloperWorkloadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/absences": {
+      "get": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Отсутствия сотрудника за период: свои — любому, чужие — тимлиду+.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AbsenceItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Новое отсутствие; минуты в день не заданы — вычитается полный день.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateAbsenceRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateAbsenceRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateAbsenceRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbsenceItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-time": {
+      "post": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Новая ручная отметка. Повтор с тем же `Idempotency-Key` возвращает созданную.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateManualTimeRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateManualTimeRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateManualTimeRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualTimeEntryItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manual-time/{id}": {
+      "patch": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Изменение ручной отметки: своя — в пределах семи дней, чужая — тимлид+.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateManualTimeRequest"
+                  }
+                ],
+                "description": "Частичное изменение отметки; отсутствующие поля остаются как были."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateManualTimeRequest"
+                  }
+                ],
+                "description": "Частичное изменение отметки; отсутствующие поля остаются как были."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateManualTimeRequest"
+                  }
+                ],
+                "description": "Частичное изменение отметки; отсутствующие поля остаются как были."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualTimeEntryItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Удаление ручной отметки по тем же правилам, что и изменение.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/absences/{id}": {
+      "patch": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Изменение отсутствия.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateAbsenceRequest"
+                  }
+                ],
+                "description": "Частичное изменение отсутствия; отсутствующие поля остаются как были."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateAbsenceRequest"
+                  }
+                ],
+                "description": "Частичное изменение отсутствия; отсутствующие поля остаются как были."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateAbsenceRequest"
+                  }
+                ],
+                "description": "Частичное изменение отсутствия; отсутствующие поля остаются как были."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbsenceItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Workload"
+        ],
+        "summary": "Удаление отсутствия.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AbsenceItem": {
+        "required": [
+          "CanEdit",
+          "CreatedAt",
+          "DisplayName",
+          "FromDate",
+          "Id",
+          "ToDate",
+          "Type",
+          "UpdatedAt",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "FromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "ToDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "Type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbsenceType"
+              }
+            ]
+          },
+          "MinutesPerDay": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Note": {
+            "type": "string",
+            "nullable": true
+          },
+          "CanEdit": {
+            "type": "boolean"
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "UpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AbsenceType": {
+        "enum": [
+          "Vacation",
+          "SickLeave",
+          "DayOff",
+          "Training",
+          "Other"
+        ],
+        "type": "string"
+      },
       "ActivateStagePlanRequest": {
         "type": "object",
         "properties": {
@@ -4258,6 +5061,100 @@
         },
         "additionalProperties": false
       },
+      "CreateAbsenceRequest": {
+        "required": [
+          "FromDate",
+          "ToDate",
+          "Type"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "description": "Сотрудник; не задан — текущий пользователь. Другого сотрудника может указать тимлид+.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "FromDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "ToDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "Type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbsenceType"
+              }
+            ]
+          },
+          "MinutesPerDay": {
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Минуты в день; null — полный день (ёмкость сотрудника).",
+            "format": "int32",
+            "nullable": true
+          },
+          "Note": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateManualTimeRequest": {
+        "required": [
+          "Category",
+          "Minutes",
+          "ProjectId",
+          "WorkDate"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "description": "Сотрудник; не задан — текущий пользователь. Другого сотрудника может указать тимлид+.",
+            "format": "uuid",
+            "nullable": true
+          },
+          "WorkDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "Minutes": {
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "Category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManualTimeCategory"
+              }
+            ]
+          },
+          "Note": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateProjectRequest": {
         "required": [
           "Key",
@@ -4624,6 +5521,143 @@
         },
         "additionalProperties": false
       },
+      "DeveloperWorkloadResponse": {
+        "required": [
+          "Absences",
+          "CanEditAbsences",
+          "CanEditManualTime",
+          "CapacityMinutesPerDay",
+          "Days",
+          "DisplayName",
+          "From",
+          "ManualEntries",
+          "Presence",
+          "RecentSessions",
+          "Role",
+          "Stages",
+          "TimeZone",
+          "To",
+          "Today",
+          "Totals",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ]
+          },
+          "TimeZone": {
+            "type": "string"
+          },
+          "CapacityMinutesPerDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Presence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadPresence"
+              }
+            ],
+            "description": "Присутствие: heartbeat и отсутствия, не активность ИИ."
+          },
+          "Current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadActivity"
+              }
+            ],
+            "description": "Текущая (последняя) активность сотрудника: проект, стадия и время.",
+            "nullable": true
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "AgentLastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "From": {
+            "type": "string",
+            "format": "date"
+          },
+          "To": {
+            "type": "string",
+            "format": "date"
+          },
+          "Today": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadDay"
+              }
+            ],
+            "description": "Один день сотрудника: ИИ-активность, ручные часы, ёмкость, отсутствие и загрузка."
+          },
+          "Totals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadTotals"
+              }
+            ],
+            "description": "Итоги за период. Ёмкость уже уменьшена на отсутствия."
+          },
+          "Days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkloadDay"
+            }
+          },
+          "ManualEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManualTimeEntryItem"
+            }
+          },
+          "Absences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbsenceItem"
+            }
+          },
+          "RecentSessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkloadSessionItem"
+            }
+          },
+          "Stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkloadStageItem"
+            }
+          },
+          "CanEditManualTime": {
+            "type": "boolean"
+          },
+          "CanEditAbsences": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "EnrollmentCodeRequest": {
         "type": "object",
         "properties": {
@@ -4864,53 +5898,104 @@
         },
         "additionalProperties": false
       },
-      "ModelTokenUsage": {
+      "ManualTimeCategory": {
+        "enum": [
+          "Meetings",
+          "Review",
+          "ManualDevelopment",
+          "Acceptance",
+          "Administration",
+          "Other"
+        ],
+        "type": "string"
+      },
+      "ManualTimeEntryItem": {
         "required": [
-          "Model",
-          "Sessions",
-          "TokensCacheCreation",
-          "TokensCacheRead",
-          "TokensInput",
-          "TokensOutput",
-          "TokensTotal",
-          "Turns"
+          "CanEdit",
+          "Category",
+          "CreatedAt",
+          "DisplayName",
+          "Id",
+          "Minutes",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "UpdatedAt",
+          "UserId",
+          "UserName",
+          "WorkDate"
         ],
         "type": "object",
         "properties": {
-          "Model": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
             "type": "string"
           },
-          "Sessions": {
+          "DisplayName": {
+            "type": "string"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "WorkDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "Minutes": {
             "type": "integer",
             "format": "int32"
           },
-          "Turns": {
-            "type": "integer",
-            "format": "int32"
+          "Category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManualTimeCategory"
+              }
+            ]
           },
-          "TokensInput": {
-            "type": "integer",
-            "format": "int64"
+          "Note": {
+            "type": "string",
+            "nullable": true
           },
-          "TokensOutput": {
-            "type": "integer",
-            "format": "int64"
+          "CanEdit": {
+            "type": "boolean"
           },
-          "TokensCacheCreation": {
-            "type": "integer",
-            "format": "int64"
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
           },
-          "TokensCacheRead": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "TokensTotal": {
-            "type": "integer",
-            "format": "int64"
+          "UpdatedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
-        "additionalProperties": false,
-        "description": "Токены и ходы по одной модели: нужны для детализации стадии и проекта."
+        "additionalProperties": false
       },
       "PlanProgressSummary": {
         "required": [
@@ -5009,7 +6094,6 @@
           "Id",
           "Key",
           "Members",
-          "Models",
           "Name",
           "Participants",
           "RecentCommits",
@@ -5082,12 +6166,6 @@
                 "$ref": "#/components/schemas/ProjectFacts"
               }
             ]
-          },
-          "Models": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ModelTokenUsage"
-            }
           },
           "Repositories": {
             "type": "array",
@@ -5557,7 +6635,6 @@
           "History",
           "Id",
           "Key",
-          "Models",
           "Participants",
           "ProjectId",
           "ProjectKey",
@@ -5656,12 +6733,6 @@
                 "$ref": "#/components/schemas/StageFacts"
               }
             ]
-          },
-          "Models": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ModelTokenUsage"
-            }
           },
           "Participants": {
             "type": "array",
@@ -6461,6 +7532,105 @@
         },
         "additionalProperties": false
       },
+      "UpdateAbsenceRequest": {
+        "required": [
+          "ClearMinutes",
+          "ClearNote"
+        ],
+        "type": "object",
+        "properties": {
+          "FromDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ToDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "Type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbsenceType"
+              }
+            ],
+            "nullable": true
+          },
+          "MinutesPerDay": {
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "ClearMinutes": {
+            "type": "boolean"
+          },
+          "Note": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true
+          },
+          "ClearNote": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Частичное изменение отсутствия; отсутствующие поля остаются как были."
+      },
+      "UpdateManualTimeRequest": {
+        "required": [
+          "ClearNote",
+          "ClearStage"
+        ],
+        "type": "object",
+        "properties": {
+          "WorkDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ClearStage": {
+            "type": "boolean"
+          },
+          "Minutes": {
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Category": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManualTimeCategory"
+              }
+            ],
+            "nullable": true
+          },
+          "Note": {
+            "maxLength": 500,
+            "type": "string",
+            "nullable": true
+          },
+          "ClearNote": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Частичное изменение отметки; отсутствующие поля остаются как были."
+      },
       "UpdateProjectRequest": {
         "required": [
           "ClearDates",
@@ -6760,6 +7930,477 @@
           }
         },
         "additionalProperties": { }
+      },
+      "WorkloadActivity": {
+        "type": "object",
+        "properties": {
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ProjectKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "ProjectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Текущая (последняя) активность сотрудника: проект, стадия и время."
+      },
+      "WorkloadDay": {
+        "required": [
+          "AbsenceMinutes",
+          "ActiveMinutes",
+          "AvailableMinutes",
+          "BusyMinutes",
+          "CapacityMinutes",
+          "Commits",
+          "Date",
+          "IsAbsent",
+          "ManualMinutes",
+          "Sessions",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "Date": {
+            "type": "string",
+            "format": "date"
+          },
+          "ActiveMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "BusyMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CapacityMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AbsenceMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AvailableMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LoadPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "AiSharePercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "IsAbsent": {
+            "type": "boolean"
+          },
+          "AbsenceKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AbsenceType"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Один день сотрудника: ИИ-активность, ручные часы, ёмкость, отсутствие и загрузка."
+      },
+      "WorkloadMember": {
+        "required": [
+          "CapacityMinutesPerDay",
+          "Days",
+          "DisplayName",
+          "Presence",
+          "Role",
+          "TimeZone",
+          "Today",
+          "Totals",
+          "UserId",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              }
+            ]
+          },
+          "TimeZone": {
+            "type": "string"
+          },
+          "CapacityMinutesPerDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Presence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadPresence"
+              }
+            ],
+            "description": "Присутствие: heartbeat и отсутствия, не активность ИИ."
+          },
+          "Current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadActivity"
+              }
+            ],
+            "description": "Текущая (последняя) активность сотрудника: проект, стадия и время.",
+            "nullable": true
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "AgentLastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Today": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadDay"
+              }
+            ],
+            "description": "Один день сотрудника: ИИ-активность, ручные часы, ёмкость, отсутствие и загрузка."
+          },
+          "Totals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkloadTotals"
+              }
+            ],
+            "description": "Итоги за период. Ёмкость уже уменьшена на отсутствия."
+          },
+          "Days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkloadDay"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Строка экрана команды: присутствие, текущая стадия, сегодняшняя загрузка и итоги периода."
+      },
+      "WorkloadPresence": {
+        "enum": [
+          "Online",
+          "Idle",
+          "Offline",
+          "Absent"
+        ],
+        "type": "string",
+        "description": "Присутствие: heartbeat и отсутствия, не активность ИИ."
+      },
+      "WorkloadSessionItem": {
+        "required": [
+          "ActiveMinutes",
+          "EndedAt",
+          "Id",
+          "IsFinal",
+          "StartedAt",
+          "TokensTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ProjectKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "ProjectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "StartedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "EndedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ActiveMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "IsFinal": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkloadStageItem": {
+        "required": [
+          "ActiveMinutes",
+          "FirstActivityAt",
+          "LastActivityAt",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "StageId",
+          "StageKey",
+          "StageTitle",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "StageKey": {
+            "type": "string"
+          },
+          "StageTitle": {
+            "type": "string"
+          },
+          "FirstActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ActiveMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkloadTeamResponse": {
+        "required": [
+          "From",
+          "GeneratedAt",
+          "Members",
+          "To"
+        ],
+        "type": "object",
+        "properties": {
+          "From": {
+            "type": "string",
+            "format": "date"
+          },
+          "To": {
+            "type": "string",
+            "format": "date"
+          },
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "Members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkloadMember"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkloadTotals": {
+        "required": [
+          "AbsenceMinutes",
+          "AbsentDays",
+          "ActiveMinutes",
+          "AvailableMinutes",
+          "BusyMinutes",
+          "CapacityMinutes",
+          "Commits",
+          "From",
+          "ManualMinutes",
+          "Sessions",
+          "To",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "From": {
+            "type": "string",
+            "format": "date"
+          },
+          "To": {
+            "type": "string",
+            "format": "date"
+          },
+          "ActiveMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "BusyMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CapacityMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AbsenceMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AvailableMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LoadPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "AiSharePercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AbsentDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Итоги за период. Ёмкость уже уменьшена на отсутствия."
       }
     }
   },
@@ -6811,6 +8452,10 @@
     {
       "name": "Users",
       "description": "Пользователи (стадия 00): список, создание, блокировка, сброс второго фактора."
+    },
+    {
+      "name": "Workload",
+      "description": "Занятость: присутствие команды, карточка сотрудника, ручные отметки и отсутствия.\r\nЗагрузку команды видит тимлид+, свою карточку — любой сотрудник, свои ручные отметки и\r\nотсутствия правит сам сотрудник, чужие — тимлид+."
     }
   ]
 }

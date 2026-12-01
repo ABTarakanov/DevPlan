@@ -13,6 +13,8 @@ public class AppUser : IdentityUser<Guid>
 
     public const int TimeZoneMaxLength = 64;
 
+    public const int DefaultCapacityMinutesPerDay = 480;
+
     public string DisplayName { get; set; } = "";
 
     public bool IsBlocked { get; set; }
@@ -21,4 +23,7 @@ public class AppUser : IdentityUser<Guid>
 
     /// <summary>Часовой пояс пользователя в формате IANA; влияет на дневные агрегаты.</summary>
     public string TimeZone { get; set; } = "Europe/Moscow";
+
+    /// <summary>Доступные минуты в рабочий день; из них считается ёмкость и загрузка.</summary>
+    public int CapacityMinutesPerDay { get; set; } = DefaultCapacityMinutesPerDay;
 }

@@ -4,6 +4,23 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AbsenceItem = {
+    Id: string;
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+    FromDate: string;
+    ToDate: string;
+    Type: AbsenceType;
+    MinutesPerDay?: number | null;
+    Note?: string | null;
+    CanEdit: boolean;
+    CreatedAt: string;
+    UpdatedAt: string;
+};
+
+export type AbsenceType = 'Vacation' | 'SickLeave' | 'DayOff' | 'Training' | 'Other';
+
 export type ActivateStagePlanRequest = {
     Reason?: string | null;
 };
@@ -109,6 +126,34 @@ export type CommitListItem = {
     UserId: string;
     UserName: string;
     DisplayName: string;
+};
+
+export type CreateAbsenceRequest = {
+    /**
+     * Сотрудник; не задан — текущий пользователь. Другого сотрудника может указать тимлид+.
+     */
+    UserId?: string | null;
+    FromDate: string;
+    ToDate: string;
+    Type: AbsenceType;
+    /**
+     * Минуты в день; null — полный день (ёмкость сотрудника).
+     */
+    MinutesPerDay?: number | null;
+    Note?: string | null;
+};
+
+export type CreateManualTimeRequest = {
+    /**
+     * Сотрудник; не задан — текущий пользователь. Другого сотрудника может указать тимлид+.
+     */
+    UserId?: string | null;
+    WorkDate: string;
+    ProjectId: string;
+    StageId?: string | null;
+    Minutes: number;
+    Category: ManualTimeCategory;
+    Note?: string | null;
 };
 
 export type CreateProjectRequest = {
@@ -217,6 +262,42 @@ export type DeveloperListItem = {
     IsBlocked: boolean;
 };
 
+export type DeveloperWorkloadResponse = {
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+    Role: UserRole;
+    TimeZone: string;
+    CapacityMinutesPerDay: number;
+    /**
+     * Присутствие: heartbeat и отсутствия, не активность ИИ.
+     */
+    Presence: WorkloadPresence;
+    /**
+     * Текущая (последняя) активность сотрудника: проект, стадия и время.
+     */
+    Current?: WorkloadActivity | null;
+    LastActivityAt?: string | null;
+    AgentLastSeenAt?: string | null;
+    From: string;
+    To: string;
+    /**
+     * Один день сотрудника: ИИ-активность, ручные часы, ёмкость, отсутствие и загрузка.
+     */
+    Today: WorkloadDay;
+    /**
+     * Итоги за период. Ёмкость уже уменьшена на отсутствия.
+     */
+    Totals: WorkloadTotals;
+    Days: Array<WorkloadDay>;
+    ManualEntries: Array<ManualTimeEntryItem>;
+    Absences: Array<AbsenceItem>;
+    RecentSessions: Array<WorkloadSessionItem>;
+    Stages: Array<WorkloadStageItem>;
+    CanEditManualTime: boolean;
+    CanEditAbsences: boolean;
+};
+
 /**
  * Запрос кода регистрации для администратора; без UserId — для себя.
  */
@@ -298,6 +379,28 @@ export type LoginResponse = {
      * Следующий шаг входа.
      */
     Next: LoginNextStep;
+};
+
+export type ManualTimeCategory = 'Meetings' | 'Review' | 'ManualDevelopment' | 'Acceptance' | 'Administration' | 'Other';
+
+export type ManualTimeEntryItem = {
+    Id: string;
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    StageId?: string | null;
+    StageKey?: string | null;
+    StageTitle?: string | null;
+    WorkDate: string;
+    Minutes: number;
+    Category: ManualTimeCategory;
+    Note?: string | null;
+    CanEdit: boolean;
+    CreatedAt: string;
+    UpdatedAt: string;
 };
 
 /**
@@ -716,6 +819,33 @@ export type UnmappedItem = {
     LastSeenAt: string;
 };
 
+/**
+ * Частичное изменение отсутствия; отсутствующие поля остаются как были.
+ */
+export type UpdateAbsenceRequest = {
+    FromDate?: string | null;
+    ToDate?: string | null;
+    Type?: AbsenceType | null;
+    MinutesPerDay?: number | null;
+    ClearMinutes: boolean;
+    Note?: string | null;
+    ClearNote: boolean;
+};
+
+/**
+ * Частичное изменение отметки; отсутствующие поля остаются как были.
+ */
+export type UpdateManualTimeRequest = {
+    WorkDate?: string | null;
+    ProjectId?: string | null;
+    StageId?: string | null;
+    ClearStage: boolean;
+    Minutes?: number | null;
+    Category?: ManualTimeCategory | null;
+    Note?: string | null;
+    ClearNote: boolean;
+};
+
 export type UpdateProjectRequest = {
     Name?: string | null;
     Description?: string | null;
@@ -795,6 +925,134 @@ export type ValidationProblemDetails = {
         [key: string]: Array<string>;
     };
     [key: string]: unknown;
+};
+
+/**
+ * Текущая (последняя) активность сотрудника: проект, стадия и время.
+ */
+export type WorkloadActivity = {
+    ProjectId?: string | null;
+    ProjectKey?: string | null;
+    ProjectName?: string | null;
+    StageId?: string | null;
+    StageKey?: string | null;
+    StageTitle?: string | null;
+    LastActivityAt?: string | null;
+};
+
+/**
+ * Один день сотрудника: ИИ-активность, ручные часы, ёмкость, отсутствие и загрузка.
+ */
+export type WorkloadDay = {
+    Date: string;
+    ActiveMinutes: number;
+    ManualMinutes: number;
+    BusyMinutes: number;
+    CapacityMinutes: number;
+    AbsenceMinutes: number;
+    AvailableMinutes: number;
+    LoadPercent?: string | null;
+    AiSharePercent?: string | null;
+    TokensTotal: number;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+    IsAbsent: boolean;
+    AbsenceKind?: AbsenceType | null;
+};
+
+/**
+ * Строка экрана команды: присутствие, текущая стадия, сегодняшняя загрузка и итоги периода.
+ */
+export type WorkloadMember = {
+    UserId: string;
+    UserName: string;
+    DisplayName: string;
+    Role: UserRole;
+    TimeZone: string;
+    CapacityMinutesPerDay: number;
+    /**
+     * Присутствие: heartbeat и отсутствия, не активность ИИ.
+     */
+    Presence: WorkloadPresence;
+    /**
+     * Текущая (последняя) активность сотрудника: проект, стадия и время.
+     */
+    Current?: WorkloadActivity | null;
+    LastActivityAt?: string | null;
+    AgentLastSeenAt?: string | null;
+    /**
+     * Один день сотрудника: ИИ-активность, ручные часы, ёмкость, отсутствие и загрузка.
+     */
+    Today: WorkloadDay;
+    /**
+     * Итоги за период. Ёмкость уже уменьшена на отсутствия.
+     */
+    Totals: WorkloadTotals;
+    Days: Array<WorkloadDay>;
+};
+
+/**
+ * Присутствие: heartbeat и отсутствия, не активность ИИ.
+ */
+export type WorkloadPresence = 'Online' | 'Idle' | 'Offline' | 'Absent';
+
+export type WorkloadSessionItem = {
+    Id: string;
+    ProjectId?: string | null;
+    ProjectKey?: string | null;
+    ProjectName?: string | null;
+    StageId?: string | null;
+    StageKey?: string | null;
+    StageTitle?: string | null;
+    StartedAt: string;
+    EndedAt: string;
+    ActiveMinutes: number;
+    TokensTotal: number;
+    IsFinal: boolean;
+};
+
+export type WorkloadStageItem = {
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    StageId: string;
+    StageKey: string;
+    StageTitle: string;
+    FirstActivityAt: string;
+    LastActivityAt: string;
+    ActiveMinutes: number;
+    TokensTotal: number;
+    Turns: number;
+};
+
+export type WorkloadTeamResponse = {
+    From: string;
+    To: string;
+    GeneratedAt: string;
+    ProjectId?: string | null;
+    Members: Array<WorkloadMember>;
+};
+
+/**
+ * Итоги за период. Ёмкость уже уменьшена на отсутствия.
+ */
+export type WorkloadTotals = {
+    From: string;
+    To: string;
+    ActiveMinutes: number;
+    ManualMinutes: number;
+    BusyMinutes: number;
+    CapacityMinutes: number;
+    AbsenceMinutes: number;
+    AvailableMinutes: number;
+    LoadPercent?: string | null;
+    AiSharePercent?: string | null;
+    TokensTotal: number;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+    AbsentDays: number;
 };
 
 export type GetApiV1AgentsData = {
@@ -2683,3 +2941,343 @@ export type PostApiV1UsersByIdResetTwoFactorResponses = {
 };
 
 export type PostApiV1UsersByIdResetTwoFactorResponse = PostApiV1UsersByIdResetTwoFactorResponses[keyof PostApiV1UsersByIdResetTwoFactorResponses];
+
+export type GetApiV1WorkloadData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+        projectId?: string;
+    };
+    url: '/api/v1/workload';
+};
+
+export type GetApiV1WorkloadErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1WorkloadError = GetApiV1WorkloadErrors[keyof GetApiV1WorkloadErrors];
+
+export type GetApiV1WorkloadResponses = {
+    /**
+     * OK
+     */
+    200: WorkloadTeamResponse;
+};
+
+export type GetApiV1WorkloadResponse = GetApiV1WorkloadResponses[keyof GetApiV1WorkloadResponses];
+
+export type GetApiV1DevelopersByUserIdWorkloadData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/developers/{userId}/workload';
+};
+
+export type GetApiV1DevelopersByUserIdWorkloadErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1DevelopersByUserIdWorkloadError = GetApiV1DevelopersByUserIdWorkloadErrors[keyof GetApiV1DevelopersByUserIdWorkloadErrors];
+
+export type GetApiV1DevelopersByUserIdWorkloadResponses = {
+    /**
+     * OK
+     */
+    200: DeveloperWorkloadResponse;
+};
+
+export type GetApiV1DevelopersByUserIdWorkloadResponse = GetApiV1DevelopersByUserIdWorkloadResponses[keyof GetApiV1DevelopersByUserIdWorkloadResponses];
+
+export type GetApiV1AbsencesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        userId?: string;
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/absences';
+};
+
+export type GetApiV1AbsencesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1AbsencesError = GetApiV1AbsencesErrors[keyof GetApiV1AbsencesErrors];
+
+export type GetApiV1AbsencesResponses = {
+    /**
+     * OK
+     */
+    200: Array<AbsenceItem>;
+};
+
+export type GetApiV1AbsencesResponse = GetApiV1AbsencesResponses[keyof GetApiV1AbsencesResponses];
+
+export type PostApiV1AbsencesData = {
+    body?: CreateAbsenceRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/absences';
+};
+
+export type PostApiV1AbsencesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1AbsencesError = PostApiV1AbsencesErrors[keyof PostApiV1AbsencesErrors];
+
+export type PostApiV1AbsencesResponses = {
+    /**
+     * Created
+     */
+    201: AbsenceItem;
+};
+
+export type PostApiV1AbsencesResponse = PostApiV1AbsencesResponses[keyof PostApiV1AbsencesResponses];
+
+export type PostApiV1ManualTimeData = {
+    body?: CreateManualTimeRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/manual-time';
+};
+
+export type PostApiV1ManualTimeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PostApiV1ManualTimeError = PostApiV1ManualTimeErrors[keyof PostApiV1ManualTimeErrors];
+
+export type PostApiV1ManualTimeResponses = {
+    /**
+     * Created
+     */
+    201: ManualTimeEntryItem;
+};
+
+export type PostApiV1ManualTimeResponse = PostApiV1ManualTimeResponses[keyof PostApiV1ManualTimeResponses];
+
+export type DeleteApiV1ManualTimeByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/manual-time/{id}';
+};
+
+export type DeleteApiV1ManualTimeByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiV1ManualTimeByIdError = DeleteApiV1ManualTimeByIdErrors[keyof DeleteApiV1ManualTimeByIdErrors];
+
+export type DeleteApiV1ManualTimeByIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV1ManualTimeByIdResponse = DeleteApiV1ManualTimeByIdResponses[keyof DeleteApiV1ManualTimeByIdResponses];
+
+export type PatchApiV1ManualTimeByIdData = {
+    /**
+     * Частичное изменение отметки; отсутствующие поля остаются как были.
+     */
+    body?: UpdateManualTimeRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/manual-time/{id}';
+};
+
+export type PatchApiV1ManualTimeByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PatchApiV1ManualTimeByIdError = PatchApiV1ManualTimeByIdErrors[keyof PatchApiV1ManualTimeByIdErrors];
+
+export type PatchApiV1ManualTimeByIdResponses = {
+    /**
+     * OK
+     */
+    200: ManualTimeEntryItem;
+};
+
+export type PatchApiV1ManualTimeByIdResponse = PatchApiV1ManualTimeByIdResponses[keyof PatchApiV1ManualTimeByIdResponses];
+
+export type DeleteApiV1AbsencesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/absences/{id}';
+};
+
+export type DeleteApiV1AbsencesByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiV1AbsencesByIdError = DeleteApiV1AbsencesByIdErrors[keyof DeleteApiV1AbsencesByIdErrors];
+
+export type DeleteApiV1AbsencesByIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiV1AbsencesByIdResponse = DeleteApiV1AbsencesByIdResponses[keyof DeleteApiV1AbsencesByIdResponses];
+
+export type PatchApiV1AbsencesByIdData = {
+    /**
+     * Частичное изменение отсутствия; отсутствующие поля остаются как были.
+     */
+    body?: UpdateAbsenceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/absences/{id}';
+};
+
+export type PatchApiV1AbsencesByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PatchApiV1AbsencesByIdError = PatchApiV1AbsencesByIdErrors[keyof PatchApiV1AbsencesByIdErrors];
+
+export type PatchApiV1AbsencesByIdResponses = {
+    /**
+     * OK
+     */
+    200: AbsenceItem;
+};
+
+export type PatchApiV1AbsencesByIdResponse = PatchApiV1AbsencesByIdResponses[keyof PatchApiV1AbsencesByIdResponses];

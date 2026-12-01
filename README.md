@@ -10,6 +10,7 @@
 **Фикс 01.12 — второй фактор выключен по умолчанию:** принят (01.12.2026).
 **Этап 02 — проекты и стадии:** принят (01.12.2026).
 **Этап 03 — планы:** принят (01.12.2026).
+**Этап 04 — занятость:** готово к приёмке (01.12.2026).
 
 - ТЗ — [`docs/TZ.md`](docs/TZ.md)
 - Контракт harness-агента — [`docs/HARNESS_CONTRACT.md`](docs/HARNESS_CONTRACT.md)
@@ -17,6 +18,7 @@
 - Этап 01 — [`docs/stages/01-harness.md`](docs/stages/01-harness.md)
 - Этап 02 — [`docs/stages/02-proekty-i-stadii.md`](docs/stages/02-proekty-i-stadii.md)
 - Этап 03 — [`docs/stages/03-plany.md`](docs/stages/03-plany.md)
+- Этап 04 — [`docs/stages/04-zanyatost.md`](docs/stages/04-zanyatost.md)
 - Настройка второго фактора — [`docs/stages/fix-0112-2fa-nastroika.md`](docs/stages/fix-0112-2fa-nastroika.md)
 - Второй фактор по умолчанию выключен — [`docs/stages/fix-0112-2fa-po-umolchaniyu.md`](docs/stages/fix-0112-2fa-po-umolchaniyu.md)
 - Агент — [`agent/README.md`](agent/README.md)
@@ -124,6 +126,7 @@ dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-proje
 - стадии: создание вручную и по ветке `stage/…`/`fix/…`, статусы с историей, карточка с фактами и коммитами;
 - очередь unmapped: привязка, создание стадии и игнорирование с запоминанием правила;
 - планы стадий: версии, шаги, baseline, утверждение с причиной, редактирование черновика и копирование;
+- занятость: присутствие, дневные агрегаты, ручные отметки, отсутствия, экран команды и карточка сотрудника;
 - обзор с реальными проектами, стадиями и unmapped;
 - OpenAPI, health, миграции, Docker Compose;
 - тесты бэкенда, агента и фронтенда, проверка контракта.
