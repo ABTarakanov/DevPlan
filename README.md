@@ -4,7 +4,9 @@
 
 ## Статус
 
-**Этап 00 — каркас и вход:** реализован, ждёт приёмки (30.11.2026).
+**Этап 00 — каркас и вход:** принят (30.11.2026).
+**Фикс 01.12 — второй фактор в настройках:** принят (01.12.2026).
+**Дальше:** этап 01 — harness-агент.
 
 - ТЗ — [`docs/TZ.md`](docs/TZ.md)
 - Контракт harness-агента — [`docs/HARNESS_CONTRACT.md`](docs/HARNESS_CONTRACT.md)
@@ -93,5 +95,4 @@ dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-proje
 
 ## Дальше
 
-1. Приёмка этапа 00.
-2. Этап 01 — harness-агент: сбор сессий Claude Code, токенов и коммитов, офлайн-буфер, сверка с `claude-usage.ps1`.
+1. Этап 01 — harness-агент: сбор сессий Claude Code, токенов и коммитов, офлайн-буфер, сверка с `claude-usage.ps1`.
