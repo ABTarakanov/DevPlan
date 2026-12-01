@@ -96,6 +96,9 @@ describe("экран «Безопасность»", () => {
     expect(
       await screen.findByRole("button", { name: "Включить второй фактор" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Вход только по логину и паролю.",
+    );
     expect(screen.getByText(/а это рабочая система/)).toBeInTheDocument();
     const history = within(
       screen.getByRole("region", { name: "История изменений" }),
@@ -118,13 +121,13 @@ const ADMIN: CurrentUserResponse = {
   TwoFactorRequired: false,
 };
 
-function renderLayout(twoFactorOff: { development: boolean } | null) {
+function renderLayout() {
   const Stub = createRoutesStub([
     {
       path: "/",
       Component: AppLayout,
       HydrateFallback: () => null,
-      loader: () => ({ user: ADMIN, twoFactorOff }),
+      loader: () => ({ user: ADMIN }),
       children: [{ index: true, Component: () => <p>Главная</p> }],
     },
   ]);
@@ -135,28 +138,9 @@ function renderLayout(twoFactorOff: { development: boolean } | null) {
   );
 }
 
-describe("предупреждение о выключенном втором факторе", () => {
-  it("на стенде разработки — жёлтое", async () => {
-    renderLayout({ development: true });
-
-    const banner = await screen.findByRole("alert");
-    expect(banner).toHaveTextContent("Второй фактор выключен");
-    expect(banner).toHaveTextContent("Вход только по логину и паролю.");
-    expect(
-      within(banner).getByRole("link", { name: /Настройки → Безопасность/ }),
-    ).toHaveAttribute("href", "/settings/security");
-  });
-
-  it("в рабочей системе — красное", async () => {
-    renderLayout({ development: false });
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Рабочая система без второго фактора",
-    );
-  });
-
-  it("фактор включён — предупреждения нет", async () => {
-    renderLayout(null);
+describe("шапка приложения", () => {
+  it("не показывает предупреждение о втором факторе на всех экранах", async () => {
+    renderLayout();
 
     expect(await screen.findByText("Главная", { selector: "p" })).toBeVisible();
     expect(screen.queryByRole("alert")).toBeNull();

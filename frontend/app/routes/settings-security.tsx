@@ -27,6 +27,7 @@ import {
   type SecuritySettingChangeResponse,
 } from "~/api/generated";
 import { requireUser } from "~/auth/session.server";
+import { TwoFactorBanner } from "~/auth/TwoFactorBanner";
 import { formatDateTime } from "~/lib/dates";
 import { formText } from "~/lib/form";
 
@@ -106,6 +107,12 @@ export default function SettingsSecurity() {
   return (
     <Stack maw={760}>
       <Title order={1}>Безопасность</Title>
+      {on ? null : (
+        <TwoFactorBanner
+          development={settings.DevelopmentEnvironment}
+          showLink={false}
+        />
+      )}
       {result?.error ? (
         <Alert color="red" role="alert">
           {result.error}

@@ -2,10 +2,16 @@ import { Alert, Anchor } from "@mantine/core";
 import { Link } from "react-router";
 
 /**
- * Предупреждение администратору на всех экранах, пока второй фактор выключен. В рабочей системе — красным,
- * в окружении разработки — жёлтым.
+ * Предупреждение о выключенном втором факторе. Показывается только в «Настройках → Безопасность»,
+ * чтобы не отвлекать администратора на каждом экране. В рабочей системе — красным, в разработке — жёлтым.
  */
-export function TwoFactorBanner({ development }: { development: boolean }) {
+export function TwoFactorBanner({
+  development,
+  showLink = true,
+}: {
+  development: boolean;
+  showLink?: boolean;
+}) {
   return (
     <Alert
       color={development ? "yellow" : "red"}
@@ -19,14 +25,18 @@ export function TwoFactorBanner({ development }: { development: boolean }) {
       mb="md"
     >
       Вход только по логину и паролю.{" "}
-      <Anchor
-        component={Link}
-        to="/settings/security"
-        c={development ? undefined : "white"}
-        underline="always"
-      >
-        Включить — «Настройки → Безопасность»
-      </Anchor>
+      {showLink ? (
+        <Anchor
+          component={Link}
+          to="/settings/security"
+          c={development ? undefined : "white"}
+          underline="always"
+        >
+          Включить — «Настройки → Безопасность»
+        </Anchor>
+      ) : (
+        "Включите его ниже, если нужен код при входе."
+      )}
     </Alert>
   );
 }

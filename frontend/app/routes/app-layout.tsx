@@ -14,34 +14,22 @@ import {
   useLoaderData,
 } from "react-router";
 
-import { apiContext } from "~/api/api.server";
-import { getSettingsSecurity } from "~/api/generated";
 import { menuItems, ROLE_LABELS } from "~/auth/menu";
 import { requireUser } from "~/auth/session.server";
-import { TwoFactorBanner } from "~/auth/TwoFactorBanner";
 
 import type { Route } from "./+types/app-layout";
 
 export async function loader({ context }: Route.LoaderArgs) {
   const user = await requireUser(context);
-  // Второй фактор выключен — предупреждение только администратору; цвет — по окружению API.
-  if (user.Role !== "Admin" || user.TwoFactorRequired)
-    return { user, twoFactorOff: null };
-  const { data: settings } = await getSettingsSecurity({
-    client: context.get(apiContext),
-  });
-  return {
-    user,
-    twoFactorOff:
-      settings && !settings.TwoFactorRequired
-        ? { development: settings.DevelopmentEnvironment }
-        : null,
-  };
+  return { user };
 }
 
-/** Оболочка экранов после входа: шапка с пользователем и выходом, меню по роли. */
+/**
+ * Оболочка экранов после входа: шапка с пользователем и выходом, меню по роли.
+ * Состояние второго фактора здесь не показываем: предупреждение живёт только в «Безопасности».
+ */
 export default function AppLayout() {
-  const { user, twoFactorOff } = useLoaderData<typeof loader>();
+  const { user } = useLoaderData<typeof loader>();
 
   return (
     <AppShell
@@ -78,9 +66,6 @@ export default function AppLayout() {
         </Stack>
       </AppShell.Navbar>
       <AppShell.Main>
-        {twoFactorOff ? (
-          <TwoFactorBanner development={twoFactorOff.development} />
-        ) : null}
         <Outlet context={user} />
       </AppShell.Main>
     </AppShell>
