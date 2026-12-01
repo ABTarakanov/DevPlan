@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
+
+// Ожидание появления элемента: 1 с по умолчанию мало, когда тесты идут параллельно со сборкой бэкенда.
+configure({ asyncUtilTimeout: 5000 });
 
 if (typeof window !== "undefined") {
   Object.defineProperty(window, "matchMedia", {
