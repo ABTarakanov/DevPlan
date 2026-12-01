@@ -75,7 +75,7 @@ describe("экран «Безопасность»", () => {
     const confirm = screen.getByLabelText(/Не выключайте в рабочей системе/);
     expect(confirm).toBeRequired();
     expect(
-      screen.getByText(/Изменений не было: второй фактор включён/),
+      screen.getByText(/Изменений не было: действует значение по умолчанию/),
     ).toBeInTheDocument();
 
     fireEvent.click(confirm);

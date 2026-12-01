@@ -1356,7 +1356,7 @@ namespace DevPlan.Infrastructure.Data.Migrations
                     b.Property<bool>("TwoFactorRequired")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
+                        .HasDefaultValue(false)
                         .HasColumnName("two_factor_required");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
@@ -1372,7 +1372,7 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("6f1d6a4e-2c3b-4f0e-9a51-3d2b7c8e1f00"),
-                            TwoFactorRequired = true,
+                            TwoFactorRequired = false,
                             UpdatedAt = new DateTimeOffset(new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });

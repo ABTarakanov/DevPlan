@@ -2,7 +2,7 @@ namespace DevPlan.Domain.Security;
 
 /// <summary>
 /// Настройки доступа на всю систему — одна строка <see cref="SingletonId"/>. Строки нет — действуют значения
-/// по умолчанию (второй фактор обязателен). Историю изменений ведёт <see cref="SecuritySettingChange"/>.
+/// по умолчанию (второй фактор выключен). Историю изменений ведёт <see cref="SecuritySettingChange"/>.
 /// </summary>
 public sealed class SecuritySetting
 {
@@ -10,8 +10,8 @@ public sealed class SecuritySetting
 
     public Guid Id { get; set; }
 
-    /// <summary>Второй фактор при входе обязателен (по умолчанию — да). Выключен — вход по логину и паролю.</summary>
-    public bool TwoFactorRequired { get; set; } = true;
+    /// <summary>Второй фактор при входе обязателен (по умолчанию — нет). Выключен — вход по логину и паролю.</summary>
+    public bool TwoFactorRequired { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
 }

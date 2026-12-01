@@ -13,6 +13,7 @@ public sealed class SecurityCommandsTests(ApiFactory factory) : IntegrationTest(
     [Fact]
     public async Task Off_turns_factor_off_and_writes_console_entry_to_history()
     {
+        await Factory.SetTwoFactorRequiredAsync(true);
         var io = new FakeConsoleIo();
 
         var exitCode = await SecurityCommands.RunAsync(Factory.Services, ["security", "two-factor", "off"], io);
@@ -37,6 +38,7 @@ public sealed class SecurityCommandsTests(ApiFactory factory) : IntegrationTest(
     [Fact]
     public async Task On_after_off_restores_code_step_and_repeat_is_not_logged_twice()
     {
+        await Factory.SetTwoFactorRequiredAsync(true);
         await SecurityCommands.RunAsync(Factory.Services, ["security", "two-factor", "off"], new FakeConsoleIo());
         var on = new FakeConsoleIo();
         var again = new FakeConsoleIo();
@@ -62,7 +64,7 @@ public sealed class SecurityCommandsTests(ApiFactory factory) : IntegrationTest(
         Assert.Equal(0, await SecurityCommands.RunAsync(Factory.Services, ["security", "two-factor"], show));
         Assert.Equal(2, await SecurityCommands.RunAsync(Factory.Services, ["security", "two-factor", "maybe"], wrong));
 
-        Assert.Contains("включён", show.Output.ToString(), StringComparison.Ordinal);
+        Assert.Contains("выключен", show.Output.ToString(), StringComparison.Ordinal);
         Assert.Contains("security two-factor off", wrong.Errors.ToString(), StringComparison.Ordinal);
         Assert.Equal(0, await Factory.WithDatabaseAsync(db => db.Set<SecuritySettingChange>().CountAsync(Ct)));
     }

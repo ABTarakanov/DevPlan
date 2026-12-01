@@ -3,9 +3,11 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using DevPlan.Api.Auth;
 using DevPlan.Domain.Organizations;
+using DevPlan.Domain.Security;
 using DevPlan.Domain.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DevPlan.IntegrationTests.Infrastructure;
@@ -78,12 +80,46 @@ public static class AuthTestKit
         return Totp.Code(Totp.FromBase32(key)!, Totp.TimeStep(factory.Clock.GetUtcNow()) + stepShift);
     }
 
-    /// <summary>Полный вход: пароль и код приложения.</summary>
+    /// <summary>Настройка второго фактора напрямую, без истории: подготовка теста.</summary>
+    public static async Task SetTwoFactorRequiredAsync(this ApiFactory factory, bool required)
+    {
+        await factory.WithDatabaseAsync(async db =>
+        {
+            var setting = await db.Set<SecuritySetting>()
+                .SingleOrDefaultAsync(s => s.Id == SecuritySetting.SingletonId);
+            if (setting is null)
+            {
+                setting = new SecuritySetting
+                {
+                    Id = SecuritySetting.SingletonId,
+                    TwoFactorRequired = required,
+                    UpdatedAt = factory.Clock.GetUtcNow(),
+                };
+                db.Add(setting);
+            }
+            else
+            {
+                setting.TwoFactorRequired = required;
+                setting.UpdatedAt = factory.Clock.GetUtcNow();
+            }
+
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            return true;
+        });
+    }
+
+    /// <summary>Полный вход: пароль и код приложения. Если второй фактор выключен — хватает пароля.</summary>
     public static async Task SignInWithTwoFactorAsync(this HttpClient browser, ApiFactory factory, string userName)
     {
         using var login = await browser.LoginAsync(userName);
         AssertStatus(HttpStatusCode.OK, login);
-        Assert.Equal("TwoFactorCode", (await login.JsonAsync()).GetProperty("Next").GetString());
+        var next = (await login.JsonAsync()).GetProperty("Next").GetString();
+        if (next == "Done")
+        {
+            return;
+        }
+
+        Assert.Equal("TwoFactorCode", next);
         using var code = await browser.PostApiAsync("/api/v1/auth/login/two-factor", new { Code = await factory.NextCodeAsync(userName) });
         AssertStatus(HttpStatusCode.OK, code);
         Assert.Equal("Done", (await code.JsonAsync()).GetProperty("Next").GetString());

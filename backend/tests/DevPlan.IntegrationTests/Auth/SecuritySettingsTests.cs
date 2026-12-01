@@ -99,26 +99,24 @@ public sealed class SecuritySettingsTests(ApiFactory factory) : IntegrationTest(
     }
 
     [Fact]
-    public async Task Default_is_on_and_login_behaves_as_before()
+    public async Task Default_is_off_and_password_login_gives_full_access()
     {
-        await Factory.CreateUserWithTwoFactorAsync("admin");
-        await Factory.CreateUserAsync("developer", AccessRoles.Developer);
-        using var withFactor = Factory.CreateBrowser();
-        using var withoutFactor = Factory.CreateBrowser();
+        await Factory.CreateUserAsync("admin");
+        using var browser = Factory.CreateBrowser();
 
-        using var codeStep = await withFactor.LoginAsync("admin");
-        using var setupStep = await withoutFactor.LoginAsync("developer");
+        using var login = await browser.LoginAsync("admin");
 
-        Assert.Equal("TwoFactorCode", (await codeStep.JsonAsync()).GetProperty("Next").GetString());
-        Assert.Equal("TwoFactorSetup", (await setupStep.JsonAsync()).GetProperty("Next").GetString());
-        using var data = await withoutFactor.GetApiAsync("/api/v1/dashboard");
-        AssertStatus(HttpStatusCode.Forbidden, data);
-        using var settings = await withoutFactor.GetApiAsync(SettingsPath);
-        AssertStatus(HttpStatusCode.Forbidden, settings);
-        using var me = await withoutFactor.GetApiAsync("/api/v1/auth/me");
+        AssertStatus(HttpStatusCode.OK, login);
+        Assert.Equal("Done", (await login.JsonAsync()).GetProperty("Next").GetString());
+        using var data = await browser.GetApiAsync("/api/v1/dashboard");
+        AssertStatus(HttpStatusCode.OK, data);
+        using var settings = await browser.GetApiAsync(SettingsPath);
+        AssertStatus(HttpStatusCode.OK, settings);
+        Assert.False((await settings.JsonAsync()).GetProperty("TwoFactorRequired").GetBoolean());
+        using var me = await browser.GetApiAsync("/api/v1/auth/me");
         var body = await me.JsonAsync();
-        Assert.False(body.GetProperty("FullAccess").GetBoolean());
-        Assert.True(body.GetProperty("TwoFactorRequired").GetBoolean());
+        Assert.True(body.GetProperty("FullAccess").GetBoolean());
+        Assert.False(body.GetProperty("TwoFactorRequired").GetBoolean());
     }
 
     [Fact]
@@ -251,6 +249,8 @@ public sealed class SecuritySettingsTests(ApiFactory factory) : IntegrationTest(
 
     private async Task<HttpClient> SignedInAdminAsync()
     {
+        // Тестам нужна именно сессия amr=mfa: она переживает включение фактора, в отличие от парольной.
+        await Factory.SetTwoFactorRequiredAsync(true);
         await Factory.CreateUserWithTwoFactorAsync("admin");
         var admin = Factory.CreateBrowser();
         await admin.SignInWithTwoFactorAsync(Factory, "admin");

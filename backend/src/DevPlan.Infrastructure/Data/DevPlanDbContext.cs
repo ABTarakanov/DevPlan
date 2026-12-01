@@ -113,12 +113,12 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
         {
             setting.ToTable("security_settings");
             setting.HasKey(s => s.Id);
-            setting.Property(s => s.TwoFactorRequired).HasDefaultValue(true);
-            // Существующая база после миграции — «включено»: поведение не меняется, пока администратор сам не выключит.
+            setting.Property(s => s.TwoFactorRequired).HasDefaultValue(false);
+            // Новая база — «выключено»: вход по логину и паролю; второй фактор администратор включает осознанно.
             setting.HasData(new SecuritySetting
             {
                 Id = SecuritySetting.SingletonId,
-                TwoFactorRequired = true,
+                TwoFactorRequired = false,
                 UpdatedAt = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
             });
         });

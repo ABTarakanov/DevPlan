@@ -11,6 +11,7 @@ public sealed class AuthFlowTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Password_without_second_factor_opens_setup_only_session()
     {
+        await Factory.SetTwoFactorRequiredAsync(true);
         await Factory.CreateUserAsync("admin");
         using var browser = Factory.CreateBrowser();
 
@@ -60,6 +61,7 @@ public sealed class AuthFlowTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Setup_enables_second_factor_and_full_access()
     {
+        await Factory.SetTwoFactorRequiredAsync(true);
         await Factory.CreateUserAsync("admin");
         using var browser = Factory.CreateBrowser();
 
@@ -90,6 +92,7 @@ public sealed class AuthFlowTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Login_with_enabled_two_factor_requires_code()
     {
+        await Factory.SetTwoFactorRequiredAsync(true);
         await Factory.CreateUserWithTwoFactorAsync("admin");
         using var browser = Factory.CreateBrowser();
 

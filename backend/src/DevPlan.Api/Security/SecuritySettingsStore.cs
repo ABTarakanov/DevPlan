@@ -13,12 +13,12 @@ public sealed class SecuritySettingsStore(DevPlanDbContext db, TimeProvider cloc
     /// <summary>Смена настроек: одновременные смены выполняются по очереди, история не расходится со значением.</summary>
     private const string ChangeLock = "security-settings:change";
 
-    /// <summary>Второй фактор при входе обязателен. Строки нет — по умолчанию да.</summary>
+    /// <summary>Второй фактор при входе обязателен. Строки нет — по умолчанию нет.</summary>
     public async Task<bool> IsTwoFactorRequiredAsync(CancellationToken cancellationToken) =>
         await db.Set<SecuritySetting>()
             .Where(s => s.Id == SecuritySetting.SingletonId)
             .Select(s => (bool?)s.TwoFactorRequired)
-            .SingleOrDefaultAsync(cancellationToken) ?? true;
+            .SingleOrDefaultAsync(cancellationToken) ?? false;
 
     /// <summary>
     /// Сессия без второго фактора (<c>amr=pwd</c>: вход по паролю при выключенном факторе или шаг подключения фактора),
@@ -54,7 +54,7 @@ public sealed class SecuritySettingsStore(DevPlanDbContext db, TimeProvider cloc
             .SingleOrDefaultAsync(s => s.Id == SecuritySetting.SingletonId, cancellationToken);
         if (setting is null)
         {
-            setting = new SecuritySetting { Id = SecuritySetting.SingletonId, TwoFactorRequired = true };
+            setting = new SecuritySetting { Id = SecuritySetting.SingletonId, TwoFactorRequired = false };
             db.Add(setting);
         }
 
