@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using DevPlan.Api.Security;
 using DevPlan.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,13 +14,18 @@ namespace DevPlan.Api.Auth;
 public sealed partial class AuthController(
     SignInManager<AppUser> signInManager,
     UserManager<AppUser> userManager,
+    SecuritySettingsStore settings,
     ILogger<AuthController> logger) : ControllerBase
 {
     private static readonly Lazy<string> DummyPasswordHash = new(() =>
         new PasswordHasher<AppUser>().HashPassword(new AppUser(), Guid.NewGuid().ToString()));
 
     /// <summary>Шаг 1 входа: логин и пароль.</summary>
-    /// <remarks>После 5 неудачных попыток вход блокируется на 15 минут. Если второй фактор не подключён, ответ — <c>TwoFactorSetup</c>.</remarks>
+    /// <remarks>
+    /// После 5 неудач подряд учётная запись блокируется на 15 минут. Ответ <c>TwoFactorCode</c> — дальше
+    /// <c>login/two-factor</c> или <c>login/recovery-code</c>; <c>TwoFactorSetup</c> — сессия только для подключения
+    /// второго фактора; <c>Done</c> — второй фактор выключен в настройках, вход выполнен по паролю.
+    /// </remarks>
     [HttpPost("login")]
     [AllowAnonymous]
     [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
@@ -35,6 +42,11 @@ public sealed partial class AuthController(
             new PasswordHasher<AppUser>().VerifyHashedPassword(new AppUser(), DummyPasswordHash.Value, request.Password);
             LogFailedLogin(logger);
             return InvalidCredentials();
+        }
+
+        if (!await settings.IsTwoFactorRequiredAsync(HttpContext.RequestAborted))
+        {
+            return await PasswordOnlyLoginAsync(user, request.Password);
         }
 
         var result = await signInManager.PasswordSignInAsync(user, request.Password, isPersistent: false, lockoutOnFailure: true);
@@ -64,6 +76,40 @@ public sealed partial class AuthController(
 
         LogSignedInForSetup(logger, user.Id);
         return new LoginResponse(LoginNextStep.TwoFactorSetup);
+    }
+
+    /// <summary>
+    /// Вход при выключенном втором факторе: пароль проверяется с учётом блокировок и счёта неудач, без cookie шага кода
+    /// (<c>__Host-devplan_2fa</c>); верный — полная сессия <c>amr=pwd</c> тем же сроком и той же cookie. Ключ и коды
+    /// восстановления пользователя не трогаются.
+    /// </summary>
+    private async Task<ActionResult<LoginResponse>> PasswordOnlyLoginAsync(AppUser user, string password)
+    {
+        var result = await signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+        if (result.IsLockedOut)
+        {
+            LogLockedOut(logger, user.Id);
+            return LockedOut();
+        }
+
+        if (!result.Succeeded)
+        {
+            LogFailedLogin(logger);
+            return InvalidCredentials();
+        }
+
+        if (user.IsBlocked)
+        {
+            LogBlockedLogin(logger, user.Id);
+            return Blocked();
+        }
+
+        // Identity у пользователя с подключённым фактором не сбрасывает счёт неудач после пароля (ждёт код) — сбрасываем сами.
+        await userManager.ResetAccessFailedCountAsync(user);
+        await signInManager.SignInWithClaimsAsync(
+            user, isPersistent: false, [new Claim(AuthClaims.AuthenticationMethod, AuthClaims.Password)]);
+        LogSignedInByPassword(logger, user.Id);
+        return new LoginResponse(LoginNextStep.Done);
     }
 
     /// <summary>Выход: cookie удаляется, метка безопасности меняется — все сессии пользователя закрываются.</summary>
@@ -97,13 +143,15 @@ public sealed partial class AuthController(
         }
 
         var roles = await userManager.GetRolesAsync(user);
+        var twoFactorRequired = await settings.IsTwoFactorRequiredAsync(HttpContext.RequestAborted);
         return new CurrentUserResponse(
             user.Id,
             user.UserName ?? "",
             user.DisplayName,
             UserRoles.FromRoleNames(roles),
             user.TwoFactorEnabled,
-            User.HasClaim(AuthClaims.AuthenticationMethod, AuthClaims.MultiFactor));
+            FullAccessHandler.HasMultiFactor(User) || !twoFactorRequired,
+            twoFactorRequired);
     }
 
     /// <summary>Смена своего пароля. Остальные сессии закрываются.</summary>
@@ -167,6 +215,9 @@ public sealed partial class AuthController(
 
     [LoggerMessage(LogLevel.Information, "Вход выполнен, требуется подключение второго фактора: {UserId}")]
     private static partial void LogSignedInForSetup(ILogger logger, Guid userId);
+
+    [LoggerMessage(LogLevel.Information, "Вход выполнен по паролю (второй фактор выключен): {UserId}")]
+    private static partial void LogSignedInByPassword(ILogger logger, Guid userId);
 
     [LoggerMessage(LogLevel.Information, "Пароль изменён: пользователь {UserId}")]
     private static partial void LogPasswordChanged(ILogger logger, Guid userId);

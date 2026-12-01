@@ -24,12 +24,34 @@ export type CreateUserRequest = {
  * Текущий пользователь.
  */
 export type CurrentUserResponse = {
+    /**
+     * Идентификатор.
+     */
     Id: string;
+    /**
+     * Логин.
+     */
     UserName: string;
+    /**
+     * Имя для интерфейса.
+     */
     DisplayName: string;
+    /**
+     * Роль.
+     */
     Role: UserRole;
+    /**
+     * Второй фактор подключён.
+     */
     TwoFactorEnabled: boolean;
+    /**
+     * Данные доступны: вход выполнен с паролем и вторым фактором или второй фактор выключен в настройках.
+     */
     FullAccess: boolean;
+    /**
+     * Второй фактор при входе обязателен (настройка администратора).
+     */
+    TwoFactorRequired: boolean;
 };
 
 export type DashboardResponse = {
@@ -77,6 +99,62 @@ export type RecoveryCodesResponse = {
 };
 
 /**
+ * Запись истории настроек доступа.
+ */
+export type SecuritySettingChangeResponse = {
+    /**
+     * Когда (UTC).
+     */
+    ChangedAt: string;
+    /**
+     * Откуда: экран или консольная команда.
+     */
+    Source: SecuritySettingSource;
+    /**
+     * Кто (имя для интерфейса); пусто — консольная команда.
+     */
+    ChangedByName?: string | null;
+    /**
+     * Настройка (`TwoFactorRequired`).
+     */
+    Setting: string;
+    /**
+     * Было.
+     */
+    FromValue: boolean;
+    /**
+     * Стало.
+     */
+    ToValue: boolean;
+};
+
+export type SecuritySettingSource = 'Interface' | 'Console';
+
+/**
+ * Смена настроек доступа.
+ */
+export type SecuritySettingsRequest = {
+    /**
+     * Второй фактор при входе обязателен.
+     */
+    TwoFactorRequired: boolean;
+};
+
+/**
+ * Настройки доступа.
+ */
+export type SecuritySettingsResponse = {
+    /**
+     * Второй фактор при входе обязателен.
+     */
+    TwoFactorRequired: boolean;
+    /**
+     * API работает в окружении разработки (`Development`); иначе выключенный второй фактор — предупреждение красным.
+     */
+    DevelopmentEnvironment: boolean;
+};
+
+/**
  * Код приложения-аутентификатора или код восстановления.
  */
 export type TwoFactorCodeRequest = {
@@ -112,6 +190,18 @@ export type UserListItem = {
 };
 
 export type UserRole = 'Admin' | 'Manager' | 'TechLead' | 'Developer' | 'Viewer';
+
+export type ValidationProblemDetails = {
+    type?: string | null;
+    title?: string | null;
+    status?: number | null;
+    detail?: string | null;
+    instance?: string | null;
+    errors: {
+        [key: string]: Array<string>;
+    };
+    [key: string]: unknown;
+};
 
 export type PostApiV1AuthLoginData = {
     /**
@@ -247,6 +337,100 @@ export type GetApiV1DashboardResponses = {
 };
 
 export type GetApiV1DashboardResponse = GetApiV1DashboardResponses[keyof GetApiV1DashboardResponses];
+
+export type GetApiV1SettingsSecurityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/security';
+};
+
+export type GetApiV1SettingsSecurityErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1SettingsSecurityError = GetApiV1SettingsSecurityErrors[keyof GetApiV1SettingsSecurityErrors];
+
+export type GetApiV1SettingsSecurityResponses = {
+    /**
+     * OK
+     */
+    200: SecuritySettingsResponse;
+};
+
+export type GetApiV1SettingsSecurityResponse = GetApiV1SettingsSecurityResponses[keyof GetApiV1SettingsSecurityResponses];
+
+export type PutApiV1SettingsSecurityData = {
+    /**
+     * Смена настроек доступа.
+     */
+    body?: SecuritySettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/security';
+};
+
+export type PutApiV1SettingsSecurityErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PutApiV1SettingsSecurityError = PutApiV1SettingsSecurityErrors[keyof PutApiV1SettingsSecurityErrors];
+
+export type PutApiV1SettingsSecurityResponses = {
+    /**
+     * OK
+     */
+    200: SecuritySettingsResponse;
+};
+
+export type PutApiV1SettingsSecurityResponse = PutApiV1SettingsSecurityResponses[keyof PutApiV1SettingsSecurityResponses];
+
+export type GetApiV1SettingsSecurityHistoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/security/history';
+};
+
+export type GetApiV1SettingsSecurityHistoryErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1SettingsSecurityHistoryError = GetApiV1SettingsSecurityHistoryErrors[keyof GetApiV1SettingsSecurityHistoryErrors];
+
+export type GetApiV1SettingsSecurityHistoryResponses = {
+    /**
+     * OK
+     */
+    200: Array<SecuritySettingChangeResponse>;
+};
+
+export type GetApiV1SettingsSecurityHistoryResponse = GetApiV1SettingsSecurityHistoryResponses[keyof GetApiV1SettingsSecurityHistoryResponses];
 
 export type PostApiV1AuthLoginTwoFactorData = {
     /**

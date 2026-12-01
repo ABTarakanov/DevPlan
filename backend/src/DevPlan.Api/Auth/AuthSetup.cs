@@ -1,3 +1,4 @@
+using DevPlan.Api.Security;
 using DevPlan.Domain.Users;
 using DevPlan.Infrastructure.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -9,8 +10,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace DevPlan.Api.Auth;
 
 /// <summary>
-/// Вход (стадия 00): ASP.NET Core Identity, логин + пароль + TOTP, cookie сессии
-/// (<c>HttpOnly</c>, <c>Secure</c>, <c>SameSite=Strict</c>). Cookie ставит API; браузер получает её через web (BFF).
+/// Вход: ASP.NET Core Identity, логин + пароль + TOTP (администратор может выключить его для всех в настройках),
+/// cookie сессии (<c>HttpOnly</c>, <c>Secure</c>, <c>SameSite=Strict</c>). Cookie ставит API; браузер получает её через web (BFF).
 /// </summary>
 internal static class AuthSetup
 {
@@ -89,6 +90,11 @@ internal static class AuthSetup
             options.SlidingExpiration = false;
         });
 
+        // Полный вход: второй фактор или — пока администратор его выключил — пароль.
+        services.AddHttpContextAccessor();
+        services.AddScoped<SecuritySettingsStore>();
+        services.AddScoped<IAuthorizationHandler, FullAccessHandler>();
+
         services.AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.SignedIn, policy => policy.RequireAuthenticatedUser())
             .AddPolicy(AuthPolicies.FullAccess, FullAccess)
@@ -120,9 +126,12 @@ internal static class AuthSetup
         return builder.Build();
     }
 
-    /// <summary>Полный вход — пароль и второй фактор (claim <c>amr=mfa</c>).</summary>
+    /// <summary>
+    /// Полный вход — пароль и второй фактор (claim <c>amr=mfa</c>) или, пока второй фактор выключен в настройках,
+    /// только пароль — <see cref="FullAccessRequirement"/>.
+    /// </summary>
     private static void FullAccess(AuthorizationPolicyBuilder policy) =>
-        policy.RequireAuthenticatedUser().RequireClaim(AuthClaims.AuthenticationMethod, AuthClaims.MultiFactor);
+        policy.RequireAuthenticatedUser().AddRequirements(new FullAccessRequirement());
 
     private static void ConfigureCookie(CookieAuthenticationOptions options, string name)
     {
@@ -152,7 +161,10 @@ public static class AuthPolicies
     /// <summary>Пользователь вошёл, но второй фактор ещё не подключён.</summary>
     public const string SignedIn = "SignedIn";
 
-    /// <summary>Полный вход: пароль и второй фактор. Запасная политика для всех методов API.</summary>
+    /// <summary>
+    /// Пароль и второй фактор (политика по умолчанию для всех методов API); пока второй фактор выключен в настройках —
+    /// достаточно пароля.
+    /// </summary>
     public const string FullAccess = "FullAccess";
 
     public const string AdminOnly = "AdminOnly";
@@ -162,10 +174,12 @@ public static class AuthPolicies
     public const string TechLeadOnly = "TechLeadOnly";
 }
 
-/// <summary>Claim, которым Identity отмечает полный вход.</summary>
+/// <summary>Claim способа входа: <c>amr=mfa</c> — второй фактор, <c>amr=pwd</c> — только пароль.</summary>
 public static class AuthClaims
 {
     public const string AuthenticationMethod = "amr";
 
     public const string MultiFactor = "mfa";
+
+    public const string Password = "pwd";
 }

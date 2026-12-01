@@ -11,13 +11,15 @@ describe("меню по роли", () => {
       "Занятость",
       "План / факт",
       "Пользователи",
+      "Безопасность",
       "Мой профиль",
     ]);
   });
 
-  it("разработчик не видит пользователей", () => {
+  it("разработчик не видит пользователей и безопасности", () => {
     const labels = menuItems("Developer").map((item) => item.label);
     expect(labels).not.toContain("Пользователи");
+    expect(labels).not.toContain("Безопасность");
     expect(labels).toEqual([
       "Обзор",
       "Проекты",

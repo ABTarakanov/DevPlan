@@ -1,6 +1,7 @@
 using DevPlan.Api.Auth;
 using DevPlan.Api.Contract;
 using DevPlan.Api.Health;
+using DevPlan.Api.Security;
 using DevPlan.Api.Users;
 using DevPlan.Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -10,11 +11,13 @@ using NLog.Web;
 // Команды (README):
 //   openapi <путь>        — записать документ OpenAPI (генерация клиента фронта);
 //   users create-admin    — создать администратора;
-//   users reset-2fa <login> — сбросить второй фактор.
+//   users reset-2fa <login> — сбросить второй фактор;
+//   security two-factor on|off — второй фактор при входе для всех.
 var openApiOutput = OpenApiDocumentFile.OutputPath(args);
 var isUserCommand = UserCommands.IsCommand(args);
+var isSecurityCommand = SecurityCommands.IsCommand(args);
 
-var builder = WebApplication.CreateBuilder(openApiOutput is null && !isUserCommand ? args : []);
+var builder = WebApplication.CreateBuilder(openApiOutput is null && !isUserCommand && !isSecurityCommand ? args : []);
 
 builder.Logging.ClearProviders();
 builder.Host.UseNLog();
@@ -46,6 +49,11 @@ if (openApiOutput is not null)
 if (isUserCommand)
 {
     return await UserCommands.RunAsync(app.Services, args, new SystemConsoleIo());
+}
+
+if (isSecurityCommand)
+{
+    return await SecurityCommands.RunAsync(app.Services, args, new SystemConsoleIo());
 }
 
 if (app.Environment.IsDevelopment())

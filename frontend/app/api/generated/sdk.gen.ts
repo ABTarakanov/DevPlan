@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses } from './types.gen';
+import type { GetApiV1AuthMeData, GetApiV1AuthMeErrors, GetApiV1AuthMeResponses, GetApiV1AuthTwoFactorData, GetApiV1AuthTwoFactorErrors, GetApiV1AuthTwoFactorResponses, GetApiV1DashboardData, GetApiV1DashboardErrors, GetApiV1DashboardResponses, GetApiV1SettingsSecurityData, GetApiV1SettingsSecurityErrors, GetApiV1SettingsSecurityHistoryData, GetApiV1SettingsSecurityHistoryErrors, GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityResponses, GetApiV1UsersData, GetApiV1UsersErrors, GetApiV1UsersResponses, PostApiV1AuthLoginData, PostApiV1AuthLoginErrors, PostApiV1AuthLoginRecoveryCodeData, PostApiV1AuthLoginRecoveryCodeErrors, PostApiV1AuthLoginRecoveryCodeResponses, PostApiV1AuthLoginResponses, PostApiV1AuthLoginTwoFactorData, PostApiV1AuthLoginTwoFactorErrors, PostApiV1AuthLoginTwoFactorResponses, PostApiV1AuthLogoutData, PostApiV1AuthLogoutResponses, PostApiV1AuthPasswordData, PostApiV1AuthPasswordErrors, PostApiV1AuthPasswordResponses, PostApiV1AuthTwoFactorEnableData, PostApiV1AuthTwoFactorEnableErrors, PostApiV1AuthTwoFactorEnableResponses, PostApiV1AuthTwoFactorRecoveryCodesData, PostApiV1AuthTwoFactorRecoveryCodesErrors, PostApiV1AuthTwoFactorRecoveryCodesResponses, PostApiV1AuthTwoFactorSetupData, PostApiV1AuthTwoFactorSetupErrors, PostApiV1AuthTwoFactorSetupResponses, PostApiV1UsersByIdBlockData, PostApiV1UsersByIdBlockErrors, PostApiV1UsersByIdBlockResponses, PostApiV1UsersByIdResetTwoFactorData, PostApiV1UsersByIdResetTwoFactorErrors, PostApiV1UsersByIdResetTwoFactorResponses, PostApiV1UsersByIdUnblockData, PostApiV1UsersByIdUnblockErrors, PostApiV1UsersByIdUnblockResponses, PostApiV1UsersData, PostApiV1UsersErrors, PostApiV1UsersResponses, PutApiV1SettingsSecurityData, PutApiV1SettingsSecurityErrors, PutApiV1SettingsSecurityResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -21,7 +21,9 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Шаг 1 входа: логин и пароль.
  *
- * После 5 неудачных попыток вход блокируется на 15 минут. Если второй фактор не подключён, ответ — `TwoFactorSetup`.
+ * После 5 неудач подряд учётная запись блокируется на 15 минут. Ответ `TwoFactorCode` — дальше
+ * `login/two-factor` или `login/recovery-code`; `TwoFactorSetup` — сессия только для подключения
+ * второго фактора; `Done` — второй фактор выключен в настройках, вход выполнен по паролю.
  */
 export const postAuthLogin = <ThrowOnError extends boolean = false>(options?: Options<PostApiV1AuthLoginData, ThrowOnError>): RequestResult<PostApiV1AuthLoginResponses, PostApiV1AuthLoginErrors, ThrowOnError> => (options?.client ?? client).post<PostApiV1AuthLoginResponses, PostApiV1AuthLoginErrors, ThrowOnError>({
     url: '/api/v1/auth/login',
@@ -55,6 +57,29 @@ export const postAuthPassword = <ThrowOnError extends boolean = false>(options?:
 });
 
 export const getDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1DashboardData, ThrowOnError>): RequestResult<GetApiV1DashboardResponses, GetApiV1DashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1DashboardResponses, GetApiV1DashboardErrors, ThrowOnError>({ url: '/api/v1/dashboard', ...options });
+
+/**
+ * Настройки доступа.
+ */
+export const getSettingsSecurity = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1SettingsSecurityData, ThrowOnError>): RequestResult<GetApiV1SettingsSecurityResponses, GetApiV1SettingsSecurityErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1SettingsSecurityResponses, GetApiV1SettingsSecurityErrors, ThrowOnError>({ url: '/api/v1/settings/security', ...options });
+
+/**
+ * Включить или выключить второй фактор при входе для всех. Выключен — вход по логину и паролю; включили обратно —
+ * сессии без второго фактора сразу теряют доступ к данным.
+ */
+export const putSettingsSecurity = <ThrowOnError extends boolean = false>(options?: Options<PutApiV1SettingsSecurityData, ThrowOnError>): RequestResult<PutApiV1SettingsSecurityResponses, PutApiV1SettingsSecurityErrors, ThrowOnError> => (options?.client ?? client).put<PutApiV1SettingsSecurityResponses, PutApiV1SettingsSecurityErrors, ThrowOnError>({
+    url: '/api/v1/settings/security',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
+
+/**
+ * Последние изменения настроек доступа (новые сверху).
+ */
+export const getSettingsSecurityHistory = <ThrowOnError extends boolean = false>(options?: Options<GetApiV1SettingsSecurityHistoryData, ThrowOnError>): RequestResult<GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityHistoryErrors, ThrowOnError> => (options?.client ?? client).get<GetApiV1SettingsSecurityHistoryResponses, GetApiV1SettingsSecurityHistoryErrors, ThrowOnError>({ url: '/api/v1/settings/security/history', ...options });
 
 /**
  * Шаг 2 входа: код из приложения-аутентификатора.

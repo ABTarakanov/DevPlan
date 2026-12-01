@@ -9,6 +9,7 @@
 - ТЗ — [`docs/TZ.md`](docs/TZ.md)
 - Контракт harness-агента — [`docs/HARNESS_CONTRACT.md`](docs/HARNESS_CONTRACT.md)
 - Этап 00 — [`docs/stages/00-karkas.md`](docs/stages/00-karkas.md)
+- Настройка второго фактора — [`docs/stages/fix-0112-2fa-nastroika.md`](docs/stages/fix-0112-2fa-nastroika.md)
 
 ## Быстрый старт
 
@@ -27,9 +28,20 @@ docker compose exec api dotnet DevPlan.Api.dll users create-admin
 # Swagger: http://localhost:5081/swagger
 ```
 
-При первом входе DevPlan попросит подключить приложение-аутентификатор (TOTP): Яндекс Ключ, Google Authenticator или аналог.
+По умолчанию DevPlan просит подключить приложение-аутентификатор (TOTP): Яндекс Ключ, Google Authenticator или аналог. Администратор может выключить второй фактор для всех — тогда вход только по логину и паролю (см. «Упрощённый вход»).
 
 Порты и пароль PostgreSQL — в `.env.example`; скопируйте в `.env` и поменяйте пароль.
+
+### Упрощённый вход
+
+«Настройки → Безопасность» у администратора: переключатель второго фактора. Выключен — вход только по логину и паролю; при обратном включении все парольные сессии закрываются, а подключённые приложения и коды восстановления сохраняются.
+
+Аварийно, без входа в интерфейс:
+
+```powershell
+docker compose exec api dotnet DevPlan.Api.dll security two-factor off
+docker compose exec api dotnet DevPlan.Api.dll security two-factor on
+```
 
 ## Локальная разработка
 
@@ -72,7 +84,7 @@ dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-proje
 
 ## Что уже работает
 
-- вход по логину и паролю, обязательный TOTP, коды восстановления;
+- вход по логину и паролю, TOTP, коды восстановления; администратор может выключить TOTP для всех;
 - роли: администратор, руководитель, тимлид, разработчик, наблюдатель;
 - администратор создаёт пользователей, блокирует их и сбрасывает второй фактор;
 - обзор и заглушки будущих разделов;

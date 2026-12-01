@@ -14,6 +14,9 @@ export function menuItems(role: UserRole): MenuItem[] {
     { to: "/plan-fact", label: "План / факт" },
   ];
   if (role === "Admin") items.push({ to: "/users", label: "Пользователи" });
+  // Второй фактор при входе — только администратор.
+  if (role === "Admin")
+    items.push({ to: "/settings/security", label: "Безопасность" });
   items.push({ to: "/profile", label: "Мой профиль" });
   return items;
 }

@@ -11,7 +11,7 @@
           "Auth"
         ],
         "summary": "Шаг 1 входа: логин и пароль.",
-        "description": "После 5 неудачных попыток вход блокируется на 15 минут. Если второй фактор не подключён, ответ — `TwoFactorSetup`.",
+        "description": "После 5 неудач подряд учётная запись блокируется на 15 минут. Ответ `TwoFactorCode` — дальше\r\n`login/two-factor` или `login/recovery-code`; `TwoFactorSetup` — сессия только для подключения\r\nвторого фактора; `Done` — второй фактор выключен в настройках, вход выполнен по паролю.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -229,6 +229,171 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/security": {
+      "get": {
+        "tags": [
+          "SecuritySettings"
+        ],
+        "summary": "Настройки доступа.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuritySettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "SecuritySettings"
+        ],
+        "summary": "Включить или выключить второй фактор при входе для всех. Выключен — вход по логину и паролю; включили обратно —\r\nсессии без второго фактора сразу теряют доступ к данным.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SecuritySettingsRequest"
+                  }
+                ],
+                "description": "Смена настроек доступа."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SecuritySettingsRequest"
+                  }
+                ],
+                "description": "Смена настроек доступа."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SecuritySettingsRequest"
+                  }
+                ],
+                "description": "Смена настроек доступа."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecuritySettingsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/security/history": {
+      "get": {
+        "tags": [
+          "SecuritySettings"
+        ],
+        "summary": "Последние изменения настроек доступа (новые сверху).",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SecuritySettingChangeResponse"
+                  }
                 }
               }
             }
@@ -1019,32 +1184,43 @@
           "Id",
           "Role",
           "TwoFactorEnabled",
+          "TwoFactorRequired",
           "UserName"
         ],
         "type": "object",
         "properties": {
           "Id": {
             "type": "string",
+            "description": "Идентификатор.",
             "format": "uuid"
           },
           "UserName": {
-            "type": "string"
+            "type": "string",
+            "description": "Логин."
           },
           "DisplayName": {
-            "type": "string"
+            "type": "string",
+            "description": "Имя для интерфейса."
           },
           "Role": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/UserRole"
               }
-            ]
+            ],
+            "description": "Роль."
           },
           "TwoFactorEnabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Второй фактор подключён."
           },
           "FullAccess": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Данные доступны: вход выполнен с паролем и вторым фактором или второй фактор выключен в настройках."
+          },
+          "TwoFactorRequired": {
+            "type": "boolean",
+            "description": "Второй фактор при входе обязателен (настройка администратора)."
           }
         },
         "additionalProperties": false,
@@ -1173,6 +1349,90 @@
         "additionalProperties": false,
         "description": "Коды восстановления выдаются один раз."
       },
+      "SecuritySettingChangeResponse": {
+        "required": [
+          "ChangedAt",
+          "FromValue",
+          "Setting",
+          "Source",
+          "ToValue"
+        ],
+        "type": "object",
+        "properties": {
+          "ChangedAt": {
+            "type": "string",
+            "description": "Когда (UTC).",
+            "format": "date-time"
+          },
+          "Source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SecuritySettingSource"
+              }
+            ],
+            "description": "Откуда: экран или консольная команда."
+          },
+          "ChangedByName": {
+            "type": "string",
+            "description": "Кто (имя для интерфейса); пусто — консольная команда.",
+            "nullable": true
+          },
+          "Setting": {
+            "type": "string",
+            "description": "Настройка (`TwoFactorRequired`)."
+          },
+          "FromValue": {
+            "type": "boolean",
+            "description": "Было."
+          },
+          "ToValue": {
+            "type": "boolean",
+            "description": "Стало."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запись истории настроек доступа."
+      },
+      "SecuritySettingSource": {
+        "enum": [
+          "Interface",
+          "Console"
+        ],
+        "type": "string"
+      },
+      "SecuritySettingsRequest": {
+        "required": [
+          "TwoFactorRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "TwoFactorRequired": {
+            "type": "boolean",
+            "description": "Второй фактор при входе обязателен."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Смена настроек доступа."
+      },
+      "SecuritySettingsResponse": {
+        "required": [
+          "DevelopmentEnvironment",
+          "TwoFactorRequired"
+        ],
+        "type": "object",
+        "properties": {
+          "TwoFactorRequired": {
+            "type": "boolean",
+            "description": "Второй фактор при входе обязателен."
+          },
+          "DevelopmentEnvironment": {
+            "type": "boolean",
+            "description": "API работает в окружении разработки (`Development`); иначе выключенный второй фактор — предупреждение красным."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Настройки доступа."
+      },
       "TwoFactorCodeRequest": {
         "required": [
           "Code"
@@ -1271,6 +1531,45 @@
           "Viewer"
         ],
         "type": "string"
+      },
+      "ValidationProblemDetails": {
+        "required": [
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": { }
       }
     }
   },
@@ -1282,6 +1581,10 @@
     {
       "name": "Dashboard",
       "description": "Сводка для главного экрана. Пока реальных проектов и стадий нет — нули; этап 02 их заполнит."
+    },
+    {
+      "name": "SecuritySettings",
+      "description": "«Настройки → Безопасность»: второй фактор при входе — на всю систему, меняет только администратор. Смена — в историю\r\nи в лог. Читать настройки и историю тоже может только администратор; остальным достаточно `TwoFactorRequired`\r\nв `/api/v1/auth/me`."
     },
     {
       "name": "TwoFactor",

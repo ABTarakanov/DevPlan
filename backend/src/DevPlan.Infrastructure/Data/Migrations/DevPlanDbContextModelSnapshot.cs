@@ -60,6 +60,84 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Security.SecuritySetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("TwoFactorRequired")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("two_factor_required");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_security_settings");
+
+                    b.ToTable("security_settings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("6f1d6a4e-2c3b-4f0e-9a51-3d2b7c8e1f00"),
+                            TwoFactorRequired = true,
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        });
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Security.SecuritySettingChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid?>("ChangedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by");
+
+                    b.Property<bool>("FromValue")
+                        .HasColumnType("boolean")
+                        .HasColumnName("from_value");
+
+                    b.Property<string>("Setting")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("setting");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("source");
+
+                    b.Property<bool>("ToValue")
+                        .HasColumnType("boolean")
+                        .HasColumnName("to_value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_security_setting_changes");
+
+                    b.HasIndex("ChangedAt")
+                        .HasDatabaseName("ix_security_setting_changes_changed_at");
+
+                    b.HasIndex("ChangedBy")
+                        .HasDatabaseName("ix_security_setting_changes_changed_by");
+
+                    b.ToTable("security_setting_changes", (string)null);
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Users.AppRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -363,6 +441,15 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasName("pk_user_tokens");
 
                     b.ToTable("user_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Security.SecuritySettingChange", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_security_setting_changes_users_changed_by");
                 });
 
             modelBuilder.Entity("DevPlan.Domain.Users.AppUser", b =>

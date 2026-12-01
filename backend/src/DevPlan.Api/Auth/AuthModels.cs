@@ -31,13 +31,23 @@ public enum LoginNextStep
 public sealed record LoginResponse(LoginNextStep Next);
 
 /// <summary>Текущий пользователь.</summary>
+/// <param name="Id">Идентификатор.</param>
+/// <param name="UserName">Логин.</param>
+/// <param name="DisplayName">Имя для интерфейса.</param>
+/// <param name="Role">Роль.</param>
+/// <param name="TwoFactorEnabled">Второй фактор подключён.</param>
+/// <param name="FullAccess">
+/// Данные доступны: вход выполнен с паролем и вторым фактором или второй фактор выключен в настройках.
+/// </param>
+/// <param name="TwoFactorRequired">Второй фактор при входе обязателен (настройка администратора).</param>
 public sealed record CurrentUserResponse(
     Guid Id,
     string UserName,
     string DisplayName,
     UserRole Role,
     bool TwoFactorEnabled,
-    bool FullAccess);
+    bool FullAccess,
+    bool TwoFactorRequired);
 
 public sealed record ChangePasswordRequest
 {

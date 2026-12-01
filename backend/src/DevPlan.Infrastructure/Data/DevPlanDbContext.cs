@@ -1,4 +1,5 @@
 using DevPlan.Domain.Organizations;
+using DevPlan.Domain.Security;
 using DevPlan.Domain.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -23,6 +24,10 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     }
 
     public DbSet<Organization> Organizations => Set<Organization>();
+
+    public DbSet<SecuritySetting> SecuritySettings => Set<SecuritySetting>();
+
+    public DbSet<SecuritySettingChange> SecuritySettingChanges => Set<SecuritySettingChange>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -66,6 +71,34 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
                 NormalizedName = item.Name.ToUpperInvariant(),
                 ConcurrencyStamp = item.Id.ToString(),
             }));
+        });
+
+        builder.Entity<SecuritySetting>(setting =>
+        {
+            setting.ToTable("security_settings");
+            setting.HasKey(s => s.Id);
+            setting.Property(s => s.TwoFactorRequired).HasDefaultValue(true);
+            // Существующая база после миграции — «включено»: поведение не меняется, пока администратор сам не выключит.
+            setting.HasData(new SecuritySetting
+            {
+                Id = SecuritySetting.SingletonId,
+                TwoFactorRequired = true,
+                UpdatedAt = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
+            });
+        });
+
+        builder.Entity<SecuritySettingChange>(change =>
+        {
+            change.ToTable("security_setting_changes");
+            change.HasKey(c => c.Id);
+            change.Property(c => c.Source).HasConversion<string>().HasMaxLength(32);
+            change.Property(c => c.Setting).HasMaxLength(SecuritySettingChange.SettingMaxLength).IsRequired();
+            change.HasIndex(c => c.ChangedAt);
+            change.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(c => c.ChangedBy)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_security_setting_changes_users_changed_by");
         });
 
         builder.Entity<IdentityUserRole<Guid>>().ToTable("user_roles");

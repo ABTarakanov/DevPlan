@@ -42,7 +42,14 @@ export function meta() {
 export async function loader({ context }: Route.LoaderArgs) {
   const user = await currentUser(context);
   if (!user) throw redirect("/login");
-  if (user.FullAccess) return { connected: true as const };
+  // Уже подключён — не переадресация: без JS loader выполняется сразу после action в том же запросе, и переход
+  // на главную скрыл бы только что выданные коды. Страница уходит на главную сама, если кодов в ответе нет.
+  // Признак «подключён» — TwoFactorEnabled: при выключенном в настройках факторе полный доступ есть и без него, а экран
+  // нужен (подключить заранее, из профиля). Подключён, но сессия по паролю (фактор включили обратно) — вход заново с кодом.
+  if (user.TwoFactorEnabled) {
+    if (user.FullAccess) return { connected: true as const };
+    throw redirect("/login");
+  }
 
   const { data: setup } = await postAuthTwoFactorSetup({
     client: context.get(apiContext),
@@ -53,7 +60,13 @@ export async function loader({ context }: Route.LoaderArgs) {
     margin: 1,
     width: 220,
   });
-  return { connected: false as const, sharedKey: setup.SharedKey, qr };
+  return {
+    connected: false as const,
+    sharedKey: setup.SharedKey,
+    qr,
+    // Второй фактор выключен администратором — подключение по желанию, можно вернуться к работе.
+    optional: !user.TwoFactorRequired,
+  };
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -118,7 +131,7 @@ export default function SetupTwoFactor() {
   }
 
   if (setup.connected) return <Navigate to="/" replace />;
-  const { sharedKey, qr } = setup;
+  const { sharedKey, qr, optional } = setup;
 
   return (
     <Center mih="100vh" p="md">
@@ -126,8 +139,9 @@ export default function SetupTwoFactor() {
         <Stack>
           <Title order={2}>Подключите второй фактор</Title>
           <Text size="sm">
-            Для входа кроме пароля нужен код из приложения на телефоне. Без
-            этого шага работать с данными нельзя.
+            {optional
+              ? "Сейчас второй фактор выключен администратором и вход идёт по паролю. Подключите приложение заранее: когда фактор включат, при входе понадобится код."
+              : "Для входа кроме пароля нужен код из приложения на телефоне. Без этого шага работать с данными нельзя."}
           </Text>
           <List type="ordered" size="sm" spacing="xs">
             <List.Item>
@@ -169,11 +183,17 @@ export default function SetupTwoFactor() {
               </Button>
             </Stack>
           </Form>
-          <Form method="post" action="/logout">
-            <Button type="submit" variant="subtle" size="xs">
-              Выйти
+          {optional ? (
+            <Button component={Link} to="/profile" variant="subtle" size="xs">
+              Не сейчас — вернуться к работе
             </Button>
-          </Form>
+          ) : (
+            <Form method="post" action="/logout">
+              <Button type="submit" variant="subtle" size="xs">
+                Выйти
+              </Button>
+            </Form>
+          )}
         </Stack>
       </Card>
     </Center>

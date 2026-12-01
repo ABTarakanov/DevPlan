@@ -11,6 +11,7 @@ import {
 import {
   data,
   Form,
+  Link,
   useActionData,
   useLoaderData,
   useNavigation,
@@ -159,7 +160,28 @@ export default function Profile() {
         </Form>
       </Card>
 
-      <Card withBorder padding="lg">
+      {user.TwoFactorEnabled ? null : (
+        <Card withBorder padding="lg">
+          <Stack>
+            <Title order={3}>Второй фактор</Title>
+            <Text size="sm">
+              Приложение-аутентификатор не подключено. Сейчас вход по паролю
+              (второй фактор выключен администратором); когда его включат, при
+              входе понадобится код.
+            </Text>
+            <Button
+              component={Link}
+              to="/setup-2fa"
+              variant="default"
+              w="fit-content"
+            >
+              Подключить второй фактор
+            </Button>
+          </Stack>
+        </Card>
+      )}
+
+      <Card withBorder padding="lg" hidden={!user.TwoFactorEnabled}>
         <Stack>
           <Title order={3}>Коды восстановления</Title>
           {recoveryCodesLeft !== null ? (

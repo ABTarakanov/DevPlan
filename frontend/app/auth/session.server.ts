@@ -16,14 +16,24 @@ export async function currentUser(
 }
 
 /**
- * Пользователь с полным входом (пароль и второй фактор). Нет сессии — на вход; второй фактор не подключён —
- * на подключение. Права на данные проверяет API; это только маршрутизация экранов.
+ * Пользователь с полным входом (пароль и второй фактор; пока администратор выключил второй фактор — только пароль).
+ * Нет сессии — на вход. Нет полного доступа: второй фактор не подключён — на подключение; подключён (администратор
+ * включил фактор обратно, а сессия — по паролю) — на вход заново: шаг кода возможен только после пароля. Права на
+ * данные проверяет API; это только маршрутизация экранов.
  */
 export async function requireUser(
   context: Readonly<RouterContextProvider>,
 ): Promise<CurrentUserResponse> {
   const user = await currentUser(context);
+  return routeUser(user);
+}
+
+/** Маршрутизация по сессии (без вызова API) — отдельно, чтобы проверялась тестами. */
+export function routeUser(
+  user: CurrentUserResponse | null,
+): CurrentUserResponse {
   if (!user) throw redirect("/login");
-  if (!user.FullAccess) throw redirect("/setup-2fa");
+  if (!user.FullAccess)
+    throw redirect(user.TwoFactorEnabled ? "/login" : "/setup-2fa");
   return user;
 }
