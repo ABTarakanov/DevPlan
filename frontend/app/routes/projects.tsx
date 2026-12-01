@@ -84,6 +84,7 @@ type ActionResult = {
   ok?: string;
   error?: string;
   projectId?: string;
+  errors?: Partial<Record<string, string>>;
 };
 
 export async function action({ request, context }: Route.ActionArgs) {
@@ -107,7 +108,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   } = await postProjects({
     client,
     body: {
-      Key: formText(form, "key").trim(),
+      Key: formText(form, "key").trim().toLowerCase(),
       Name: formText(form, "name").trim(),
       Description: optionalText(form, "description"),
       OwnerId: ownerId ?? null,
@@ -119,7 +120,7 @@ export async function action({ request, context }: Route.ActionArgs) {
   if (!created) {
     const problem = formProblem(error, "Не удалось создать проект.");
     return data<ActionResult>(
-      { error: problem.error },
+      { error: problem.error, errors: problem.errors },
       { status: response?.status ?? 502 },
     );
   }
@@ -139,6 +140,7 @@ export default function Projects() {
   const [searchParams] = useSearchParams();
   const busy = navigation.state === "submitting";
   const canManage = canManageProjects(user.Role);
+  const errors = result?.errors ?? {};
 
   return (
     <Stack>
@@ -153,7 +155,16 @@ export default function Projects() {
 
       {result?.error ? (
         <Alert color="red" role="alert">
-          {result.error}
+          <Stack gap={4}>
+            <Text>{result.error}</Text>
+            {result.errors && Object.keys(result.errors).length > 0 ? (
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                {Object.entries(result.errors).map(([field, message]) => (
+                  <li key={field}>{message}</li>
+                ))}
+              </ul>
+            ) : null}
+          </Stack>
         </Alert>
       ) : null}
       {result?.ok ? (
@@ -239,12 +250,14 @@ export default function Projects() {
                   label="Ключ"
                   description="Строчные латинские буквы, цифры и дефис"
                   placeholder="accounting"
+                  error={errors.Key}
                   required
                 />
                 <TextInput
                   name="name"
                   label="Название"
                   placeholder="Бухгалтерия"
+                  error={errors.Name}
                   required
                 />
                 <NativeSelect
@@ -263,11 +276,27 @@ export default function Projects() {
                   label="Репозиторий"
                   description="Можно добавить ещё в карточке проекта"
                   placeholder="https://git.example/team/repo.git"
+                  error={errors["Repositories[0].Url"] ?? errors.Url}
                 />
-                <TextInput name="startDate" label="Начало" type="date" />
-                <TextInput name="dueDate" label="Срок" type="date" />
+                <TextInput
+                  name="startDate"
+                  label="Начало"
+                  type="date"
+                  error={errors.StartDate}
+                />
+                <TextInput
+                  name="dueDate"
+                  label="Срок"
+                  type="date"
+                  error={errors.DueDate}
+                />
               </SimpleGrid>
-              <Textarea name="description" label="Описание" minRows={2} />
+              <Textarea
+                name="description"
+                label="Описание"
+                minRows={2}
+                error={errors.Description}
+              />
               <Group>
                 <Button type="submit" loading={busy}>
                   Создать

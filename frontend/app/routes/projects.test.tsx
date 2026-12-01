@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
@@ -49,6 +49,7 @@ function renderScreen(
   user: CurrentUserResponse,
   projects: ProjectListItem[],
   developers: DeveloperListItem[] = [],
+  routeAction: () => unknown = () => ({ ok: "ok" }),
 ) {
   const Stub = createRoutesStub([
     {
@@ -56,7 +57,7 @@ function renderScreen(
       Component: Projects,
       HydrateFallback: () => null,
       loader: () => ({ user, projects, developers, q: "", status: "" }),
-      action: () => ({ ok: "ok" }),
+      action: routeAction,
     },
   ]);
   render(
@@ -81,6 +82,30 @@ describe("экран «Проекты»", () => {
       screen.getByRole("heading", { name: "Новый проект" }),
     ).toBeInTheDocument();
     expect(screen.getByPlaceholderText("accounting")).toBeInTheDocument();
+  });
+
+  it("показывает ошибку поля от API, а не только общий текст", async () => {
+    renderScreen(ADMIN, [PROJECT], [DEVELOPER], () => ({
+      error: "Проверьте введённые данные.",
+      errors: {
+        Key: "Ключ проекта: строчные латинские буквы, цифры и дефис.",
+      },
+    }));
+
+    await screen.findByRole("heading", { name: "Проекты" });
+    const form = screen
+      .getByRole("button", { name: "Создать" })
+      .closest("form");
+    if (!form) throw new Error("Форма создания проекта не найдена.");
+    fireEvent.submit(form);
+
+    expect(
+      (
+        await screen.findAllByText(
+          "Ключ проекта: строчные латинские буквы, цифры и дефис.",
+        )
+      ).length,
+    ).toBeGreaterThan(0);
   });
 
   it("разработчик видит список без формы создания", async () => {
