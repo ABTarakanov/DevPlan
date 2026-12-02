@@ -1,3 +1,4 @@
+using DevPlan.Api.Metrics;
 using DevPlan.Domain.Harness;
 using DevPlan.Domain.Projects;
 using DevPlan.Infrastructure.Data;
@@ -9,7 +10,8 @@ namespace DevPlan.Api.Projects;
 /// Выборки проектов, стадий, фактов и unmapped. Факты считаются по ходам и коммитам, уже привязанным
 /// к проекту/стадии; если привязки нет, карточка показывает «нет данных», а не нули плана.
 /// </summary>
-public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQueries)
+public sealed class ProjectQueries(
+    DevPlanDbContext db, StagePlanQueries planQueries, PlanFactQueries planFactQueries)
 {
     public async Task<IReadOnlyList<ProjectListItem>> ListProjectsAsync(
         ProjectStatus? status,
@@ -319,6 +321,8 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
         var planSummaries = await planQueries.SummariesForStagesAsync([id], cancellationToken);
         var canUpdateSteps = await planQueries.CanUpdateStepsAsync(
             id, userId, canManagePlans, canParticipate, cancellationToken);
+        var planFact = await planFactQueries.RowForStageAsync(id, cancellationToken);
+        var forecastHistory = await planFactQueries.HistoryAsync(id, 10, cancellationToken);
 
         var tokensInput = turnStats?.Input ?? 0;
         var tokensOutput = turnStats?.Output ?? 0;
@@ -371,7 +375,9 @@ public sealed class ProjectQueries(DevPlanDbContext db, StagePlanQueries planQue
                 h.Reason)).ToList(),
             activePlan,
             planSummaries.GetValueOrDefault(id)?.Latest,
-            canUpdateSteps);
+            canUpdateSteps,
+            planFact,
+            forecastHistory);
     }
 
     public async Task<IReadOnlyList<UnmappedItem>> UnmappedAsync(CancellationToken cancellationToken)

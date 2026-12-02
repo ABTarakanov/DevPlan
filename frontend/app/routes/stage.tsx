@@ -28,9 +28,11 @@ import {
 import { apiContext, problemMessage } from "~/api/api.server";
 import {
   type DeveloperListItem,
+  type ForecastSnapshotItem,
   getDevelopers,
   getStagesById,
   patchStagesById,
+  type PlanFactRow,
   postStagesByIdArchive,
   postStagesByIdStatus,
   postStagesByIdUnarchive,
@@ -47,11 +49,30 @@ import {
 } from "~/lib/dates";
 import { formBool, formText, optionalText } from "~/lib/form";
 import {
+  canViewPlanFact,
+  CONFIDENCE_COLORS,
+  CONFIDENCE_LABELS,
+  DEVIATION_COLORS,
+  DEVIATION_LABELS,
+  FORECAST_METHOD_LABELS,
+  formatHours,
+  formatPercent,
+  formatSignedDays,
+  formatSignedHours,
+  formatSignedTokens,
+  formatTokens,
+  formatVelocity,
+  HEALTH_COLORS,
+  HEALTH_LABELS,
+  percentValue,
+} from "~/lib/metrics";
+import {
   PLAN_STATUS_COLORS,
   PLAN_STATUS_LABELS,
   progressValue,
   STEP_STATUS_COLORS,
   STEP_STATUS_LABELS,
+  TOKENS_BASIS_LABELS,
 } from "~/lib/plans";
 import {
   canManageStages,
@@ -331,6 +352,23 @@ export default function Stage() {
 
       <Card withBorder padding="lg">
         <Stack>
+          <Group justify="space-between">
+            <Title order={3}>План / факт</Title>
+            {canViewPlanFact(user.Role) ? (
+              <Link to={`/plan-fact?projectId=${stage.ProjectId}`}>
+                Открыть таблицу
+              </Link>
+            ) : null}
+          </Group>
+          <StagePlanFact
+            planFact={stage.PlanFact ?? null}
+            history={stage.ForecastHistory}
+          />
+        </Stack>
+      </Card>
+
+      <Card withBorder padding="lg">
+        <Stack>
           <Title order={3}>Коммиты стадии</Title>
           <CommitTable commits={stage.Commits} />
         </Stack>
@@ -503,6 +541,250 @@ export default function Stage() {
         Создана {formatDateTime(stage.CreatedAt)}; обновлена{" "}
         {formatDateTime(stage.UpdatedAt)}.
       </Text>
+    </Stack>
+  );
+}
+
+function StagePlanFact({
+  planFact,
+  history,
+}: {
+  planFact: PlanFactRow | null;
+  history: ForecastSnapshotItem[];
+}) {
+  if (!planFact) {
+    return (
+      <Stack>
+        <Text c="dimmed">
+          План / факт пока недоступен: утвердите план стадии, чтобы рассчитать
+          отклонения, ETA и health.
+        </Text>
+        <ForecastHistory history={history} />
+      </Stack>
+    );
+  }
+
+  const {
+    Plan: plan,
+    Actual: actual,
+    Variance: variance,
+    Forecast: forecast,
+  } = planFact;
+  if (!plan.HasPlan) {
+    return (
+      <Stack>
+        <Text c="dimmed">
+          Утверждённого плана нет: план / факт и ETA не рассчитываются. Создайте
+          черновик, заполните шаги и утвердите его.
+        </Text>
+        <ForecastHistory history={history} />
+      </Stack>
+    );
+  }
+
+  const progress = percentValue(plan.ProgressPercent);
+  const eta = forecast.BeyondHorizon
+    ? "> 1 года"
+    : forecast.EtaDate
+      ? formatDate(forecast.EtaDate)
+      : "нет данных";
+
+  return (
+    <Stack>
+      <Group gap="xs" wrap="wrap">
+        <Badge color={HEALTH_COLORS[forecast.Health]} variant="light">
+          {HEALTH_LABELS[forecast.Health]}
+        </Badge>
+        <Badge color={DEVIATION_COLORS[variance.Deviation]} variant="light">
+          {DEVIATION_LABELS[variance.Deviation]}
+        </Badge>
+        <Badge color={CONFIDENCE_COLORS[forecast.Confidence]} variant="light">
+          уверенность: {CONFIDENCE_LABELS[forecast.Confidence]}
+        </Badge>
+        <Text size="sm" c="dimmed">
+          базовый план v{plan.Version}
+          {plan.PlannedTokensBasis
+            ? ` · ${TOKENS_BASIS_LABELS[plan.PlannedTokensBasis]}`
+            : ""}
+          {plan.DueDate ? ` · срок ${formatDate(plan.DueDate)}` : ""}
+        </Text>
+      </Group>
+
+      <SimpleGrid cols={{ base: 2, sm: 3, lg: 4 }}>
+        <Fact
+          label="Прогресс"
+          value={
+            progress === null ? (
+              "нет данных"
+            ) : (
+              <Stack gap={2}>
+                <Progress value={progress} size="sm" />
+                <Text size="xs" c="dimmed">
+                  {formatPercent(plan.ProgressPercent)} · шаги{" "}
+                  {plan.CompletedSteps} / {plan.TotalSteps}
+                </Text>
+              </Stack>
+            )
+          }
+        />
+        <Fact
+          label="Токены"
+          value={
+            <Stack gap={2}>
+              <Text>
+                {formatTokens(actual.TokensInPlanBasis)} /{" "}
+                {formatTokens(plan.PlannedTokens)}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {formatPercent(variance.TokensPercent)} плана ·{" "}
+                {formatSignedTokens(variance.Tokens)}
+              </Text>
+            </Stack>
+          }
+        />
+        <Fact
+          label="Активные часы"
+          value={
+            <Stack gap={2}>
+              <Text>
+                {formatHours(actual.ActiveHours)} /{" "}
+                {formatHours(plan.PlannedActiveHours)}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {formatSignedHours(variance.ActiveHours)}
+              </Text>
+            </Stack>
+          }
+        />
+        <Fact
+          label="Человеко-часы"
+          value={
+            <Stack gap={2}>
+              <Text>
+                {formatHours(actual.PeopleHours)} /{" "}
+                {formatHours(plan.PlannedPeopleHours)}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {formatSignedHours(variance.PeopleHours)}
+              </Text>
+            </Stack>
+          }
+        />
+        <Fact
+          label="Календарь"
+          value={
+            <Stack gap={2}>
+              <Text>
+                {actual.ActualCalendarDays ?? "—"} /{" "}
+                {plan.PlannedCalendarDays ?? "—"} дн.
+              </Text>
+              <Text size="xs" c="dimmed">
+                {formatSignedDays(variance.CalendarDays)}
+              </Text>
+            </Stack>
+          }
+        />
+        <Fact
+          label="ETA"
+          value={
+            <Stack gap={2}>
+              <Text>{eta}</Text>
+              <Text size="xs" c="dimmed">
+                метод: {FORECAST_METHOD_LABELS[forecast.Method]}
+              </Text>
+            </Stack>
+          }
+        />
+        <Fact
+          label="Осталось"
+          value={
+            <Stack gap={2}>
+              <Text>
+                {forecast.RemainingSteps ?? "—"} шагов ·{" "}
+                {formatTokens(forecast.RemainingTokens)} токенов
+              </Text>
+              <Text size="xs" c="dimmed">
+                скорость: {formatVelocity(forecast.Method, forecast.Velocity)}
+              </Text>
+            </Stack>
+          }
+        />
+        <Fact
+          label="Активность"
+          value={
+            <Stack gap={2}>
+              <Text>{forecast.ActiveDays14} активных дней за 14</Text>
+              <Text size="xs" c="dimmed">
+                вариативность токенов:{" "}
+                {forecast.TokenVariation
+                  ? Number(forecast.TokenVariation).toFixed(2).replace(".", ",")
+                  : "—"}
+              </Text>
+            </Stack>
+          }
+        />
+      </SimpleGrid>
+
+      <Text size="sm" c="dimmed">
+        {forecast.Explanation}
+      </Text>
+
+      <ForecastHistory history={history} />
+    </Stack>
+  );
+}
+
+function ForecastHistory({ history }: { history: ForecastSnapshotItem[] }) {
+  if (history.length === 0) {
+    return (
+      <Text size="xs" c="dimmed">
+        Снимков прогноза пока нет: они появятся после первого расчёта.
+      </Text>
+    );
+  }
+
+  return (
+    <Stack gap="xs">
+      <Title order={4}>История прогноза</Title>
+      <Table.ScrollContainer minWidth={720}>
+        <Table verticalSpacing="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Дата</Table.Th>
+              <Table.Th>Метод</Table.Th>
+              <Table.Th>ETA</Table.Th>
+              <Table.Th>Health</Table.Th>
+              <Table.Th>Уверенность</Table.Th>
+              <Table.Th>Осталось</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {history.map((snapshot) => (
+              <Table.Tr key={snapshot.Id}>
+                <Table.Td>{formatDate(snapshot.SnapshotDate)}</Table.Td>
+                <Table.Td>{FORECAST_METHOD_LABELS[snapshot.Method]}</Table.Td>
+                <Table.Td>
+                  {snapshot.BeyondHorizon
+                    ? "> 1 года"
+                    : snapshot.EtaDate
+                      ? formatDate(snapshot.EtaDate)
+                      : "—"}
+                </Table.Td>
+                <Table.Td>
+                  <Badge color={HEALTH_COLORS[snapshot.Health]} variant="light">
+                    {HEALTH_LABELS[snapshot.Health]}
+                  </Badge>
+                </Table.Td>
+                <Table.Td>{CONFIDENCE_LABELS[snapshot.Confidence]}</Table.Td>
+                <Table.Td>
+                  {snapshot.RemainingSteps ?? "—"} шагов ·{" "}
+                  {formatTokens(snapshot.RemainingTokens)} токенов
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
     </Stack>
   );
 }

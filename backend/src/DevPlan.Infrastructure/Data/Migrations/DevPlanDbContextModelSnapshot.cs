@@ -914,6 +914,175 @@ namespace DevPlan.Infrastructure.Data.Migrations
                     b.ToTable("work_turns", (string)null);
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Metrics.Alert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcknowledgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<Guid?>("AcknowledgedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("acknowledged_by");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("message");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid?>("ResolvedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resolved_by");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("severity");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_alerts");
+
+                    b.HasIndex("AcknowledgedBy")
+                        .HasDatabaseName("ix_alerts_acknowledged_by");
+
+                    b.HasIndex("ResolvedBy")
+                        .HasDatabaseName("ix_alerts_resolved_by");
+
+                    b.HasIndex("EntityType", "EntityId")
+                        .HasDatabaseName("ix_alerts_entity_type_entity_id");
+
+                    b.HasIndex("Status", "Severity")
+                        .HasDatabaseName("ix_alerts_status_severity");
+
+                    b.HasIndex("OrganizationId", "Type", "EntityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_alerts_organization_id_type_entity_id")
+                        .HasFilter("\"status\" <> 'Resolved'");
+
+                    b.ToTable("alerts", (string)null);
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Metrics.ForecastSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("BeyondHorizon")
+                        .HasColumnType("boolean")
+                        .HasColumnName("beyond_horizon");
+
+                    b.Property<DateTimeOffset>("ComputedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_at");
+
+                    b.Property<string>("Confidence")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("confidence");
+
+                    b.Property<DateOnly?>("EtaDate")
+                        .HasColumnType("date")
+                        .HasColumnName("eta_date");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("explanation");
+
+                    b.Property<string>("Health")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("health");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("method");
+
+                    b.Property<int?>("RemainingSteps")
+                        .HasColumnType("integer")
+                        .HasColumnName("remaining_steps");
+
+                    b.Property<long?>("RemainingTokens")
+                        .HasColumnType("bigint")
+                        .HasColumnName("remaining_tokens");
+
+                    b.Property<DateOnly>("SnapshotDate")
+                        .HasColumnType("date")
+                        .HasColumnName("snapshot_date");
+
+                    b.Property<Guid>("StageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stage_id");
+
+                    b.Property<decimal?>("Velocity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("velocity");
+
+                    b.HasKey("Id")
+                        .HasName("pk_forecast_snapshots");
+
+                    b.HasIndex("SnapshotDate")
+                        .HasDatabaseName("ix_forecast_snapshots_snapshot_date");
+
+                    b.HasIndex("StageId", "SnapshotDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_forecast_snapshots_stage_id_snapshot_date");
+
+                    b.ToTable("forecast_snapshots", (string)null);
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Organizations.Organization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -921,9 +1090,21 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int>("AgentOfflineHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("agent_offline_hours");
+
+                    b.Property<int>("AtRiskDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("at_risk_days");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<int>("IdleStageDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("idle_stage_days");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -931,11 +1112,30 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
+                    b.Property<decimal>("PlanFactCriticalPercent")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("plan_fact_critical_percent");
+
+                    b.Property<decimal>("PlanFactWarningPercent")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("plan_fact_warning_percent");
+
                     b.Property<string>("TimeZone")
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("time_zone");
+
+                    b.Property<long>("TokenSpikeMinTokens")
+                        .HasColumnType("bigint")
+                        .HasColumnName("token_spike_min_tokens");
+
+                    b.Property<decimal>("TokenSpikeMultiplier")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("token_spike_multiplier");
 
                     b.HasKey("Id")
                         .HasName("pk_organizations");
@@ -946,9 +1146,16 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         new
                         {
                             Id = new Guid("0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"),
+                            AgentOfflineHours = 24,
+                            AtRiskDays = 7,
                             CreatedAt = new DateTimeOffset(new DateTime(2026, 11, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            IdleStageDays = 3,
                             Name = "DevPlan",
-                            TimeZone = "Europe/Moscow"
+                            PlanFactCriticalPercent = 130m,
+                            PlanFactWarningPercent = 110m,
+                            TimeZone = "Europe/Moscow",
+                            TokenSpikeMinTokens = 1000000L,
+                            TokenSpikeMultiplier = 2.5m
                         });
                 });
 
@@ -2208,6 +2415,38 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasForeignKey("StageId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_work_turns_stages_stage_id");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Metrics.Alert", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AcknowledgedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_alerts_users_acknowledged_by");
+
+                    b.HasOne("DevPlan.Domain.Organizations.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_alerts_organizations_organization_id");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_alerts_users_resolved_by");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Metrics.ForecastSnapshot", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Projects.Stage", null)
+                        .WithMany()
+                        .HasForeignKey("StageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_forecast_snapshots_stages_stage_id");
                 });
 
             modelBuilder.Entity("DevPlan.Domain.Projects.Project", b =>

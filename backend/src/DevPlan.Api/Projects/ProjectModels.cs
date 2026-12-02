@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using DevPlan.Api.Metrics;
 using DevPlan.Domain.Projects;
 using DevPlan.Domain.Users;
 
@@ -164,7 +165,9 @@ public sealed record StageDetail(
     IReadOnlyList<StageHistoryItem> History,
     StagePlanDetail? ActivePlan,
     StagePlanSummary? LatestPlan,
-    bool CanUpdateSteps);
+    bool CanUpdateSteps,
+    PlanFactRow? PlanFact,
+    IReadOnlyList<ForecastSnapshotItem> ForecastHistory);
 
 public sealed record CommitListItem(
     Guid Id,

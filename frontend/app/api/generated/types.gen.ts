@@ -72,6 +72,39 @@ export type AgentProjectResponse = {
     fix_pattern: string;
 };
 
+export type AlertItem = {
+    Id: string;
+    Type: AlertType;
+    Severity: AlertSeverity;
+    EntityType: string;
+    EntityId: string;
+    Message: string;
+    Status: AlertStatus;
+    CreatedAt: string;
+    UpdatedAt: string;
+    AcknowledgedAt?: string | null;
+    AcknowledgedBy?: string | null;
+    AcknowledgedByName?: string | null;
+    ResolvedAt?: string | null;
+    ResolvedBy?: string | null;
+    ResolvedByName?: string | null;
+    Link?: string | null;
+};
+
+export type AlertSeverity = 'Info' | 'Warning' | 'Critical';
+
+export type AlertStatus = 'Open' | 'Acknowledged' | 'Resolved';
+
+export type AlertType = 'AtRisk' | 'Overdue' | 'Idle' | 'AgentOffline' | 'TokenSpike';
+
+export type AlertsResponse = {
+    GeneratedAt: string;
+    Items: Array<AlertItem>;
+    Open: number;
+    Acknowledged: number;
+    Resolved: number;
+};
+
 export type ArchiveRequest = {
     Reason: string;
 };
@@ -251,7 +284,28 @@ export type DashboardResponse = {
     Stages: number;
     AgentsOnline: number;
     Unmapped: number;
+    StagesAtRisk: number;
+    StagesOverdue: number;
+    StagesNoData: number;
+    OverloadedPeople: number;
+    OpenAlerts: number;
+    RiskStages: Array<DashboardStage>;
+    UpcomingCompletions: Array<DashboardStage>;
+    RecentAlerts: Array<AlertItem>;
     GeneratedAt: string;
+};
+
+export type DashboardStage = {
+    StageId: string;
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    StageKey: string;
+    StageTitle: string;
+    Health: StageHealth;
+    DueDate?: string | null;
+    EtaDate?: string | null;
+    ProgressPercent?: string | null;
 };
 
 export type DeveloperListItem = {
@@ -345,6 +399,70 @@ export type EventEnvelope = {
     payload: unknown;
 };
 
+export type ForecastConfidence = 'Low' | 'Medium' | 'High';
+
+export type ForecastMethod = 'Steps' | 'Tokens' | 'Closed' | 'NoData';
+
+export type ForecastResponse = {
+    GeneratedAt: string;
+    ProjectId?: string | null;
+    StageId?: string | null;
+    /**
+     * Пороги организации: цвет отклонения, риск, простой, офлайн агента и всплеск токенов.
+     */
+    Thresholds: ForecastThresholds;
+    Stages: Array<ForecastStageItem>;
+    History: Array<ForecastSnapshotItem>;
+};
+
+export type ForecastSnapshotItem = {
+    Id: string;
+    SnapshotDate: string;
+    ComputedAt: string;
+    Method: ForecastMethod;
+    EtaDate?: string | null;
+    BeyondHorizon: boolean;
+    RemainingSteps?: number | null;
+    RemainingTokens?: number | null;
+    Velocity?: string | null;
+    Confidence: ForecastConfidence;
+    Health: StageHealth;
+    Explanation: string;
+};
+
+/**
+ * Строка ответа прогноза: проект, стадия и сам прогноз.
+ */
+export type ForecastStageItem = {
+    StageId: string;
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    StageKey: string;
+    StageNumber?: number | null;
+    StageTitle: string;
+    StageStatus: StageStatus;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    /**
+     * Прогноз стадии: метод, ETA, уверенность, health и объяснение.
+     */
+    Forecast: StageForecastItem;
+};
+
+/**
+ * Пороги организации: цвет отклонения, риск, простой, офлайн агента и всплеск токенов.
+ */
+export type ForecastThresholds = {
+    PlanFactWarningPercent: string;
+    PlanFactCriticalPercent: string;
+    AtRiskDays: number;
+    IdleStageDays: number;
+    AgentOfflineHours: number;
+    TokenSpikeMultiplier: string;
+    TokenSpikeMinTokens: number;
+};
+
 export type IgnoreUnmappedRequest = {
     RepositoryUrl: string;
     Branch?: string | null;
@@ -415,6 +533,132 @@ export type ModelTokenUsage = {
     TokensCacheCreation: number;
     TokensCacheRead: number;
     TokensTotal: number;
+};
+
+/**
+ * Фактическая часть строки: токены в базе плана, активные и человеко-часы, календарь.
+ */
+export type PlanFactActual = {
+    TokensTotal: number;
+    TokensInPlanBasis: number;
+    TokensInput: number;
+    TokensOutput: number;
+    TokensCacheCreation: number;
+    TokensCacheRead: number;
+    ActiveSeconds: number;
+    ActiveHours: string;
+    ManualMinutes: number;
+    PeopleHours: string;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+    FirstActivityDate?: string | null;
+    LastActivityDate?: string | null;
+    LastActivityAt?: string | null;
+    ActualCalendarDays?: number | null;
+};
+
+/**
+ * Цвет отклонения план / факта: норма, предупреждение, критично или плана нет.
+ */
+export type PlanFactDeviation = 'OnTrack' | 'Warning' | 'Critical' | 'NoPlan';
+
+/**
+ * Плановая часть строки: baseline-план стадии и прогресс по его шагам.
+ */
+export type PlanFactPlan = {
+    HasPlan: boolean;
+    Version?: number | null;
+    IsBaseline: boolean;
+    DueDate?: string | null;
+    PlannedTokens?: number | null;
+    PlannedTokensBasis?: PlannedTokensBasis | null;
+    PlannedActiveHours?: string | null;
+    PlannedPeopleHours?: string | null;
+    PlannedCalendarDays?: number | null;
+    TotalSteps: number;
+    CompletedSteps: number;
+    ProgressPercent?: string | null;
+};
+
+export type PlanFactResponse = {
+    GeneratedAt: string;
+    ProjectId?: string | null;
+    IncludeClosed: boolean;
+    /**
+     * Пороги организации: цвет отклонения, риск, простой, офлайн агента и всплеск токенов.
+     */
+    Thresholds: ForecastThresholds;
+    Rows: Array<PlanFactRow>;
+    Summary: PlanFactSummary;
+};
+
+/**
+ * Строка таблицы план / факт по стадии.
+ */
+export type PlanFactRow = {
+    StageId: string;
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    StageKey: string;
+    StageNumber?: number | null;
+    StageTitle: string;
+    StageStatus: StageStatus;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    PlannedStart?: string | null;
+    PlannedEnd?: string | null;
+    ActualStart?: string | null;
+    ActualEnd?: string | null;
+    CreatedAt: string;
+    /**
+     * Плановая часть строки: baseline-план стадии и прогресс по его шагам.
+     */
+    Plan: PlanFactPlan;
+    /**
+     * Фактическая часть строки: токены в базе плана, активные и человеко-часы, календарь.
+     */
+    Actual: PlanFactActual;
+    /**
+     * Отклонение факта от плана: абсолютное, процент исполнения и цвет по порогам.
+     */
+    Variance: PlanFactVariance;
+    /**
+     * Прогноз стадии: метод, ETA, уверенность, health и объяснение.
+     */
+    Forecast: StageForecastItem;
+};
+
+export type PlanFactSummary = {
+    TotalStages: number;
+    OnTrack: number;
+    AtRisk: number;
+    Overdue: number;
+    NoDue: number;
+    NoData: number;
+    Done: number;
+    CriticalDeviations: number;
+    PlannedTokens: number;
+    ActualTokens: number;
+    TokensPercent?: string | null;
+};
+
+/**
+ * Отклонение факта от плана: абсолютное, процент исполнения и цвет по порогам.
+ */
+export type PlanFactVariance = {
+    Tokens?: number | null;
+    TokensPercent?: string | null;
+    ActiveHours?: string | null;
+    ActivePercent?: string | null;
+    PeopleHours?: string | null;
+    PeoplePercent?: string | null;
+    CalendarDays?: number | null;
+    /**
+     * Цвет отклонения план / факта: норма, предупреждение, критично или плана нет.
+     */
+    Deviation: PlanFactDeviation;
 };
 
 /**
@@ -643,6 +887,11 @@ export type StageDetail = {
     ActivePlan?: StagePlanDetail | null;
     LatestPlan?: StagePlanSummary | null;
     CanUpdateSteps: boolean;
+    /**
+     * Строка таблицы план / факт по стадии.
+     */
+    PlanFact?: PlanFactRow | null;
+    ForecastHistory: Array<ForecastSnapshotItem>;
 };
 
 export type StageFacts = {
@@ -659,6 +908,31 @@ export type StageFacts = {
     Commits: number;
     LastActivityAt?: string | null;
 };
+
+/**
+ * Прогноз стадии: метод, ETA, уверенность, health и объяснение.
+ */
+export type StageForecastItem = {
+    StageId: string;
+    StageKey: string;
+    StageTitle: string;
+    Status: StageStatus;
+    DueDate?: string | null;
+    EtaDate?: string | null;
+    BeyondHorizon: boolean;
+    Method: ForecastMethod;
+    Confidence: ForecastConfidence;
+    Health: StageHealth;
+    Explanation: string;
+    RemainingSteps?: number | null;
+    RemainingTokens?: number | null;
+    Velocity?: string | null;
+    ProgressPercent?: string | null;
+    ActiveDays14: number;
+    TokenVariation?: string | null;
+};
+
+export type StageHealth = 'OnTrack' | 'AtRisk' | 'Overdue' | 'NoDue' | 'Done' | 'NoData';
 
 export type StageHistoryItem = {
     Id: string;
@@ -830,6 +1104,19 @@ export type UpdateAbsenceRequest = {
     ClearMinutes: boolean;
     Note?: string | null;
     ClearNote: boolean;
+};
+
+/**
+ * Полная замена порогов прогноза; доступна администратору.
+ */
+export type UpdateForecastSettingsRequest = {
+    PlanFactWarningPercent: string;
+    PlanFactCriticalPercent: string;
+    AtRiskDays: number;
+    IdleStageDays: number;
+    AgentOfflineHours: number;
+    TokenSpikeMultiplier: string;
+    TokenSpikeMinTokens: number;
 };
 
 /**
@@ -1155,6 +1442,117 @@ export type PostApiV1AgentsByIdRevokeResponses = {
 
 export type PostApiV1AgentsByIdRevokeResponse = PostApiV1AgentsByIdRevokeResponses[keyof PostApiV1AgentsByIdRevokeResponses];
 
+export type GetApiV1AlertsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        status?: AlertStatus;
+        type?: AlertType;
+        take?: number;
+    };
+    url: '/api/v1/alerts';
+};
+
+export type GetApiV1AlertsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1AlertsError = GetApiV1AlertsErrors[keyof GetApiV1AlertsErrors];
+
+export type GetApiV1AlertsResponses = {
+    /**
+     * OK
+     */
+    200: AlertsResponse;
+};
+
+export type GetApiV1AlertsResponse = GetApiV1AlertsResponses[keyof GetApiV1AlertsResponses];
+
+export type PostApiV1AlertsByIdAcknowledgeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/alerts/{id}/acknowledge';
+};
+
+export type PostApiV1AlertsByIdAcknowledgeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiV1AlertsByIdAcknowledgeError = PostApiV1AlertsByIdAcknowledgeErrors[keyof PostApiV1AlertsByIdAcknowledgeErrors];
+
+export type PostApiV1AlertsByIdAcknowledgeResponses = {
+    /**
+     * OK
+     */
+    200: AlertItem;
+};
+
+export type PostApiV1AlertsByIdAcknowledgeResponse = PostApiV1AlertsByIdAcknowledgeResponses[keyof PostApiV1AlertsByIdAcknowledgeResponses];
+
+export type PostApiV1AlertsByIdResolveData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/alerts/{id}/resolve';
+};
+
+export type PostApiV1AlertsByIdResolveErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiV1AlertsByIdResolveError = PostApiV1AlertsByIdResolveErrors[keyof PostApiV1AlertsByIdResolveErrors];
+
+export type PostApiV1AlertsByIdResolveResponses = {
+    /**
+     * OK
+     */
+    200: AlertItem;
+};
+
+export type PostApiV1AlertsByIdResolveResponse = PostApiV1AlertsByIdResolveResponses[keyof PostApiV1AlertsByIdResolveResponses];
+
 export type PostApiV1AuthLoginData = {
     /**
      * Вход: логин и пароль.
@@ -1319,6 +1717,71 @@ export type GetApiV1DevelopersResponses = {
 
 export type GetApiV1DevelopersResponse = GetApiV1DevelopersResponses[keyof GetApiV1DevelopersResponses];
 
+export type GetApiV1SettingsForecastData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/forecast';
+};
+
+export type GetApiV1SettingsForecastErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1SettingsForecastError = GetApiV1SettingsForecastErrors[keyof GetApiV1SettingsForecastErrors];
+
+export type GetApiV1SettingsForecastResponses = {
+    /**
+     * OK
+     */
+    200: ForecastThresholds;
+};
+
+export type GetApiV1SettingsForecastResponse = GetApiV1SettingsForecastResponses[keyof GetApiV1SettingsForecastResponses];
+
+export type PutApiV1SettingsForecastData = {
+    /**
+     * Полная замена порогов прогноза; доступна администратору.
+     */
+    body?: UpdateForecastSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/forecast';
+};
+
+export type PutApiV1SettingsForecastErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PutApiV1SettingsForecastError = PutApiV1SettingsForecastErrors[keyof PutApiV1SettingsForecastErrors];
+
+export type PutApiV1SettingsForecastResponses = {
+    /**
+     * OK
+     */
+    200: ForecastThresholds;
+};
+
+export type PutApiV1SettingsForecastResponse = PutApiV1SettingsForecastResponses[keyof PutApiV1SettingsForecastResponses];
+
 export type PostIngestV1EnrollData = {
     /**
      * Регистрация агента по одноразовому коду.
@@ -1472,6 +1935,71 @@ export type GetIngestV1ReconciliationResponses = {
 };
 
 export type GetIngestV1ReconciliationResponse = GetIngestV1ReconciliationResponses[keyof GetIngestV1ReconciliationResponses];
+
+export type GetApiV1PlanFactData = {
+    body?: never;
+    path?: never;
+    query?: {
+        projectId?: string;
+        includeClosed?: boolean;
+    };
+    url: '/api/v1/plan-fact';
+};
+
+export type GetApiV1PlanFactErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1PlanFactError = GetApiV1PlanFactErrors[keyof GetApiV1PlanFactErrors];
+
+export type GetApiV1PlanFactResponses = {
+    /**
+     * OK
+     */
+    200: PlanFactResponse;
+};
+
+export type GetApiV1PlanFactResponse = GetApiV1PlanFactResponses[keyof GetApiV1PlanFactResponses];
+
+export type GetApiV1ForecastData = {
+    body?: never;
+    path?: never;
+    query?: {
+        projectId?: string;
+        stageId?: string;
+        includeClosed?: boolean;
+    };
+    url: '/api/v1/forecast';
+};
+
+export type GetApiV1ForecastErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1ForecastError = GetApiV1ForecastErrors[keyof GetApiV1ForecastErrors];
+
+export type GetApiV1ForecastResponses = {
+    /**
+     * OK
+     */
+    200: ForecastResponse;
+};
+
+export type GetApiV1ForecastResponse = GetApiV1ForecastResponses[keyof GetApiV1ForecastResponses];
 
 export type GetApiV1ProjectsData = {
     body?: never;

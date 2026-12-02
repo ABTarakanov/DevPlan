@@ -186,6 +186,221 @@
         }
       }
     },
+    "/api/v1/alerts": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Список алертов; без фильтра — все статусы, сначала открытые и критичные.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AlertStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/AlertType"
+                }
+              ]
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 200
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/acknowledge": {
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Подтвердить алерт: условие ещё есть, но команда о нём знает.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/resolve": {
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Закрыть алерт вручную; при сохранении условия следующий пересчёт откроет новый.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
@@ -452,6 +667,126 @@
                   "items": {
                     "$ref": "#/components/schemas/DeveloperListItem"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/forecast": {
+      "get": {
+        "tags": [
+          "ForecastSettings"
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastThresholds"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ForecastSettings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateForecastSettingsRequest"
+                  }
+                ],
+                "description": "Полная замена порогов прогноза; доступна администратору."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateForecastSettingsRequest"
+                  }
+                ],
+                "description": "Полная замена порогов прогноза; доступна администратору."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateForecastSettingsRequest"
+                  }
+                ],
+                "description": "Полная замена порогов прогноза; доступна администратору."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastThresholds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -755,6 +1090,130 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plan-fact": {
+      "get": {
+        "tags": [
+          "Metrics"
+        ],
+        "summary": "Таблица план / факт по стадиям с отклонениями, ETA и health.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeClosed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanFactResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast": {
+      "get": {
+        "tags": [
+          "Metrics"
+        ],
+        "summary": "ETA и health по стадиям; при stageId — история снимков стадии.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stageId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeClosed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
                 }
               }
             }
@@ -4849,6 +5308,159 @@
         "additionalProperties": false,
         "description": "Проект и шаблоны веток; на этапе 01 список пуст — проекты появятся на этапе 02."
       },
+      "AlertItem": {
+        "required": [
+          "CreatedAt",
+          "EntityId",
+          "EntityType",
+          "Id",
+          "Message",
+          "Severity",
+          "Status",
+          "Type",
+          "UpdatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertType"
+              }
+            ]
+          },
+          "Severity": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertSeverity"
+              }
+            ]
+          },
+          "EntityType": {
+            "type": "string"
+          },
+          "EntityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlertStatus"
+              }
+            ]
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "UpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "AcknowledgedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "AcknowledgedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "AcknowledgedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ResolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ResolvedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ResolvedByName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Link": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlertSeverity": {
+        "enum": [
+          "Info",
+          "Warning",
+          "Critical"
+        ],
+        "type": "string"
+      },
+      "AlertStatus": {
+        "enum": [
+          "Open",
+          "Acknowledged",
+          "Resolved"
+        ],
+        "type": "string"
+      },
+      "AlertType": {
+        "enum": [
+          "AtRisk",
+          "Overdue",
+          "Idle",
+          "AgentOffline",
+          "TokenSpike"
+        ],
+        "type": "string"
+      },
+      "AlertsResponse": {
+        "required": [
+          "Acknowledged",
+          "GeneratedAt",
+          "Items",
+          "Open",
+          "Resolved"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertItem"
+            }
+          },
+          "Open": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Acknowledged": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Resolved": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "ArchiveRequest": {
         "required": [
           "Reason"
@@ -5454,9 +6066,17 @@
         "required": [
           "AgentsOnline",
           "GeneratedAt",
+          "OpenAlerts",
+          "OverloadedPeople",
           "Projects",
+          "RecentAlerts",
+          "RiskStages",
           "Stages",
+          "StagesAtRisk",
+          "StagesNoData",
+          "StagesOverdue",
           "Unmapped",
+          "UpcomingCompletions",
           "Users"
         ],
         "type": "object",
@@ -5481,9 +6101,105 @@
             "type": "integer",
             "format": "int32"
           },
+          "StagesAtRisk": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "StagesOverdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "StagesNoData": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "OverloadedPeople": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "OpenAlerts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "RiskStages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardStage"
+            }
+          },
+          "UpcomingCompletions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardStage"
+            }
+          },
+          "RecentAlerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlertItem"
+            }
+          },
           "GeneratedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardStage": {
+        "required": [
+          "Health",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "StageId",
+          "StageKey",
+          "StageTitle"
+        ],
+        "type": "object",
+        "properties": {
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "StageKey": {
+            "type": "string"
+          },
+          "StageTitle": {
+            "type": "string"
+          },
+          "Health": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageHealth"
+              }
+            ]
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "EtaDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ProgressPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5791,6 +6507,258 @@
         "additionalProperties": false,
         "description": "Конверт события."
       },
+      "ForecastConfidence": {
+        "enum": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "type": "string"
+      },
+      "ForecastMethod": {
+        "enum": [
+          "Steps",
+          "Tokens",
+          "Closed",
+          "NoData"
+        ],
+        "type": "string"
+      },
+      "ForecastResponse": {
+        "required": [
+          "GeneratedAt",
+          "History",
+          "Stages",
+          "Thresholds"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "Thresholds": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForecastThresholds"
+              }
+            ],
+            "description": "Пороги организации: цвет отклонения, риск, простой, офлайн агента и всплеск токенов."
+          },
+          "Stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastStageItem"
+            }
+          },
+          "History": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastSnapshotItem"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastSnapshotItem": {
+        "required": [
+          "BeyondHorizon",
+          "ComputedAt",
+          "Confidence",
+          "Explanation",
+          "Health",
+          "Id",
+          "Method",
+          "SnapshotDate"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "SnapshotDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "ComputedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForecastMethod"
+              }
+            ]
+          },
+          "EtaDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "BeyondHorizon": {
+            "type": "boolean"
+          },
+          "RemainingSteps": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "RemainingTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "Velocity": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "Confidence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForecastConfidence"
+              }
+            ]
+          },
+          "Health": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageHealth"
+              }
+            ]
+          },
+          "Explanation": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastStageItem": {
+        "required": [
+          "Forecast",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "StageId",
+          "StageKey",
+          "StageStatus",
+          "StageTitle"
+        ],
+        "type": "object",
+        "properties": {
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "StageKey": {
+            "type": "string"
+          },
+          "StageNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "StageTitle": {
+            "type": "string"
+          },
+          "StageStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Forecast": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageForecastItem"
+              }
+            ],
+            "description": "Прогноз стадии: метод, ETA, уверенность, health и объяснение."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Строка ответа прогноза: проект, стадия и сам прогноз."
+      },
+      "ForecastThresholds": {
+        "required": [
+          "AgentOfflineHours",
+          "AtRiskDays",
+          "IdleStageDays",
+          "PlanFactCriticalPercent",
+          "PlanFactWarningPercent",
+          "TokenSpikeMinTokens",
+          "TokenSpikeMultiplier"
+        ],
+        "type": "object",
+        "properties": {
+          "PlanFactWarningPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "PlanFactCriticalPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "AtRiskDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "IdleStageDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AgentOfflineHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokenSpikeMultiplier": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "TokenSpikeMinTokens": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Пороги организации: цвет отклонения, риск, простой, офлайн агента и всплеск токенов."
+      },
       "IgnoreUnmappedRequest": {
         "required": [
           "RepositoryUrl"
@@ -6044,6 +7012,471 @@
         },
         "additionalProperties": false,
         "description": "Токены и ходы по одной модели: нужны для детализации стадии и проекта."
+      },
+      "PlanFactActual": {
+        "required": [
+          "ActiveHours",
+          "ActiveSeconds",
+          "Commits",
+          "ManualMinutes",
+          "PeopleHours",
+          "Sessions",
+          "TokensCacheCreation",
+          "TokensCacheRead",
+          "TokensInPlanBasis",
+          "TokensInput",
+          "TokensOutput",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensInPlanBasis": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensInput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensOutput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheCreation": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheRead": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveSeconds": {
+            "type": "number",
+            "format": "double"
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "FirstActivityDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "LastActivityDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ActualCalendarDays": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Фактическая часть строки: токены в базе плана, активные и человеко-часы, календарь."
+      },
+      "PlanFactDeviation": {
+        "enum": [
+          "OnTrack",
+          "Warning",
+          "Critical",
+          "NoPlan"
+        ],
+        "type": "string",
+        "description": "Цвет отклонения план / факта: норма, предупреждение, критично или плана нет."
+      },
+      "PlanFactPlan": {
+        "required": [
+          "CompletedSteps",
+          "HasPlan",
+          "IsBaseline",
+          "TotalSteps"
+        ],
+        "type": "object",
+        "properties": {
+          "HasPlan": {
+            "type": "boolean"
+          },
+          "Version": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "IsBaseline": {
+            "type": "boolean"
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "PlannedTokensBasis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlannedTokensBasis"
+              }
+            ],
+            "nullable": true
+          },
+          "PlannedActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedPeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedCalendarDays": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "TotalSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CompletedSteps": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ProgressPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Плановая часть строки: baseline-план стадии и прогресс по его шагам."
+      },
+      "PlanFactResponse": {
+        "required": [
+          "GeneratedAt",
+          "IncludeClosed",
+          "Rows",
+          "Summary",
+          "Thresholds"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "IncludeClosed": {
+            "type": "boolean"
+          },
+          "Thresholds": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForecastThresholds"
+              }
+            ],
+            "description": "Пороги организации: цвет отклонения, риск, простой, офлайн агента и всплеск токенов."
+          },
+          "Rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanFactRow"
+            }
+          },
+          "Summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFactSummary"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlanFactRow": {
+        "required": [
+          "Actual",
+          "CreatedAt",
+          "Forecast",
+          "Plan",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "StageId",
+          "StageKey",
+          "StageStatus",
+          "StageTitle",
+          "Variance"
+        ],
+        "type": "object",
+        "properties": {
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "StageKey": {
+            "type": "string"
+          },
+          "StageNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "StageTitle": {
+            "type": "string"
+          },
+          "StageStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "PlannedStart": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "PlannedEnd": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "ActualStart": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ActualEnd": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFactPlan"
+              }
+            ],
+            "description": "Плановая часть строки: baseline-план стадии и прогресс по его шагам."
+          },
+          "Actual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFactActual"
+              }
+            ],
+            "description": "Фактическая часть строки: токены в базе плана, активные и человеко-часы, календарь."
+          },
+          "Variance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFactVariance"
+              }
+            ],
+            "description": "Отклонение факта от плана: абсолютное, процент исполнения и цвет по порогам."
+          },
+          "Forecast": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageForecastItem"
+              }
+            ],
+            "description": "Прогноз стадии: метод, ETA, уверенность, health и объяснение."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Строка таблицы план / факт по стадии."
+      },
+      "PlanFactSummary": {
+        "required": [
+          "ActualTokens",
+          "AtRisk",
+          "CriticalDeviations",
+          "Done",
+          "NoData",
+          "NoDue",
+          "OnTrack",
+          "Overdue",
+          "PlannedTokens",
+          "TotalStages"
+        ],
+        "type": "object",
+        "properties": {
+          "TotalStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "OnTrack": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AtRisk": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Overdue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "NoDue": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "NoData": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Done": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CriticalDeviations": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PlannedTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActualTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlanFactVariance": {
+        "required": [
+          "Deviation"
+        ],
+        "type": "object",
+        "properties": {
+          "Tokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "TokensPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "ActivePercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PeoplePercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "CalendarDays": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Deviation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFactDeviation"
+              }
+            ],
+            "description": "Цвет отклонения план / факта: норма, предупреждение, критично или плана нет."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Отклонение факта от плана: абсолютное, процент исполнения и цвет по порогам."
       },
       "PlanProgressSummary": {
         "required": [
@@ -6687,6 +8120,7 @@
           "Commits",
           "CreatedAt",
           "Facts",
+          "ForecastHistory",
           "History",
           "Id",
           "Key",
@@ -6832,6 +8266,21 @@
           },
           "CanUpdateSteps": {
             "type": "boolean"
+          },
+          "PlanFact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlanFactRow"
+              }
+            ],
+            "description": "Строка таблицы план / факт по стадии.",
+            "nullable": true
+          },
+          "ForecastHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastSnapshotItem"
+            }
           }
         },
         "additionalProperties": false
@@ -6903,6 +8352,122 @@
           }
         },
         "additionalProperties": false
+      },
+      "StageForecastItem": {
+        "required": [
+          "ActiveDays14",
+          "BeyondHorizon",
+          "Confidence",
+          "Explanation",
+          "Health",
+          "Method",
+          "StageId",
+          "StageKey",
+          "StageTitle",
+          "Status"
+        ],
+        "type": "object",
+        "properties": {
+          "StageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "StageKey": {
+            "type": "string"
+          },
+          "StageTitle": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageStatus"
+              }
+            ]
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "EtaDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "BeyondHorizon": {
+            "type": "boolean"
+          },
+          "Method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForecastMethod"
+              }
+            ]
+          },
+          "Confidence": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ForecastConfidence"
+              }
+            ]
+          },
+          "Health": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageHealth"
+              }
+            ]
+          },
+          "Explanation": {
+            "type": "string"
+          },
+          "RemainingSteps": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "RemainingTokens": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "Velocity": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "ProgressPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "ActiveDays14": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokenVariation": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Прогноз стадии: метод, ETA, уверенность, health и объяснение."
+      },
+      "StageHealth": {
+        "enum": [
+          "OnTrack",
+          "AtRisk",
+          "Overdue",
+          "NoDue",
+          "Done",
+          "NoData"
+        ],
+        "type": "string"
       },
       "StageHistoryItem": {
         "required": [
@@ -7640,6 +9205,67 @@
         },
         "additionalProperties": false,
         "description": "Частичное изменение отсутствия; отсутствующие поля остаются как были."
+      },
+      "UpdateForecastSettingsRequest": {
+        "required": [
+          "AgentOfflineHours",
+          "AtRiskDays",
+          "IdleStageDays",
+          "PlanFactCriticalPercent",
+          "PlanFactWarningPercent",
+          "TokenSpikeMinTokens",
+          "TokenSpikeMultiplier"
+        ],
+        "type": "object",
+        "properties": {
+          "PlanFactWarningPercent": {
+            "maximum": 100000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "PlanFactCriticalPercent": {
+            "maximum": 100000,
+            "minimum": 0,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "AtRiskDays": {
+            "maximum": 365,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "IdleStageDays": {
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "AgentOfflineHours": {
+            "maximum": 8760,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokenSpikeMultiplier": {
+            "maximum": 1000,
+            "minimum": 1,
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "TokenSpikeMinTokens": {
+            "maximum": 9.223372036854776E+18,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Полная замена порогов прогноза; доступна администратору."
       },
       "UpdateManualTimeRequest": {
         "required": [
@@ -8472,20 +10098,32 @@
       "description": "Устройства и коды регистрации. Администратор видит все агенты и может выдать код любому пользователю;\r\nостальные видят только свои устройства и могут получить код для себя."
     },
     {
+      "name": "Alerts",
+      "description": "Алерты: перед чтением условия пересчитываются, чтобы экран не показывал устаревший статус.\r\nПодтверждение и закрытие — тимлид+; закрытый алерт при повторе условия создаётся заново."
+    },
+    {
       "name": "Auth",
       "description": "Вход и текущий пользователь. Аутентификация — cookie; токенов в JS нет."
     },
     {
       "name": "Dashboard",
-      "description": "Сводка для главного экрана: пользователи, проекты, стадии, unmapped и агенты онлайн."
+      "description": "Сводка для главного экрана: проекты, стадии, unmapped, агенты, health, перегрузка, ближайшие\r\nзавершения и активные алерты. Числа и списки считаются по тем же формулам, что план / факт."
     },
     {
       "name": "Developers",
       "description": "Сотрудники для выбора ответственного и участников проекта. Доступ — тимлид и выше."
     },
     {
+      "name": "ForecastSettings",
+      "description": "Пороги прогноза и алертов организации: чтение — тимлид+, изменение — администратор."
+    },
+    {
       "name": "Ingest",
       "description": "Ingestion API агента: регистрация, конфигурация, батчи, здоровье и сверка."
+    },
+    {
+      "name": "Metrics",
+      "description": "План / факт и прогноз. Таблица план / факта и ETA доступны тимлиду и выше; объяснение и health\r\nприходят вместе со строкой, чтобы интерфейс не пересчитывал формулы."
     },
     {
       "name": "Projects",

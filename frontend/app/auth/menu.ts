@@ -1,4 +1,5 @@
 import type { UserRole } from "~/api/generated";
+import { canViewPlanFact } from "~/lib/metrics";
 
 export type MenuItem = { to: string; label: string };
 
@@ -12,13 +13,19 @@ export function menuItems(role: UserRole): MenuItem[] {
     { to: "/unmapped", label: "Unmapped" },
     { to: "/plans", label: "Планы" },
     { to: "/workload", label: "Занятость" },
-    { to: "/plan-fact", label: "План / факт" },
-    { to: "/agents", label: "Агенты" },
   ];
+  // План / факт и алерты содержат проектные и индивидуальные метрики — только тимлид+.
+  if (canViewPlanFact(role)) {
+    items.push({ to: "/plan-fact", label: "План / факт" });
+    items.push({ to: "/alerts", label: "Алерты" });
+  }
+  items.push({ to: "/agents", label: "Агенты" });
   if (role === "Admin") items.push({ to: "/users", label: "Пользователи" });
   // Второй фактор при входе — только администратор.
   if (role === "Admin")
     items.push({ to: "/settings/security", label: "Безопасность" });
+  if (role === "Admin")
+    items.push({ to: "/settings/forecast", label: "Пороги прогноза" });
   items.push({ to: "/profile", label: "Мой профиль" });
   return items;
 }

@@ -1,4 +1,5 @@
 using DevPlan.Domain.Harness;
+using DevPlan.Domain.Metrics;
 using DevPlan.Domain.Organizations;
 using DevPlan.Domain.Projects;
 using DevPlan.Domain.Security;
@@ -74,6 +75,10 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
 
     public DbSet<Absence> Absences => Set<Absence>();
 
+    public DbSet<ForecastSnapshot> ForecastSnapshots => Set<ForecastSnapshot>();
+
+    public DbSet<Alert> Alerts => Set<Alert>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -84,6 +89,9 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             organization.HasKey(o => o.Id);
             organization.Property(o => o.Name).HasMaxLength(200).IsRequired();
             organization.Property(o => o.TimeZone).HasMaxLength(AppUser.TimeZoneMaxLength).IsRequired();
+            organization.Property(o => o.PlanFactWarningPercent).HasPrecision(9, 2);
+            organization.Property(o => o.PlanFactCriticalPercent).HasPrecision(9, 2);
+            organization.Property(o => o.TokenSpikeMultiplier).HasPrecision(9, 2);
             organization.HasData(new Organization
             {
                 Id = Organization.DefaultId,
@@ -544,6 +552,57 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             absence.HasOne<AppUser>()
                 .WithMany()
                 .HasForeignKey(a => a.CreatedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<ForecastSnapshot>(snapshot =>
+        {
+            snapshot.ToTable("forecast_snapshots");
+            snapshot.HasKey(item => item.Id);
+            snapshot.Property(item => item.Method).HasConversion<string>().HasMaxLength(32);
+            snapshot.Property(item => item.Confidence).HasConversion<string>().HasMaxLength(32);
+            snapshot.Property(item => item.Health).HasConversion<string>().HasMaxLength(32);
+            snapshot.Property(item => item.Velocity).HasPrecision(18, 4);
+            snapshot.Property(item => item.Explanation)
+                .HasMaxLength(ForecastSnapshot.ExplanationMaxLength)
+                .IsRequired();
+            snapshot.HasIndex(item => new { item.StageId, item.SnapshotDate }).IsUnique();
+            snapshot.HasIndex(item => item.SnapshotDate);
+            snapshot.HasOne<Stage>()
+                .WithMany()
+                .HasForeignKey(item => item.StageId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<Alert>(alert =>
+        {
+            alert.ToTable("alerts");
+            alert.HasKey(item => item.Id);
+            alert.Property(item => item.Type).HasConversion<string>().HasMaxLength(32);
+            alert.Property(item => item.Severity).HasConversion<string>().HasMaxLength(32);
+            alert.Property(item => item.Status).HasConversion<string>().HasMaxLength(32);
+            alert.Property(item => item.EntityType)
+                .HasMaxLength(Alert.EntityTypeMaxLength)
+                .IsRequired();
+            alert.Property(item => item.Message)
+                .HasMaxLength(Alert.MessageMaxLength)
+                .IsRequired();
+            alert.HasIndex(item => new { item.Status, item.Severity });
+            alert.HasIndex(item => new { item.EntityType, item.EntityId });
+            alert.HasIndex(item => new { item.OrganizationId, item.Type, item.EntityId })
+                .IsUnique()
+                .HasFilter("\"status\" <> 'Resolved'");
+            alert.HasOne<Organization>()
+                .WithMany()
+                .HasForeignKey(item => item.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            alert.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(item => item.AcknowledgedBy)
+                .OnDelete(DeleteBehavior.SetNull);
+            alert.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(item => item.ResolvedBy)
                 .OnDelete(DeleteBehavior.SetNull);
         });
 

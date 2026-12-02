@@ -152,6 +152,7 @@ const STAGE: StageDetail = {
   ActivePlan: ACTIVE_PLAN,
   LatestPlan: ACTIVE_PLAN,
   CanUpdateSteps: true,
+  ForecastHistory: [],
 };
 
 const PROJECT_STAGE: StageListItem = {

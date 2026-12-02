@@ -2,6 +2,7 @@ using DevPlan.Api.Auth;
 using DevPlan.Api.Contract;
 using DevPlan.Api.Health;
 using DevPlan.Api.Ingest;
+using DevPlan.Api.Metrics;
 using DevPlan.Api.Projects;
 using DevPlan.Api.Security;
 using DevPlan.Api.Users;
@@ -47,6 +48,16 @@ builder.Services.AddScoped<StageMappingService>();
 builder.Services.AddScoped<UnmappedService>();
 builder.Services.AddScoped<WorkloadQueries>();
 builder.Services.AddScoped<WorkloadService>();
+builder.Services.AddScoped<ForecastSettingsService>();
+builder.Services.AddScoped<PlanFactQueries>();
+builder.Services.AddScoped<AlertService>();
+builder.Services.AddScoped<AlertQueries>();
+builder.Services.AddScoped<ForecastSnapshotService>();
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<MetricsWorker>();
+}
+
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);
 builder.Services.AddApiContract();
 

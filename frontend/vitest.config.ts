@@ -11,5 +11,8 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     restoreMocks: true,
     unstubEnvs: true,
+    // Больше, чем asyncUtilTimeout (5 с): иначе отсутствующий элемент
+    // маскируется таймаутом теста вместо понятной ошибки поиска.
+    testTimeout: 15000,
   },
 });

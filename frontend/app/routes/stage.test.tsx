@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type {
   CurrentUserResponse,
   DeveloperListItem,
+  PlanFactRow,
   StageDetail,
 } from "~/api/generated";
 
@@ -81,15 +82,117 @@ const STAGE: StageDetail = {
       Reason: "Создана автоматически по ветке stage/02c-pechatnye-formy",
     },
   ],
+  ForecastHistory: [],
 };
 
-function renderScreen(user: CurrentUserResponse) {
+const PLAN_FACT: PlanFactRow = {
+  StageId: STAGE.Id,
+  ProjectId: STAGE.ProjectId,
+  ProjectKey: STAGE.ProjectKey,
+  ProjectName: STAGE.ProjectName,
+  StageKey: STAGE.Key,
+  StageNumber: STAGE.Number,
+  StageTitle: STAGE.Title,
+  StageStatus: STAGE.Status,
+  OwnerId: STAGE.OwnerId,
+  OwnerName: STAGE.OwnerName,
+  PlannedStart: STAGE.PlannedStart,
+  PlannedEnd: STAGE.PlannedEnd,
+  ActualStart: STAGE.ActualStart,
+  ActualEnd: STAGE.ActualEnd,
+  CreatedAt: STAGE.CreatedAt,
+  Plan: {
+    HasPlan: true,
+    Version: 1,
+    IsBaseline: true,
+    DueDate: "2026-12-10",
+    PlannedTokens: 1000,
+    PlannedTokensBasis: "Total",
+    PlannedActiveHours: "12.50",
+    PlannedPeopleHours: "24.00",
+    PlannedCalendarDays: 10,
+    TotalSteps: 2,
+    CompletedSteps: 1,
+    ProgressPercent: "50.00",
+  },
+  Actual: {
+    TokensTotal: 400,
+    TokensInPlanBasis: 400,
+    TokensInput: 300,
+    TokensOutput: 100,
+    TokensCacheCreation: 0,
+    TokensCacheRead: 0,
+    ActiveSeconds: 5280,
+    ActiveHours: "1.47",
+    ManualMinutes: 120,
+    PeopleHours: "2.00",
+    Sessions: 2,
+    Turns: 9,
+    Commits: 3,
+    FirstActivityDate: "2026-12-01",
+    LastActivityDate: "2026-12-01",
+    LastActivityAt: "2026-12-01T10:20:00Z",
+    ActualCalendarDays: 1,
+  },
+  Variance: {
+    Tokens: -600,
+    TokensPercent: "40.00",
+    ActiveHours: "-11.03",
+    ActivePercent: "11.76",
+    PeopleHours: "-22.00",
+    PeoplePercent: "8.33",
+    CalendarDays: null,
+    Deviation: "OnTrack",
+  },
+  Forecast: {
+    StageId: STAGE.Id,
+    StageKey: STAGE.Key,
+    StageTitle: STAGE.Title,
+    Status: STAGE.Status,
+    DueDate: "2026-12-10",
+    EtaDate: "2026-12-08",
+    BeyondHorizon: false,
+    Method: "Steps",
+    Confidence: "Medium",
+    Health: "OnTrack",
+    Explanation: "Метод: шаги. За 14 дней закрыто 1; осталось 1.",
+    RemainingSteps: 1,
+    RemainingTokens: 600,
+    Velocity: "0.0714",
+    ProgressPercent: "50.00",
+    ActiveDays14: 5,
+    TokenVariation: "0.30",
+  },
+};
+
+const STAGE_WITH_FACT: StageDetail = {
+  ...STAGE,
+  PlanFact: PLAN_FACT,
+  ForecastHistory: [
+    {
+      Id: "00000000-0000-0000-0000-000000000040",
+      SnapshotDate: "2026-12-02",
+      ComputedAt: "2026-12-02T10:00:00Z",
+      Method: "Steps",
+      EtaDate: "2026-12-08",
+      BeyondHorizon: false,
+      RemainingSteps: 1,
+      RemainingTokens: 600,
+      Velocity: "0.0714",
+      Confidence: "Medium",
+      Health: "OnTrack",
+      Explanation: "Метод: шаги. За 14 дней закрыто 1; осталось 1.",
+    },
+  ],
+};
+
+function renderScreen(user: CurrentUserResponse, stage: StageDetail = STAGE) {
   const Stub = createRoutesStub([
     {
       path: "/stages/:id",
       Component: Stage,
       HydrateFallback: () => null,
-      loader: () => ({ user, stage: STAGE, developers: [DEVELOPER] }),
+      loader: () => ({ user, stage, developers: [DEVELOPER] }),
       action: () => ({ ok: "ok" }),
     },
   ]);
@@ -127,6 +230,22 @@ describe("экран «Стадия»", () => {
     expect(
       screen.getByRole("button", { name: "Сменить статус" }),
     ).toBeInTheDocument();
+  });
+
+  it("показывает план / факт, ETA и историю прогноза", async () => {
+    renderScreen(LEAD, STAGE_WITH_FACT);
+
+    expect(
+      await screen.findByRole("heading", { name: "План / факт" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/базовый план v1/)).toBeInTheDocument();
+    expect(screen.getAllByText("08.12.2026").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Средняя").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Метод: шаги/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "История прогноза" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("02.12.2026")).toBeInTheDocument();
   });
 
   it("разработчик видит карточку без форм изменения", async () => {
