@@ -1,6 +1,7 @@
 using DevPlan.Api.Audit;
 using DevPlan.Api.Auth;
 using DevPlan.Api.Contract;
+using DevPlan.Api.Dashboard;
 using DevPlan.Api.Health;
 using DevPlan.Api.Ingest;
 using DevPlan.Api.Metrics;
@@ -52,6 +53,8 @@ builder.Services.AddScoped<UnmappedService>();
 builder.Services.AddScoped<WorkloadQueries>();
 builder.Services.AddScoped<WorkloadService>();
 builder.Services.AddScoped<ForecastSettingsService>();
+builder.Services.AddSingleton<PlanFactCache>();
+builder.Services.AddSingleton<DashboardCache>();
 builder.Services.AddScoped<PlanFactQueries>();
 builder.Services.AddScoped<AlertService>();
 builder.Services.AddScoped<AlertQueries>();

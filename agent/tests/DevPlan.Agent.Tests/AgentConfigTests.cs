@@ -39,6 +39,30 @@ public sealed class AgentConfigTests
     }
 
     [Fact]
+    public void Loads_opencode_db_key_from_contract()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "devplan-config-" + Guid.NewGuid() + ".yaml");
+        File.WriteAllText(path, """
+            service_url: http://localhost:5081
+            opencode_db: C:\data\opencode.db
+            repositories:
+              - path: D:\Work\Repo
+                project_key: repo
+                repository_url: https://git.test/repo.git
+            """);
+        try
+        {
+            var config = ConfigLoader.Load(path);
+
+            Assert.Equal(@"C:\data\opencode.db", config.OpenCodeDb);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Rejects_config_without_repositories()
     {
         var path = Path.Combine(Path.GetTempPath(), "devplan-config-" + Guid.NewGuid() + ".yaml");

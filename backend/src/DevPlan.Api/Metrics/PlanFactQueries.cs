@@ -28,9 +28,21 @@ public sealed record PlanFactComputation(
 public sealed class PlanFactQueries(
     DevPlanDbContext db,
     ForecastSettingsService settings,
+    PlanFactCache cache,
     TimeProvider clock)
 {
-    public async Task<PlanFactComputation> ComputeAsync(
+    public Task<PlanFactComputation> ComputeAsync(
+        Guid? projectId,
+        Guid? stageId,
+        bool includeClosed,
+        bool includeArchived,
+        CancellationToken cancellationToken) =>
+        cache.GetOrCreateAsync(
+            $"{projectId?.ToString() ?? "-"}|{stageId?.ToString() ?? "-"}|{includeClosed}|{includeArchived}",
+            () => ComputeCoreAsync(projectId, stageId, includeClosed, includeArchived, cancellationToken),
+            cancellationToken);
+
+    private async Task<PlanFactComputation> ComputeCoreAsync(
         Guid? projectId,
         Guid? stageId,
         bool includeClosed,

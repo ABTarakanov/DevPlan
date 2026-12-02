@@ -31,13 +31,25 @@ public sealed class DashboardController(
     AlertQueries alertQueries,
     WorkloadQueries workloadQueries,
     UserManager<AppUser> userManager,
+    DashboardCache cache,
     TimeProvider clock,
     IOptions<HarnessOptions> options) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<DashboardResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<DashboardResponse> Get(CancellationToken cancellationToken)
+    public Task<DashboardResponse> Get(CancellationToken cancellationToken)
+    {
+        var canManage = User.IsInRole(AccessRoles.Admin)
+            || User.IsInRole(AccessRoles.Manager)
+            || User.IsInRole(AccessRoles.TechLead);
+        return cache.GetOrCreateAsync(
+            $"dashboard|{canManage}",
+            () => BuildAsync(canManage, cancellationToken),
+            cancellationToken);
+    }
+
+    private async Task<DashboardResponse> BuildAsync(bool canManage, CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
         var onlineSince = now - options.Value.OnlineWindow;
@@ -56,9 +68,6 @@ public sealed class DashboardController(
         var actorId = Guid.TryParse(userManager.GetUserId(User), out var parsedActor)
             ? parsedActor
             : Guid.Empty;
-        var canManage = User.IsInRole(AccessRoles.Admin)
-            || User.IsInRole(AccessRoles.Manager)
-            || User.IsInRole(AccessRoles.TechLead);
         var workload = await workloadQueries.TeamAsync(
             today, today, projectId: null, actorId, canManage, cancellationToken);
         var overloaded = workload.Members.Count(member =>

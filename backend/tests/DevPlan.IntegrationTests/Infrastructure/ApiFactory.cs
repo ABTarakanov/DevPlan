@@ -1,3 +1,4 @@
+using DevPlan.Domain.Organizations;
 using DevPlan.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -70,6 +71,30 @@ public sealed class ApiFactory() : ConfiguredApiFactory(TestDatabase.ConnectionS
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync(cancellationToken);
         await respawner!.ResetAsync(connection);
+
+        // Respawn не трогает organizations (на неё ссылаются пользователи), но тесты меняют
+        // пороги прогноза и сроки retention. Возвращаем настройки к значениям по умолчанию,
+        // иначе результат зависит от порядка тестов.
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DevPlanDbContext>();
+        var organization = await db.Organizations
+            .SingleAsync(item => item.Id == Organization.DefaultId, cancellationToken);
+        organization.PlanFactWarningPercent = Organization.DefaultPlanFactWarningPercent;
+        organization.PlanFactCriticalPercent = Organization.DefaultPlanFactCriticalPercent;
+        organization.AtRiskDays = Organization.DefaultAtRiskDays;
+        organization.IdleStageDays = Organization.DefaultIdleStageDays;
+        organization.AgentOfflineHours = Organization.DefaultAgentOfflineHours;
+        organization.TokenSpikeMultiplier = Organization.DefaultTokenSpikeMultiplier;
+        organization.TokenSpikeMinTokens = Organization.DefaultTokenSpikeMinTokens;
+        organization.RetentionTurnsDays = Organization.DefaultRetentionTurnsDays;
+        organization.RetentionSessionsMonths = Organization.DefaultRetentionSessionsMonths;
+        organization.RetentionCommitsMonths = Organization.DefaultRetentionCommitsMonths;
+        organization.RetentionDailyMetricsMonths = Organization.DefaultRetentionDailyMetricsMonths;
+        organization.RetentionForecastMonths = Organization.DefaultRetentionForecastMonths;
+        organization.RetentionAuditMonths = Organization.DefaultRetentionAuditMonths;
+        organization.RetentionIngestDays = Organization.DefaultRetentionIngestDays;
+        organization.RetentionAlertsMonths = Organization.DefaultRetentionAlertsMonths;
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<T> WithDatabaseAsync<T>(Func<DevPlanDbContext, Task<T>> action)

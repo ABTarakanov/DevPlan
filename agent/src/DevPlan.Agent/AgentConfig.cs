@@ -18,6 +18,12 @@ public sealed class AgentConfig
     public string ClaudeProjectsDir { get; set; } = "";
 
     /// <summary>База OpenCode (SQLite). Пусто — стандартный путь <c>~/.local/share/opencode/opencode.db</c>.</summary>
+    /// <remarks>
+    /// Псевдоним обязателен: <c>UnderscoredNamingConvention</c> превращает <c>OpenCodeDb</c> в
+    /// <c>open_code_db</c>, а контракт и пример конфига используют <c>opencode_db</c>. Без псевдонима
+    /// ключ молча игнорировался и агент читал OpenCode по стандартному пути.
+    /// </remarks>
+    [YamlMember(Alias = "opencode_db")]
     public string OpenCodeDb { get; set; } = "";
 
     public List<RepositoryConfig> Repositories { get; set; } = [];
