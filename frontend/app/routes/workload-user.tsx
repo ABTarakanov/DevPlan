@@ -40,6 +40,7 @@ import {
 } from "~/api/generated";
 import { ROLE_LABELS } from "~/auth/menu";
 import { requireUser } from "~/auth/session.server";
+import { WorkloadExplainer } from "~/components/WorkloadExplainer";
 import { formatDate, formatDateTime, formatNumber } from "~/lib/dates";
 import { formText, optionalText } from "~/lib/form";
 import {
@@ -375,6 +376,8 @@ export default function WorkloadUser() {
           </Group>
         </Group>
       </div>
+
+      <WorkloadExplainer />
 
       <Card withBorder padding="md">
         <Form method="get">

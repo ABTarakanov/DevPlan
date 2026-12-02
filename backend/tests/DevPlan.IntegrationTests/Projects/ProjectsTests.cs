@@ -89,6 +89,37 @@ public sealed class ProjectsTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
+    public async Task Two_sessions_with_same_new_branch_in_one_batch_create_one_stage()
+    {
+        var admin = await AdminBrowserAsync();
+        await CreateProjectAsync(admin);
+        var (agent, token) = await EnrolledAgentAsync(admin);
+        var batch = new
+        {
+            schema_version = "1.0",
+            batch_id = "duplicate-branch-batch",
+            agent_id = Guid.Empty,
+            sent_at = "2026-12-01T10:10:01Z",
+            events = new[]
+            {
+                Snapshot(1, "session-a", "stage/09-odna-vetka", "2026-12-01T10:10:00Z"),
+                Snapshot(1, "session-b", "stage/09-odna-vetka", "2026-12-01T10:11:00Z"),
+            },
+        };
+
+        using var response = await PostBatchAsync(agent, token, batch);
+        AssertStatus(HttpStatusCode.Accepted, response);
+
+        var counts = await Factory.WithDatabaseAsync(async db => (
+            Stages: await db.Stages.CountAsync(),
+            Mappings: await db.StageBranchMappings.CountAsync(),
+            Sessions: await db.WorkSessions.CountAsync()));
+        Assert.Equal(1, counts.Stages);
+        Assert.Equal(1, counts.Mappings);
+        Assert.Equal(2, counts.Sessions);
+    }
+
+    [Fact]
     public async Task Snapshot_and_commit_are_mapped_to_project_and_stage()
     {
         var admin = await AdminBrowserAsync();

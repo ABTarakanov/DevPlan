@@ -136,6 +136,11 @@ describe("экран «Занятость»", () => {
     expect(screen.getByText("Планы")).toBeInTheDocument();
     expect(screen.getAllByText("37,5 %").length).toBeGreaterThan(0);
     expect(screen.getByText("ИИ 1 ч · вручную 2 ч")).toBeInTheDocument();
+    expect(screen.getByText(/доля ИИ 33,3/)).toBeInTheDocument();
+    expect(screen.getByText(/связь 01\.12\.2026/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/не предназначены для расчёта зарплаты/),
+    ).toBeInTheDocument();
   });
 
   it("показывает отсутствие и подсказку для пустой команды", async () => {

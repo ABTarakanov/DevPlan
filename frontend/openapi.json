@@ -5997,6 +5997,54 @@
         },
         "additionalProperties": false
       },
+      "ModelTokenUsage": {
+        "required": [
+          "Model",
+          "Sessions",
+          "TokensCacheCreation",
+          "TokensCacheRead",
+          "TokensInput",
+          "TokensOutput",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "Model": {
+            "type": "string"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TokensInput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensOutput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheCreation": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheRead": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Токены и ходы по одной модели: нужны для детализации стадии и проекта."
+      },
       "PlanProgressSummary": {
         "required": [
           "CompletedSteps",
@@ -6094,6 +6142,7 @@
           "Id",
           "Key",
           "Members",
+          "Models",
           "Name",
           "Participants",
           "RecentCommits",
@@ -6166,6 +6215,12 @@
                 "$ref": "#/components/schemas/ProjectFacts"
               }
             ]
+          },
+          "Models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelTokenUsage"
+            }
           },
           "Repositories": {
             "type": "array",
@@ -6635,6 +6690,7 @@
           "History",
           "Id",
           "Key",
+          "Models",
           "Participants",
           "ProjectId",
           "ProjectKey",
@@ -6733,6 +6789,12 @@
                 "$ref": "#/components/schemas/StageFacts"
               }
             ]
+          },
+          "Models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModelTokenUsage"
+            }
           },
           "Participants": {
             "type": "array",

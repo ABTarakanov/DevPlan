@@ -30,6 +30,7 @@ import {
   type WorkloadMember,
 } from "~/api/generated";
 import { requireUser } from "~/auth/session.server";
+import { WorkloadExplainer } from "~/components/WorkloadExplainer";
 import { formatDateTime, formatNumber } from "~/lib/dates";
 import {
   ABSENCE_TYPE_LABELS,
@@ -112,9 +113,11 @@ function Metric({
 
 /** Полоска дней: цвет — загрузка дня, серый — выходной или нет активности. */
 function DayStrip({ days }: { days: WorkloadDay[] }) {
+  // Неделя и месяц видны целиком; длинный период (до 62 дней) сжимается до последних двух недель.
+  const visible = days.length <= 31 ? days : days.slice(-14);
   return (
     <Group gap={2} wrap="nowrap">
-      {days.slice(-14).map((day) => {
+      {visible.map((day) => {
         const percent = percentValue(day.LoadPercent);
         const color = day.CapacityMinutes === 0 ? "gray" : loadColor(percent);
         return (
@@ -157,6 +160,11 @@ function MemberRow({ member }: { member: WorkloadMember }) {
               : "отсутствие"}
           </Text>
         ) : null}
+        <Text size="xs" c="dimmed" mt={2}>
+          {member.AgentLastSeenAt
+            ? `связь ${formatDateTime(member.AgentLastSeenAt)}`
+            : "агент ещё не подключался"}
+        </Text>
       </Table.Td>
       <Table.Td>
         {member.Current ? (
@@ -190,7 +198,8 @@ function MemberRow({ member }: { member: WorkloadMember }) {
           w={120}
         />
         <Text size="xs" c="dimmed">
-          {formatPercent(todayLoad)}
+          {formatPercent(todayLoad)} · доля ИИ{" "}
+          {formatPercent(percentValue(member.Today.AiSharePercent))}
         </Text>
       </Table.Td>
       <Table.Td>
@@ -255,6 +264,8 @@ export default function Workload() {
           {range.to}
         </Text>
       </div>
+
+      <WorkloadExplainer />
 
       <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }}>
         <Metric
