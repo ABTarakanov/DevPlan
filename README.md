@@ -23,6 +23,7 @@
 - Этап 04 — [`docs/stages/04-zanyatost.md`](docs/stages/04-zanyatost.md)
 - Этап 05 — [`docs/stages/05-plan-fakt-eta.md`](docs/stages/05-plan-fakt-eta.md)
 - Этап 06 — [`docs/stages/06-otchety-i-pilot.md`](docs/stages/06-otchety-i-pilot.md)
+- Пилот Accounting — [`docs/pilot/accounting-pilot.md`](docs/pilot/accounting-pilot.md)
 - Настройка второго фактора — [`docs/stages/fix-0112-2fa-nastroika.md`](docs/stages/fix-0112-2fa-nastroika.md)
 - Второй фактор по умолчанию выключен — [`docs/stages/fix-0112-2fa-po-umolchaniyu.md`](docs/stages/fix-0112-2fa-po-umolchaniyu.md)
 - Агент — [`agent/README.md`](agent/README.md)
@@ -146,5 +147,6 @@ dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-proje
 
 ## Дальше
 
-1. После пилота: графики план vs факт, сгорание токенов и динамика ETA; причины отклонений; внешние каналы уведомлений.
-2. После пилота: производственный календарь и праздники для ETA, согласование отсутствий и ручных отметок.
+1. Пилот в команде Accounting — [план](docs/pilot/accounting-pilot.md): 2–3 разработчика, 10 рабочих дней, сверка с `claude-usage.ps1` и решение о тираже.
+2. После пилота: графики план vs факт, сгорание токенов и динамика ETA; причины отклонений; внешние каналы уведомлений.
+3. После пилота: производственный календарь и праздники для ETA, согласование отсутствий и ручных отметок.
