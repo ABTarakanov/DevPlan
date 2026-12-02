@@ -1,4 +1,6 @@
+using DevPlan.Api.Audit;
 using DevPlan.Api.Auth;
+using DevPlan.Domain.Audit;
 using DevPlan.Domain.Harness;
 using DevPlan.Domain.Users;
 using DevPlan.Infrastructure.Data;
@@ -22,6 +24,7 @@ namespace DevPlan.Api.Ingest;
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 public sealed partial class AgentsController(
     DevPlanDbContext db,
+    AuditService audit,
     UserManager<AppUser> userManager,
     AgentTokenService tokens,
     IOptions<HarnessOptions> options,
@@ -131,9 +134,21 @@ public sealed partial class AgentsController(
     public async Task<IActionResult> Revoke(Guid id)
     {
         var actor = Guid.TryParse(userManager.GetUserId(User), out var actorId) ? actorId : (Guid?)null;
-        return await tokens.RevokeAgentAsync(id, actor, HttpContext.RequestAborted)
-            ? NoContent()
-            : Problem(StatusCodes.Status404NotFound, "Агент не найден.");
+        var revoked = await tokens.RevokeAgentAsync(id, actor, HttpContext.RequestAborted);
+        if (!revoked)
+        {
+            return Problem(StatusCodes.Status404NotFound, "Агент не найден.");
+        }
+
+        await audit.RecordAsync(
+            actor,
+            AuditActions.AgentRevoke,
+            "Agent",
+            id.ToString(),
+            null,
+            new { revoked = true },
+            HttpContext.RequestAborted);
+        return NoContent();
     }
 
     private string Status(Agent agent, DateTimeOffset now)

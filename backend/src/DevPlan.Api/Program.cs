@@ -1,9 +1,12 @@
+using DevPlan.Api.Audit;
 using DevPlan.Api.Auth;
 using DevPlan.Api.Contract;
 using DevPlan.Api.Health;
 using DevPlan.Api.Ingest;
 using DevPlan.Api.Metrics;
 using DevPlan.Api.Projects;
+using DevPlan.Api.Reports;
+using DevPlan.Api.Retention;
 using DevPlan.Api.Security;
 using DevPlan.Api.Users;
 using DevPlan.Api.Workload;
@@ -53,9 +56,15 @@ builder.Services.AddScoped<PlanFactQueries>();
 builder.Services.AddScoped<AlertService>();
 builder.Services.AddScoped<AlertQueries>();
 builder.Services.AddScoped<ForecastSnapshotService>();
+builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<AuditQueries>();
+builder.Services.AddScoped<ReportQueries>();
+builder.Services.AddScoped<RetentionSettingsService>();
+builder.Services.AddScoped<RetentionService>();
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<MetricsWorker>();
+    builder.Services.AddHostedService<RetentionWorker>();
 }
 
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>(DatabaseHealthCheck.Name);

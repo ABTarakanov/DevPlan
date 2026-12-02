@@ -1,5 +1,10 @@
+using DevPlan.Api.Audit;
 using DevPlan.Api.Auth;
+using DevPlan.Domain.Audit;
+using DevPlan.Domain.Organizations;
+using DevPlan.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DevPlan.Api.Metrics;
@@ -12,7 +17,9 @@ namespace DevPlan.Api.Metrics;
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType(StatusCodes.Status403Forbidden)]
 public sealed class ForecastSettingsController(
-    ForecastSettingsService settings) : ControllerBase
+    ForecastSettingsService settings,
+    AuditService audit,
+    UserManager<AppUser> userManager) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<ForecastThresholds>(StatusCodes.Status200OK)]
@@ -28,7 +35,18 @@ public sealed class ForecastSettingsController(
     {
         try
         {
-            return await settings.UpdateAsync(request, HttpContext.RequestAborted);
+            var before = await settings.GetAsync(HttpContext.RequestAborted);
+            var updated = await settings.UpdateAsync(request, HttpContext.RequestAborted);
+            var actorId = Guid.TryParse(userManager.GetUserId(User), out var id) ? id : (Guid?)null;
+            await audit.RecordAsync(
+                actorId,
+                AuditActions.SettingsForecastUpdate,
+                "Organization",
+                Organization.DefaultId.ToString(),
+                before,
+                updated,
+                HttpContext.RequestAborted);
+            return updated;
         }
         catch (ForecastSettingsException exception)
         {

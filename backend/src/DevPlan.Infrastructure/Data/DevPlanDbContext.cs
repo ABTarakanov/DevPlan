@@ -1,3 +1,4 @@
+using DevPlan.Domain.Audit;
 using DevPlan.Domain.Harness;
 using DevPlan.Domain.Metrics;
 using DevPlan.Domain.Organizations;
@@ -79,6 +80,10 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
 
     public DbSet<Alert> Alerts => Set<Alert>();
 
+    public DbSet<DailyMetric> DailyMetrics => Set<DailyMetric>();
+
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -92,6 +97,22 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             organization.Property(o => o.PlanFactWarningPercent).HasPrecision(9, 2);
             organization.Property(o => o.PlanFactCriticalPercent).HasPrecision(9, 2);
             organization.Property(o => o.TokenSpikeMultiplier).HasPrecision(9, 2);
+            organization.Property(o => o.RetentionTurnsDays)
+                .HasDefaultValue(Organization.DefaultRetentionTurnsDays);
+            organization.Property(o => o.RetentionSessionsMonths)
+                .HasDefaultValue(Organization.DefaultRetentionSessionsMonths);
+            organization.Property(o => o.RetentionCommitsMonths)
+                .HasDefaultValue(Organization.DefaultRetentionCommitsMonths);
+            organization.Property(o => o.RetentionDailyMetricsMonths)
+                .HasDefaultValue(Organization.DefaultRetentionDailyMetricsMonths);
+            organization.Property(o => o.RetentionForecastMonths)
+                .HasDefaultValue(Organization.DefaultRetentionForecastMonths);
+            organization.Property(o => o.RetentionAuditMonths)
+                .HasDefaultValue(Organization.DefaultRetentionAuditMonths);
+            organization.Property(o => o.RetentionIngestDays)
+                .HasDefaultValue(Organization.DefaultRetentionIngestDays);
+            organization.Property(o => o.RetentionAlertsMonths)
+                .HasDefaultValue(Organization.DefaultRetentionAlertsMonths);
             organization.HasData(new Organization
             {
                 Id = Organization.DefaultId,
@@ -606,9 +627,52 @@ public class DevPlanDbContext : IdentityDbContext<AppUser, AppRole, Guid>
                 .OnDelete(DeleteBehavior.SetNull);
         });
 
-        builder.Entity<StageStatusHistory>(history =>
+        builder.Entity<DailyMetric>(metric =>
         {
-            history.ToTable("stage_status_history");
+            metric.ToTable("daily_metrics");
+            metric.HasKey(item => item.Id);
+            metric.HasIndex(item => new { item.UserId, item.WorkDate });
+            metric.HasIndex(item => new { item.StageId, item.WorkDate });
+            metric.HasIndex(item => new { item.ProjectId, item.WorkDate });
+            metric.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(item => item.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            metric.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(item => item.ProjectId)
+                .OnDelete(DeleteBehavior.SetNull);
+            metric.HasOne<Stage>()
+                .WithMany()
+                .HasForeignKey(item => item.StageId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<AuditEntry>(audit =>
+        {
+            audit.ToTable("audit_log");
+            audit.HasKey(item => item.Id);
+            audit.Property(item => item.Action).HasMaxLength(AuditEntry.ActionMaxLength).IsRequired();
+            audit.Property(item => item.EntityType).HasMaxLength(AuditEntry.EntityTypeMaxLength).IsRequired();
+            audit.Property(item => item.EntityId).HasMaxLength(AuditEntry.EntityIdMaxLength);
+            audit.Property(item => item.ActorName).HasMaxLength(AuditEntry.ActorNameMaxLength);
+            audit.Property(item => item.Ip).HasMaxLength(AuditEntry.IpMaxLength);
+            audit.HasIndex(item => item.CreatedAt);
+            audit.HasIndex(item => new { item.Action, item.CreatedAt });
+            audit.HasIndex(item => new { item.EntityType, item.EntityId });
+            audit.HasIndex(item => new { item.ActorId, item.CreatedAt });
+            audit.HasOne<Organization>()
+                .WithMany()
+                .HasForeignKey(item => item.OrganizationId)
+                .OnDelete(DeleteBehavior.Restrict);
+            audit.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(item => item.ActorId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<StageStatusHistory>(history =>
+        {            history.ToTable("stage_status_history");
             history.HasKey(h => h.Id);
             history.Property(h => h.FromStatus).HasConversion<string>().HasMaxLength(32);
             history.Property(h => h.ToStatus).HasConversion<string>().HasMaxLength(32);

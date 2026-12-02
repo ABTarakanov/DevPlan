@@ -23,6 +23,22 @@ public class Organization
 
     public const long DefaultTokenSpikeMinTokens = 1_000_000;
 
+    public const int DefaultRetentionTurnsDays = 90;
+
+    public const int DefaultRetentionSessionsMonths = 24;
+
+    public const int DefaultRetentionCommitsMonths = 24;
+
+    public const int DefaultRetentionDailyMetricsMonths = 36;
+
+    public const int DefaultRetentionForecastMonths = 24;
+
+    public const int DefaultRetentionAuditMonths = 24;
+
+    public const int DefaultRetentionIngestDays = 30;
+
+    public const int DefaultRetentionAlertsMonths = 12;
+
     public Guid Id { get; set; }
 
     public string Name { get; set; } = "DevPlan";
@@ -50,6 +66,30 @@ public class Organization
 
     /// <summary>Минимум токенов за день, ниже которого всплеск не считается значимым.</summary>
     public long TokenSpikeMinTokens { get; set; } = DefaultTokenSpikeMinTokens;
+
+    /// <summary>Срок хранения сырых ходов; перед удалением агрегируются в <c>daily_metrics</c>.</summary>
+    public int RetentionTurnsDays { get; set; } = DefaultRetentionTurnsDays;
+
+    /// <summary>Срок хранения сессий, месяцев.</summary>
+    public int RetentionSessionsMonths { get; set; } = DefaultRetentionSessionsMonths;
+
+    /// <summary>Срок хранения коммитов, месяцев.</summary>
+    public int RetentionCommitsMonths { get; set; } = DefaultRetentionCommitsMonths;
+
+    /// <summary>Срок хранения дневных агрегатов, месяцев.</summary>
+    public int RetentionDailyMetricsMonths { get; set; } = DefaultRetentionDailyMetricsMonths;
+
+    /// <summary>Срок хранения снимков прогноза, месяцев.</summary>
+    public int RetentionForecastMonths { get; set; } = DefaultRetentionForecastMonths;
+
+    /// <summary>Срок хранения аудита, месяцев.</summary>
+    public int RetentionAuditMonths { get; set; } = DefaultRetentionAuditMonths;
+
+    /// <summary>Срок хранения принятых ingest-батчей и событий, дней.</summary>
+    public int RetentionIngestDays { get; set; } = DefaultRetentionIngestDays;
+
+    /// <summary>Срок хранения закрытых алертов, месяцев.</summary>
+    public int RetentionAlertsMonths { get; set; } = DefaultRetentionAlertsMonths;
 
     public DateTimeOffset CreatedAt { get; set; } = new(2026, 11, 30, 0, 0, 0, TimeSpan.Zero);
 }

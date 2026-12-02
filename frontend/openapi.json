@@ -401,6 +401,190 @@
         }
       }
     },
+    "/api/v1/audit": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Страница аудита с фильтрами; новые записи сверху.",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/actions": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Список действий для фильтра на экране.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/entity-types": {
+      "get": {
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Список типов сущностей для фильтра на экране.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
@@ -1956,6 +2140,521 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/project/{projectId}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Отчёт по проекту: стадии с планом / фактом, участники и строка Redmine.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "includeClosed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectReportResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/employee/{userId}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Отчёт по сотруднику за период: активность, токены, загрузка и отметки.",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/adoption": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Отчёт о внедрении ИИ: доля стадий с активностью, токены и активное время (P1).",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdoptionReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/export": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Экспорт отчёта CSV или XLSX. Для проекта — стадии и участники, для сотрудника — дни и стадии.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Тип экспортируемого отчёта.",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ReportExportKind"
+                }
+              ],
+              "description": "Тип экспортируемого отчёта."
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "Формат экспорта отчёта.",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ReportExportFormat"
+                }
+              ],
+              "description": "Формат экспорта отчёта."
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "includeClosed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/retention": {
+      "get": {
+        "tags": [
+          "RetentionSettings"
+        ],
+        "summary": "Текущие сроки хранения.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionSettings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "RetentionSettings"
+        ],
+        "summary": "Полная замена сроков хранения; действует на новые запуски очистки.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateRetentionSettingsRequest"
+                  }
+                ],
+                "description": "Полная замена сроков хранения; доступна администратору."
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateRetentionSettingsRequest"
+                  }
+                ],
+                "description": "Полная замена сроков хранения; доступна администратору."
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateRetentionSettingsRequest"
+                  }
+                ],
+                "description": "Полная замена сроков хранения; доступна администратору."
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/retention/run": {
+      "post": {
+        "tags": [
+          "RetentionSettings"
+        ],
+        "summary": "Запустить очистку сейчас, не дожидаясь фоновой задачи.",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionRunResponse"
                 }
               }
             }
@@ -5145,6 +5844,121 @@
         },
         "additionalProperties": false
       },
+      "AdoptionProjectRow": {
+        "required": [
+          "ActiveHours",
+          "ProjectId",
+          "ProjectKey",
+          "ProjectName",
+          "Sessions",
+          "Stages",
+          "StagesWithAi",
+          "Tokens"
+        ],
+        "type": "object",
+        "properties": {
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ProjectKey": {
+            "type": "string"
+          },
+          "ProjectName": {
+            "type": "string"
+          },
+          "Stages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "StagesWithAi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Доля стадий с активностью ИИ и расход токенов (P1)."
+      },
+      "AdoptionReportResponse": {
+        "required": [
+          "ActiveHours",
+          "From",
+          "GeneratedAt",
+          "Projects",
+          "Sessions",
+          "Stages",
+          "StagesWithAi",
+          "To",
+          "Tokens"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "From": {
+            "type": "string",
+            "format": "date"
+          },
+          "To": {
+            "type": "string",
+            "format": "date"
+          },
+          "Stages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "StagesWithAi": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "StagesWithAiPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "Tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensPerAiStage": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdoptionProjectRow"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "AgentConfigResponse": {
         "required": [
           "agent_id",
@@ -5474,6 +6288,94 @@
           }
         },
         "additionalProperties": false
+      },
+      "AuditItem": {
+        "required": [
+          "Action",
+          "CreatedAt",
+          "EntityType",
+          "Id"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ActorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ActorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Action": {
+            "type": "string"
+          },
+          "EntityType": {
+            "type": "string"
+          },
+          "EntityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "Before": {
+            "type": "string",
+            "nullable": true
+          },
+          "After": {
+            "type": "string",
+            "nullable": true
+          },
+          "Ip": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Запись аудита для экрана и API."
+      },
+      "AuditResponse": {
+        "required": [
+          "GeneratedAt",
+          "Items",
+          "Page",
+          "PageSize",
+          "Total"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditItem"
+            }
+          },
+          "Page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Страница аудита с фильтрами и общим числом записей."
       },
       "BatchRequest": {
         "required": [
@@ -6373,6 +7275,300 @@
           }
         },
         "additionalProperties": false
+      },
+      "EmployeeReportDay": {
+        "required": [
+          "ActiveHours",
+          "Commits",
+          "Date",
+          "ManualMinutes",
+          "PeopleHours",
+          "Sessions",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "Date": {
+            "type": "string",
+            "format": "date"
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "День сотрудника: активность, токены, ручные отметки и коммиты."
+      },
+      "EmployeeReportResponse": {
+        "required": [
+          "Days",
+          "From",
+          "GeneratedAt",
+          "RedmineLine",
+          "Stages",
+          "To",
+          "Totals",
+          "User"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "User": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeReportUser"
+              }
+            ],
+            "description": "Сотрудник в отчёте."
+          },
+          "From": {
+            "type": "string",
+            "format": "date"
+          },
+          "To": {
+            "type": "string",
+            "format": "date"
+          },
+          "Totals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmployeeReportTotals"
+              }
+            ],
+            "description": "Итоги отчёта по сотруднику за период."
+          },
+          "Days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeReportDay"
+            }
+          },
+          "Stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeReportStage"
+            }
+          },
+          "RedmineLine": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RedmineLine"
+              }
+            ],
+            "description": "Строка для отчёта в стиле Redmine."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ответ отчёта по сотруднику."
+      },
+      "EmployeeReportStage": {
+        "required": [
+          "ActiveHours",
+          "Commits",
+          "ManualMinutes",
+          "PeopleHours",
+          "Sessions",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "ProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ProjectKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "ProjectName": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "StageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "StageTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Разрез активности сотрудника по проекту и стадии."
+      },
+      "EmployeeReportTotals": {
+        "required": [
+          "ActiveDays",
+          "ActiveHours",
+          "Commits",
+          "ManualMinutes",
+          "PeopleHours",
+          "Sessions",
+          "TokensCacheCreation",
+          "TokensCacheRead",
+          "TokensInput",
+          "TokensOutput",
+          "TokensTotal",
+          "Turns"
+        ],
+        "type": "object",
+        "properties": {
+          "TokensTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensInput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensOutput": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheCreation": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensCacheRead": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ActiveDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Итоги отчёта по сотруднику за период."
+      },
+      "EmployeeReportUser": {
+        "required": [
+          "CapacityMinutesPerDay",
+          "DisplayName",
+          "Id",
+          "TimeZone",
+          "UserName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "UserName": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Role": {
+            "type": "string",
+            "nullable": true
+          },
+          "TimeZone": {
+            "type": "string"
+          },
+          "CapacityMinutesPerDay": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Сотрудник в отчёте."
       },
       "EnrollmentCodeRequest": {
         "type": "object",
@@ -7869,6 +9065,246 @@
         },
         "additionalProperties": false
       },
+      "ProjectParticipantRow": {
+        "required": [
+          "ActiveHours",
+          "Commits",
+          "DisplayName",
+          "ManualMinutes",
+          "PeopleHours",
+          "Sessions",
+          "Tokens",
+          "Turns",
+          "UserId"
+        ],
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "Role": {
+            "type": "string",
+            "nullable": true
+          },
+          "Tokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ManualMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Sessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Turns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Участник проекта и его вклад в проектные стадии."
+      },
+      "ProjectReportProject": {
+        "required": [
+          "CreatedAt",
+          "Id",
+          "Key",
+          "Name",
+          "Status"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Key": {
+            "type": "string"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectStatus"
+              }
+            ]
+          },
+          "OwnerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "StartDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "DueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "CreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Карточка проекта в отчёте."
+      },
+      "ProjectReportResponse": {
+        "required": [
+          "GeneratedAt",
+          "Participants",
+          "Project",
+          "RedmineLines",
+          "Stages",
+          "Summary"
+        ],
+        "type": "object",
+        "properties": {
+          "GeneratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Project": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectReportProject"
+              }
+            ],
+            "description": "Карточка проекта в отчёте."
+          },
+          "Summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectReportSummary"
+              }
+            ],
+            "description": "Итоги отчёта по проекту."
+          },
+          "Stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanFactRow"
+            }
+          },
+          "Participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectParticipantRow"
+            }
+          },
+          "RedmineLines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RedmineLine"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ответ отчёта по проекту: стадии с планом / фактом, участники и строка Redmine."
+      },
+      "ProjectReportSummary": {
+        "required": [
+          "ActualActiveHours",
+          "ActualPeopleHours",
+          "ActualTokens",
+          "ClosedStages",
+          "Commits",
+          "Participants",
+          "PlannedActiveHours",
+          "PlannedPeopleHours",
+          "PlannedTokens",
+          "Stages"
+        ],
+        "type": "object",
+        "properties": {
+          "Stages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ClosedStages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Participants": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PlannedTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ActualTokens": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "TokensPercent": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal",
+            "nullable": true
+          },
+          "PlannedActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ActualActiveHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "PlannedPeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "ActualPeopleHours": {
+            "pattern": "^-?\\d+(\\.\\d+)?$",
+            "type": "string",
+            "format": "decimal"
+          },
+          "Commits": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Итоги отчёта по проекту."
+      },
       "ProjectRepositoryItem": {
         "required": [
           "FixPattern",
@@ -8010,6 +9446,27 @@
         "additionalProperties": false,
         "description": "Коды восстановления выдаются один раз."
       },
+      "RedmineLine": {
+        "required": [
+          "Key",
+          "Text",
+          "Title"
+        ],
+        "type": "object",
+        "properties": {
+          "Key": {
+            "type": "string"
+          },
+          "Title": {
+            "type": "string"
+          },
+          "Text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Строка для отчёта в стиле Redmine."
+      },
       "RejectedEvent": {
         "required": [
           "code",
@@ -8029,6 +9486,157 @@
           }
         },
         "additionalProperties": false
+      },
+      "ReportExportFormat": {
+        "enum": [
+          "Csv",
+          "Xlsx"
+        ],
+        "type": "string",
+        "description": "Формат экспорта отчёта."
+      },
+      "ReportExportKind": {
+        "enum": [
+          "Project",
+          "Employee"
+        ],
+        "type": "string",
+        "description": "Тип экспортируемого отчёта."
+      },
+      "RetentionCleanupResult": {
+        "required": [
+          "AggregatedDailyMetrics",
+          "DeletedAlerts",
+          "DeletedAuditEntries",
+          "DeletedCommits",
+          "DeletedForecastSnapshots",
+          "DeletedIngestBatches",
+          "DeletedIngestEvents",
+          "DeletedSessions",
+          "DeletedTurns"
+        ],
+        "type": "object",
+        "properties": {
+          "AggregatedDailyMetrics": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedTurns": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedSessions": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedCommits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedForecastSnapshots": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedAuditEntries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedIngestBatches": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedIngestEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeletedAlerts": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Что сделала плановая очистка. Нули — удалять было нечего."
+      },
+      "RetentionRunResponse": {
+        "required": [
+          "RanAt",
+          "Result",
+          "Settings"
+        ],
+        "type": "object",
+        "properties": {
+          "RanAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Settings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RetentionSettings"
+              }
+            ],
+            "description": "Сроки хранения данных организации (ТЗ 8.4)."
+          },
+          "Result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RetentionCleanupResult"
+              }
+            ],
+            "description": "Что сделала плановая очистка. Нули — удалять было нечего."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Результат ручного запуска очистки с экрана администратора."
+      },
+      "RetentionSettings": {
+        "required": [
+          "AlertsMonths",
+          "AuditMonths",
+          "CommitsMonths",
+          "DailyMetricsMonths",
+          "ForecastMonths",
+          "IngestDays",
+          "SessionsMonths",
+          "TurnsDays"
+        ],
+        "type": "object",
+        "properties": {
+          "TurnsDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "SessionsMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CommitsMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DailyMetricsMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ForecastMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AuditMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "IngestDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "AlertsMonths": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Сроки хранения данных организации (ТЗ 8.4)."
       },
       "SecuritySettingChangeResponse": {
         "required": [
@@ -9396,6 +11004,71 @@
         },
         "additionalProperties": false
       },
+      "UpdateRetentionSettingsRequest": {
+        "required": [
+          "AlertsMonths",
+          "AuditMonths",
+          "CommitsMonths",
+          "DailyMetricsMonths",
+          "ForecastMonths",
+          "IngestDays",
+          "SessionsMonths",
+          "TurnsDays"
+        ],
+        "type": "object",
+        "properties": {
+          "TurnsDays": {
+            "maximum": 3650,
+            "minimum": 7,
+            "type": "integer",
+            "format": "int32"
+          },
+          "SessionsMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "CommitsMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "DailyMetricsMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "ForecastMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "AuditMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "IngestDays": {
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "AlertsMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Полная замена сроков хранения; доступна администратору."
+      },
       "UpdateStagePlanRequest": {
         "required": [
           "PlannedTokensBasis"
@@ -10102,6 +11775,10 @@
       "description": "Алерты: перед чтением условия пересчитываются, чтобы экран не показывал устаревший статус.\r\nПодтверждение и закрытие — тимлид+; закрытый алерт при повторе условия создаётся заново."
     },
     {
+      "name": "Audit",
+      "description": "Аудит доступен только администратору. Сам просмотр аудита тоже записывается: видно,\r\nкто и когда читал журнал."
+    },
+    {
       "name": "Auth",
       "description": "Вход и текущий пользователь. Аутентификация — cookie; токенов в JS нет."
     },
@@ -10128,6 +11805,14 @@
     {
       "name": "Projects",
       "description": "Проекты и репозитории. Читают все полные сессии; создают, меняют и архивируют — администратор и руководитель."
+    },
+    {
+      "name": "Reports",
+      "description": "Отчёты по проекту и сотруднику, строка Redmine и экспорт CSV/XLSX.\r\nПроектные отчёты — тимлид+, отчёт сотрудника — тимлид+ или сам сотрудник."
+    },
+    {
+      "name": "RetentionSettings",
+      "description": "Сроки хранения и ручной запуск очистки — только администратор. Изменение сроков\r\nи сама очистка записываются в аудит."
     },
     {
       "name": "SecuritySettings",

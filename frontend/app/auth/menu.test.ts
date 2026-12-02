@@ -12,10 +12,13 @@ describe("меню по роли", () => {
       "Занятость",
       "План / факт",
       "Алерты",
+      "Отчёты",
       "Агенты",
       "Пользователи",
       "Безопасность",
       "Пороги прогноза",
+      "Аудит",
+      "Хранение данных",
       "Мой профиль",
     ]);
   });
@@ -33,12 +36,15 @@ describe("меню по роли", () => {
     ]);
   });
 
-  it("тимлид видит план / факт и алерты, но не админские настройки", () => {
+  it("тимлид видит план / факт, алерты и отчёты, но не админские настройки", () => {
     const labels = menuItems("TechLead").map((item) => item.label);
     expect(labels).toContain("План / факт");
     expect(labels).toContain("Алерты");
+    expect(labels).toContain("Отчёты");
     expect(labels).not.toContain("Пользователи");
     expect(labels).not.toContain("Безопасность");
     expect(labels).not.toContain("Пороги прогноза");
+    expect(labels).not.toContain("Аудит");
+    expect(labels).not.toContain("Хранение данных");
   });
 });

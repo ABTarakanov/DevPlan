@@ -26,6 +26,34 @@ export type ActivateStagePlanRequest = {
 };
 
 /**
+ * Доля стадий с активностью ИИ и расход токенов (P1).
+ */
+export type AdoptionProjectRow = {
+    ProjectId: string;
+    ProjectKey: string;
+    ProjectName: string;
+    Stages: number;
+    StagesWithAi: number;
+    Tokens: number;
+    ActiveHours: string;
+    Sessions: number;
+};
+
+export type AdoptionReportResponse = {
+    GeneratedAt: string;
+    From: string;
+    To: string;
+    Stages: number;
+    StagesWithAi: number;
+    StagesWithAiPercent?: string | null;
+    Tokens: number;
+    TokensPerAiStage?: number | null;
+    ActiveHours: string;
+    Sessions: number;
+    Projects: Array<AdoptionProjectRow>;
+};
+
+/**
  * Конфигурация агента с сервера.
  */
 export type AgentConfigResponse = {
@@ -107,6 +135,33 @@ export type AlertsResponse = {
 
 export type ArchiveRequest = {
     Reason: string;
+};
+
+/**
+ * Запись аудита для экрана и API.
+ */
+export type AuditItem = {
+    Id: string;
+    CreatedAt: string;
+    ActorId?: string | null;
+    ActorName?: string | null;
+    Action: string;
+    EntityType: string;
+    EntityId?: string | null;
+    Before?: string | null;
+    After?: string | null;
+    Ip?: string | null;
+};
+
+/**
+ * Страница аудита с фильтрами и общим числом записей.
+ */
+export type AuditResponse = {
+    GeneratedAt: string;
+    Items: Array<AuditItem>;
+    Page: number;
+    PageSize: number;
+    Total: number;
 };
 
 /**
@@ -350,6 +405,92 @@ export type DeveloperWorkloadResponse = {
     Stages: Array<WorkloadStageItem>;
     CanEditManualTime: boolean;
     CanEditAbsences: boolean;
+};
+
+/**
+ * День сотрудника: активность, токены, ручные отметки и коммиты.
+ */
+export type EmployeeReportDay = {
+    Date: string;
+    TokensTotal: number;
+    ActiveHours: string;
+    ManualMinutes: number;
+    PeopleHours: string;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+};
+
+/**
+ * Ответ отчёта по сотруднику.
+ */
+export type EmployeeReportResponse = {
+    GeneratedAt: string;
+    /**
+     * Сотрудник в отчёте.
+     */
+    User: EmployeeReportUser;
+    From: string;
+    To: string;
+    /**
+     * Итоги отчёта по сотруднику за период.
+     */
+    Totals: EmployeeReportTotals;
+    Days: Array<EmployeeReportDay>;
+    Stages: Array<EmployeeReportStage>;
+    /**
+     * Строка для отчёта в стиле Redmine.
+     */
+    RedmineLine: RedmineLine;
+};
+
+/**
+ * Разрез активности сотрудника по проекту и стадии.
+ */
+export type EmployeeReportStage = {
+    ProjectId?: string | null;
+    ProjectKey?: string | null;
+    ProjectName?: string | null;
+    StageId?: string | null;
+    StageKey?: string | null;
+    StageTitle?: string | null;
+    TokensTotal: number;
+    ActiveHours: string;
+    ManualMinutes: number;
+    PeopleHours: string;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+};
+
+/**
+ * Итоги отчёта по сотруднику за период.
+ */
+export type EmployeeReportTotals = {
+    TokensTotal: number;
+    TokensInput: number;
+    TokensOutput: number;
+    TokensCacheCreation: number;
+    TokensCacheRead: number;
+    ActiveHours: string;
+    ManualMinutes: number;
+    PeopleHours: string;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+    ActiveDays: number;
+};
+
+/**
+ * Сотрудник в отчёте.
+ */
+export type EmployeeReportUser = {
+    Id: string;
+    UserName: string;
+    DisplayName: string;
+    Role?: string | null;
+    TimeZone: string;
+    CapacityMinutesPerDay: number;
 };
 
 /**
@@ -757,6 +898,73 @@ export type ProjectParticipant = {
     DisplayName: string;
 };
 
+/**
+ * Участник проекта и его вклад в проектные стадии.
+ */
+export type ProjectParticipantRow = {
+    UserId: string;
+    DisplayName: string;
+    Role?: string | null;
+    Tokens: number;
+    ActiveHours: string;
+    ManualMinutes: number;
+    PeopleHours: string;
+    Sessions: number;
+    Turns: number;
+    Commits: number;
+    LastActivityAt?: string | null;
+};
+
+/**
+ * Карточка проекта в отчёте.
+ */
+export type ProjectReportProject = {
+    Id: string;
+    Key: string;
+    Name: string;
+    Status: ProjectStatus;
+    OwnerId?: string | null;
+    OwnerName?: string | null;
+    StartDate?: string | null;
+    DueDate?: string | null;
+    CreatedAt: string;
+};
+
+/**
+ * Ответ отчёта по проекту: стадии с планом / фактом, участники и строка Redmine.
+ */
+export type ProjectReportResponse = {
+    GeneratedAt: string;
+    /**
+     * Карточка проекта в отчёте.
+     */
+    Project: ProjectReportProject;
+    /**
+     * Итоги отчёта по проекту.
+     */
+    Summary: ProjectReportSummary;
+    Stages: Array<PlanFactRow>;
+    Participants: Array<ProjectParticipantRow>;
+    RedmineLines: Array<RedmineLine>;
+};
+
+/**
+ * Итоги отчёта по проекту.
+ */
+export type ProjectReportSummary = {
+    Stages: number;
+    ClosedStages: number;
+    Participants: number;
+    PlannedTokens: number;
+    ActualTokens: number;
+    TokensPercent?: string | null;
+    PlannedActiveHours: string;
+    ActualActiveHours: string;
+    PlannedPeopleHours: string;
+    ActualPeopleHours: string;
+    Commits: number;
+};
+
 export type ProjectRepositoryItem = {
     Id: string;
     Provider: string;
@@ -797,10 +1005,73 @@ export type RecoveryCodesResponse = {
     RecoveryCodes: Array<string>;
 };
 
+/**
+ * Строка для отчёта в стиле Redmine.
+ */
+export type RedmineLine = {
+    Key: string;
+    Title: string;
+    Text: string;
+};
+
 export type RejectedEvent = {
     event_id: string;
     code: string;
     message: string;
+};
+
+/**
+ * Формат экспорта отчёта.
+ */
+export type ReportExportFormat = 'Csv' | 'Xlsx';
+
+/**
+ * Тип экспортируемого отчёта.
+ */
+export type ReportExportKind = 'Project' | 'Employee';
+
+/**
+ * Что сделала плановая очистка. Нули — удалять было нечего.
+ */
+export type RetentionCleanupResult = {
+    AggregatedDailyMetrics: number;
+    DeletedTurns: number;
+    DeletedSessions: number;
+    DeletedCommits: number;
+    DeletedForecastSnapshots: number;
+    DeletedAuditEntries: number;
+    DeletedIngestBatches: number;
+    DeletedIngestEvents: number;
+    DeletedAlerts: number;
+};
+
+/**
+ * Результат ручного запуска очистки с экрана администратора.
+ */
+export type RetentionRunResponse = {
+    RanAt: string;
+    /**
+     * Сроки хранения данных организации (ТЗ 8.4).
+     */
+    Settings: RetentionSettings;
+    /**
+     * Что сделала плановая очистка. Нули — удалять было нечего.
+     */
+    Result: RetentionCleanupResult;
+};
+
+/**
+ * Сроки хранения данных организации (ТЗ 8.4).
+ */
+export type RetentionSettings = {
+    TurnsDays: number;
+    SessionsMonths: number;
+    CommitsMonths: number;
+    DailyMetricsMonths: number;
+    ForecastMonths: number;
+    AuditMonths: number;
+    IngestDays: number;
+    AlertsMonths: number;
 };
 
 /**
@@ -1155,6 +1426,20 @@ export type UpdateRepositoryRequest = {
     DefaultBranch?: string | null;
     StagePattern?: string | null;
     FixPattern?: string | null;
+};
+
+/**
+ * Полная замена сроков хранения; доступна администратору.
+ */
+export type UpdateRetentionSettingsRequest = {
+    TurnsDays: number;
+    SessionsMonths: number;
+    CommitsMonths: number;
+    DailyMetricsMonths: number;
+    ForecastMonths: number;
+    AuditMonths: number;
+    IngestDays: number;
+    AlertsMonths: number;
 };
 
 /**
@@ -1552,6 +1837,101 @@ export type PostApiV1AlertsByIdResolveResponses = {
 };
 
 export type PostApiV1AlertsByIdResolveResponse = PostApiV1AlertsByIdResolveResponses[keyof PostApiV1AlertsByIdResolveResponses];
+
+export type GetApiV1AuditData = {
+    body?: never;
+    path?: never;
+    query?: {
+        action?: string;
+        entityType?: string;
+        actorId?: string;
+        from?: string;
+        to?: string;
+        page?: number;
+        pageSize?: number;
+    };
+    url: '/api/v1/audit';
+};
+
+export type GetApiV1AuditErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1AuditError = GetApiV1AuditErrors[keyof GetApiV1AuditErrors];
+
+export type GetApiV1AuditResponses = {
+    /**
+     * OK
+     */
+    200: AuditResponse;
+};
+
+export type GetApiV1AuditResponse = GetApiV1AuditResponses[keyof GetApiV1AuditResponses];
+
+export type GetApiV1AuditActionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/audit/actions';
+};
+
+export type GetApiV1AuditActionsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1AuditActionsError = GetApiV1AuditActionsErrors[keyof GetApiV1AuditActionsErrors];
+
+export type GetApiV1AuditActionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type GetApiV1AuditActionsResponse = GetApiV1AuditActionsResponses[keyof GetApiV1AuditActionsResponses];
+
+export type GetApiV1AuditEntityTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/audit/entity-types';
+};
+
+export type GetApiV1AuditEntityTypesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1AuditEntityTypesError = GetApiV1AuditEntityTypesErrors[keyof GetApiV1AuditEntityTypesErrors];
+
+export type GetApiV1AuditEntityTypesResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type GetApiV1AuditEntityTypesResponse = GetApiV1AuditEntityTypesResponses[keyof GetApiV1AuditEntityTypesResponses];
 
 export type PostApiV1AuthLoginData = {
     /**
@@ -2330,6 +2710,266 @@ export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses = {
 };
 
 export type PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponse = PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses[keyof PatchApiV1ProjectsByIdRepositoriesByRepositoryIdResponses];
+
+export type GetApiV1ReportsProjectByProjectIdData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: {
+        includeClosed?: boolean;
+    };
+    url: '/api/v1/reports/project/{projectId}';
+};
+
+export type GetApiV1ReportsProjectByProjectIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1ReportsProjectByProjectIdError = GetApiV1ReportsProjectByProjectIdErrors[keyof GetApiV1ReportsProjectByProjectIdErrors];
+
+export type GetApiV1ReportsProjectByProjectIdResponses = {
+    /**
+     * OK
+     */
+    200: ProjectReportResponse;
+};
+
+export type GetApiV1ReportsProjectByProjectIdResponse = GetApiV1ReportsProjectByProjectIdResponses[keyof GetApiV1ReportsProjectByProjectIdResponses];
+
+export type GetApiV1ReportsEmployeeByUserIdData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/reports/employee/{userId}';
+};
+
+export type GetApiV1ReportsEmployeeByUserIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1ReportsEmployeeByUserIdError = GetApiV1ReportsEmployeeByUserIdErrors[keyof GetApiV1ReportsEmployeeByUserIdErrors];
+
+export type GetApiV1ReportsEmployeeByUserIdResponses = {
+    /**
+     * OK
+     */
+    200: EmployeeReportResponse;
+};
+
+export type GetApiV1ReportsEmployeeByUserIdResponse = GetApiV1ReportsEmployeeByUserIdResponses[keyof GetApiV1ReportsEmployeeByUserIdResponses];
+
+export type GetApiV1ReportsAdoptionData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/api/v1/reports/adoption';
+};
+
+export type GetApiV1ReportsAdoptionErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1ReportsAdoptionError = GetApiV1ReportsAdoptionErrors[keyof GetApiV1ReportsAdoptionErrors];
+
+export type GetApiV1ReportsAdoptionResponses = {
+    /**
+     * OK
+     */
+    200: AdoptionReportResponse;
+};
+
+export type GetApiV1ReportsAdoptionResponse = GetApiV1ReportsAdoptionResponses[keyof GetApiV1ReportsAdoptionResponses];
+
+export type GetApiV1ReportsExportData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Тип экспортируемого отчёта.
+         */
+        kind?: ReportExportKind;
+        /**
+         * Формат экспорта отчёта.
+         */
+        format?: ReportExportFormat;
+        projectId?: string;
+        userId?: string;
+        from?: string;
+        to?: string;
+        includeClosed?: boolean;
+    };
+    url: '/api/v1/reports/export';
+};
+
+export type GetApiV1ReportsExportErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiV1ReportsExportError = GetApiV1ReportsExportErrors[keyof GetApiV1ReportsExportErrors];
+
+export type GetApiV1ReportsExportResponses = {
+    /**
+     * OK
+     */
+    200: Blob | File;
+};
+
+export type GetApiV1ReportsExportResponse = GetApiV1ReportsExportResponses[keyof GetApiV1ReportsExportResponses];
+
+export type GetApiV1SettingsRetentionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/retention';
+};
+
+export type GetApiV1SettingsRetentionErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiV1SettingsRetentionError = GetApiV1SettingsRetentionErrors[keyof GetApiV1SettingsRetentionErrors];
+
+export type GetApiV1SettingsRetentionResponses = {
+    /**
+     * OK
+     */
+    200: RetentionSettings;
+};
+
+export type GetApiV1SettingsRetentionResponse = GetApiV1SettingsRetentionResponses[keyof GetApiV1SettingsRetentionResponses];
+
+export type PutApiV1SettingsRetentionData = {
+    /**
+     * Полная замена сроков хранения; доступна администратору.
+     */
+    body?: UpdateRetentionSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/retention';
+};
+
+export type PutApiV1SettingsRetentionErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PutApiV1SettingsRetentionError = PutApiV1SettingsRetentionErrors[keyof PutApiV1SettingsRetentionErrors];
+
+export type PutApiV1SettingsRetentionResponses = {
+    /**
+     * OK
+     */
+    200: RetentionSettings;
+};
+
+export type PutApiV1SettingsRetentionResponse = PutApiV1SettingsRetentionResponses[keyof PutApiV1SettingsRetentionResponses];
+
+export type PostApiV1SettingsRetentionRunData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/settings/retention/run';
+};
+
+export type PostApiV1SettingsRetentionRunErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PostApiV1SettingsRetentionRunError = PostApiV1SettingsRetentionRunErrors[keyof PostApiV1SettingsRetentionRunErrors];
+
+export type PostApiV1SettingsRetentionRunResponses = {
+    /**
+     * OK
+     */
+    200: RetentionRunResponse;
+};
+
+export type PostApiV1SettingsRetentionRunResponse = PostApiV1SettingsRetentionRunResponses[keyof PostApiV1SettingsRetentionRunResponses];
 
 export type GetApiV1SettingsSecurityData = {
     body?: never;

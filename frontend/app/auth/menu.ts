@@ -18,6 +18,7 @@ export function menuItems(role: UserRole): MenuItem[] {
   if (canViewPlanFact(role)) {
     items.push({ to: "/plan-fact", label: "План / факт" });
     items.push({ to: "/alerts", label: "Алерты" });
+    items.push({ to: "/reports", label: "Отчёты" });
   }
   items.push({ to: "/agents", label: "Агенты" });
   if (role === "Admin") items.push({ to: "/users", label: "Пользователи" });
@@ -26,6 +27,9 @@ export function menuItems(role: UserRole): MenuItem[] {
     items.push({ to: "/settings/security", label: "Безопасность" });
   if (role === "Admin")
     items.push({ to: "/settings/forecast", label: "Пороги прогноза" });
+  if (role === "Admin") items.push({ to: "/audit", label: "Аудит" });
+  if (role === "Admin")
+    items.push({ to: "/settings/retention", label: "Хранение данных" });
   items.push({ to: "/profile", label: "Мой профиль" });
   return items;
 }

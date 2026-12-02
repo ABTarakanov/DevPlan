@@ -1,4 +1,6 @@
+using DevPlan.Api.Audit;
 using DevPlan.Api.Auth;
+using DevPlan.Domain.Audit;
 using DevPlan.Domain.Security;
 using DevPlan.Domain.Users;
 using DevPlan.Infrastructure.Data;
@@ -23,6 +25,7 @@ namespace DevPlan.Api.Security;
 public sealed partial class SecuritySettingsController(
     SecuritySettingsStore settings,
     DevPlanDbContext db,
+    AuditService audit,
     UserManager<AppUser> userManager,
     IWebHostEnvironment environment,
     ILogger<SecuritySettingsController> logger) : ControllerBase
@@ -51,6 +54,14 @@ public sealed partial class SecuritySettingsController(
         if (changed)
         {
             LogChanged(logger, request.TwoFactorRequired, actor);
+            await audit.RecordAsync(
+                actor,
+                AuditActions.SettingsSecurityUpdate,
+                "SecuritySettings",
+                SecuritySetting.SingletonId.ToString(),
+                null,
+                new { request.TwoFactorRequired },
+                HttpContext.RequestAborted);
         }
 
         return ToResponse(request.TwoFactorRequired);

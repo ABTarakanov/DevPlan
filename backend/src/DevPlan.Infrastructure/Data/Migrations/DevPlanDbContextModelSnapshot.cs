@@ -22,6 +22,81 @@ namespace DevPlan.Infrastructure.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("DevPlan.Domain.Audit.AuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("action");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<string>("ActorName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("actor_name");
+
+                    b.Property<string>("After")
+                        .HasColumnType("text")
+                        .HasColumnName("after");
+
+                    b.Property<string>("Before")
+                        .HasColumnType("text")
+                        .HasColumnName("before");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("entity_type");
+
+                    b.Property<string>("Ip")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ip");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("organization_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_log");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_audit_log_created_at");
+
+                    b.HasIndex("OrganizationId")
+                        .HasDatabaseName("ix_audit_log_organization_id");
+
+                    b.HasIndex("Action", "CreatedAt")
+                        .HasDatabaseName("ix_audit_log_action_created_at");
+
+                    b.HasIndex("ActorId", "CreatedAt")
+                        .HasDatabaseName("ix_audit_log_actor_id_created_at");
+
+                    b.HasIndex("EntityType", "EntityId")
+                        .HasDatabaseName("ix_audit_log_entity_type_entity_id");
+
+                    b.ToTable("audit_log", (string)null);
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Harness.Agent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1006,6 +1081,92 @@ namespace DevPlan.Infrastructure.Data.Migrations
                     b.ToTable("alerts", (string)null);
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Metrics.DailyMetric", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("ActiveSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("active_seconds");
+
+                    b.Property<double>("BreakSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("break_seconds");
+
+                    b.Property<int>("Commits")
+                        .HasColumnType("integer")
+                        .HasColumnName("commits");
+
+                    b.Property<DateTimeOffset>("ComputedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_at");
+
+                    b.Property<int>("ManualMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("manual_minutes");
+
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<int>("Sessions")
+                        .HasColumnType("integer")
+                        .HasColumnName("sessions");
+
+                    b.Property<Guid?>("StageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stage_id");
+
+                    b.Property<long>("TokensCacheCreation")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_creation");
+
+                    b.Property<long>("TokensCacheRead")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_cache_read");
+
+                    b.Property<long>("TokensInput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_input");
+
+                    b.Property<long>("TokensOutput")
+                        .HasColumnType("bigint")
+                        .HasColumnName("tokens_output");
+
+                    b.Property<int>("Turns")
+                        .HasColumnType("integer")
+                        .HasColumnName("turns");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<double>("WaitSeconds")
+                        .HasColumnType("double precision")
+                        .HasColumnName("wait_seconds");
+
+                    b.Property<DateOnly>("WorkDate")
+                        .HasColumnType("date")
+                        .HasColumnName("work_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_daily_metrics");
+
+                    b.HasIndex("ProjectId", "WorkDate")
+                        .HasDatabaseName("ix_daily_metrics_project_id_work_date");
+
+                    b.HasIndex("StageId", "WorkDate")
+                        .HasDatabaseName("ix_daily_metrics_stage_id_work_date");
+
+                    b.HasIndex("UserId", "WorkDate")
+                        .HasDatabaseName("ix_daily_metrics_user_id_work_date");
+
+                    b.ToTable("daily_metrics", (string)null);
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Metrics.ForecastSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1122,6 +1283,54 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasColumnType("numeric(9,2)")
                         .HasColumnName("plan_fact_warning_percent");
 
+                    b.Property<int>("RetentionAlertsMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(12)
+                        .HasColumnName("retention_alerts_months");
+
+                    b.Property<int>("RetentionAuditMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(24)
+                        .HasColumnName("retention_audit_months");
+
+                    b.Property<int>("RetentionCommitsMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(24)
+                        .HasColumnName("retention_commits_months");
+
+                    b.Property<int>("RetentionDailyMetricsMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(36)
+                        .HasColumnName("retention_daily_metrics_months");
+
+                    b.Property<int>("RetentionForecastMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(24)
+                        .HasColumnName("retention_forecast_months");
+
+                    b.Property<int>("RetentionIngestDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(30)
+                        .HasColumnName("retention_ingest_days");
+
+                    b.Property<int>("RetentionSessionsMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(24)
+                        .HasColumnName("retention_sessions_months");
+
+                    b.Property<int>("RetentionTurnsDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(90)
+                        .HasColumnName("retention_turns_days");
+
                     b.Property<string>("TimeZone")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -1153,6 +1362,14 @@ namespace DevPlan.Infrastructure.Data.Migrations
                             Name = "DevPlan",
                             PlanFactCriticalPercent = 130m,
                             PlanFactWarningPercent = 110m,
+                            RetentionAlertsMonths = 12,
+                            RetentionAuditMonths = 24,
+                            RetentionCommitsMonths = 24,
+                            RetentionDailyMetricsMonths = 36,
+                            RetentionForecastMonths = 24,
+                            RetentionIngestDays = 30,
+                            RetentionSessionsMonths = 24,
+                            RetentionTurnsDays = 90,
                             TimeZone = "Europe/Moscow",
                             TokenSpikeMinTokens = 1000000L,
                             TokenSpikeMultiplier = 2.5m
@@ -2281,6 +2498,22 @@ namespace DevPlan.Infrastructure.Data.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("DevPlan.Domain.Audit.AuditEntry", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_audit_log_users_actor_id");
+
+                    b.HasOne("DevPlan.Domain.Organizations.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_audit_log_organizations_organization_id");
+                });
+
             modelBuilder.Entity("DevPlan.Domain.Harness.Agent", b =>
                 {
                     b.HasOne("DevPlan.Domain.Users.AppUser", null)
@@ -2437,6 +2670,28 @@ namespace DevPlan.Infrastructure.Data.Migrations
                         .HasForeignKey("ResolvedBy")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_alerts_users_resolved_by");
+                });
+
+            modelBuilder.Entity("DevPlan.Domain.Metrics.DailyMetric", b =>
+                {
+                    b.HasOne("DevPlan.Domain.Projects.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_daily_metrics_projects_project_id");
+
+                    b.HasOne("DevPlan.Domain.Projects.Stage", null)
+                        .WithMany()
+                        .HasForeignKey("StageId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_daily_metrics_stages_stage_id");
+
+                    b.HasOne("DevPlan.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_metrics_users_user_id");
                 });
 
             modelBuilder.Entity("DevPlan.Domain.Metrics.ForecastSnapshot", b =>
