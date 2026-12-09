@@ -59,19 +59,13 @@ docker cp devplan-web-1:/tmp/results.json loadtest-results.json
 
 ## Убрать синтетику
 
-```sql
-DELETE FROM commits WHERE project_key = 'loadtest';
-DELETE FROM work_sessions WHERE project_key = 'loadtest';
-DELETE FROM daily_metrics
-WHERE user_id IN (SELECT id FROM users WHERE user_name ~ '^load[0-9]{2}$')
-   OR project_id = (SELECT id FROM projects WHERE key = 'loadtest');
-DELETE FROM manual_time_entries WHERE project_id = (SELECT id FROM projects WHERE key = 'loadtest');
-DELETE FROM ingest_events WHERE agent_id IN (SELECT id FROM agents WHERE machine_id LIKE 'loadtest-%');
-DELETE FROM ingest_batches WHERE agent_id IN (SELECT id FROM agents WHERE machine_id LIKE 'loadtest-%');
-DELETE FROM agents WHERE machine_id LIKE 'loadtest-%';
-DELETE FROM projects WHERE key = 'loadtest';
-DELETE FROM users WHERE user_name ~ '^load[0-9]{2}$';
+```powershell
+Get-Content tools/loadtest/cleanup.sql | docker exec -i devplan-postgres-1 psql -U devplan -d devplan
 ```
+
+Скрипт удаляет проект `loadtest`, пользователей `load01…load50` и `loadadmin`, их агентов,
+сессии, ходы, коммиты, планы, прогнозы, алерты и аудит. Рабочие проекты и реальные агенты не
+затрагиваются. Скрипт идемпотентен: на чистом стенде удаляет 0 строк.
 
 `work_turns` и веточные токены удаляются каскадом вместе с сессиями. Для чистого стенда
 проще пересоздать базу.

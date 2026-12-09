@@ -13,8 +13,10 @@
 **Этап 04 — занятость:** принят (02.12.2026).
 **Этап 05 — план / факт, ETA, health и алерты:** принят (02.12.2026).
 **Этап 06 — отчёты и пилот:** принят (02.12.2026): P0-срез, нагрузочный тест 50×30, пилот Accounting и проверка восстановления.
+**Этап 07 — деньги и стоимость:** план на согласование (04.12.2026): стоимость токенов в валюте вендора, автоматическая плановая стоимость и сверка цен перед стартом.
 
 - ТЗ — [`docs/TZ.md`](docs/TZ.md)
+- Манифест команды: как вести проекты и получать корректные планы и факты — [`docs/MANIFEST.md`](docs/MANIFEST.md)
 - Контракт harness-агента — [`docs/HARNESS_CONTRACT.md`](docs/HARNESS_CONTRACT.md)
 - Этап 00 — [`docs/stages/00-karkas.md`](docs/stages/00-karkas.md)
 - Этап 01 — [`docs/stages/01-harness.md`](docs/stages/01-harness.md)
@@ -23,7 +25,10 @@
 - Этап 04 — [`docs/stages/04-zanyatost.md`](docs/stages/04-zanyatost.md)
 - Этап 05 — [`docs/stages/05-plan-fakt-eta.md`](docs/stages/05-plan-fakt-eta.md)
 - Этап 06 — [`docs/stages/06-otchety-i-pilot.md`](docs/stages/06-otchety-i-pilot.md)
+- Этап 07 — [`docs/stages/07-dengi.md`](docs/stages/07-dengi.md)
+- Сверка стоимости перед стартом — [`docs/cost-reconciliation.md`](docs/cost-reconciliation.md)
 - Пилот Accounting — [`docs/pilot/accounting-pilot.md`](docs/pilot/accounting-pilot.md)
+- Сводка для команды перед пилотом — [`docs/pilot/team-onboarding.md`](docs/pilot/team-onboarding.md)
 - Настройка второго фактора — [`docs/stages/fix-0112-2fa-nastroika.md`](docs/stages/fix-0112-2fa-nastroika.md)
 - Второй фактор по умолчанию выключен — [`docs/stages/fix-0112-2fa-po-umolchaniyu.md`](docs/stages/fix-0112-2fa-po-umolchaniyu.md)
 - Агент — [`agent/README.md`](agent/README.md)
@@ -147,6 +152,9 @@ dotnet ef database update 0 --project src/DevPlan.Infrastructure --startup-proje
 
 ## Дальше
 
-1. Пилот в команде Accounting — [план](docs/pilot/accounting-pilot.md): 2–3 разработчика, 10 рабочих дней, сверка с `claude-usage.ps1` и решение о тираже.
-2. После пилота: графики план vs факт, сгорание токенов и динамика ETA; причины отклонений; внешние каналы уведомлений.
-3. После пилота: производственный календарь и праздники для ETA, согласование отсутствий и ручных отметок.
+1. Этап 07 — деньги и стоимость — [план](docs/stages/07-dengi.md): справочник моделей и цен,
+   автоматическая плановая стоимость, сверка цен перед стартом, план / факт и отчёты без конвертации.
+   Этап нарезан на части 07.1–07.6: справочник → стоимость факта → сверка → план → UI → приёмка.
+2. Пилот в команде Accounting (после этапа 07) — [план](docs/pilot/accounting-pilot.md): 2–3 разработчика, 10 рабочих дней, сверка с `claude-usage.ps1` и решение о тираже.
+3. После пилота: графики план vs факт, сгорание токенов и динамика ETA; причины отклонений; внешние каналы уведомлений.
+4. После пилота: производственный календарь и праздники для ETA, согласование отсутствий и ручных отметок.
