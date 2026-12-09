@@ -123,6 +123,8 @@ dotnet run --project D:\Projects\DevPlan\agent\src\DevPlan.Agent -- reconcile `
 
 ## Ссылки
 
+- Сводка для команды: цели, настройка ПК, особенности агента и ведения проекта —
+  [`team-onboarding.md`](team-onboarding.md).
 - ТЗ: критерии приёмки и Приложение B — [`docs/TZ.md`](../TZ.md).
 - Этап 06 и методика сверки — [`docs/stages/06-otchety-i-pilot.md`](../stages/06-otchety-i-pilot.md).
 - Агент: установка, команды, приватность — [`agent/README.md`](../../agent/README.md).

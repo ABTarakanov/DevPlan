@@ -99,7 +99,10 @@ if (isAgentCommand)
 if (app.Environment.IsDevelopment())
 {
     await using var scope = app.Services.CreateAsyncScope();
-    await scope.ServiceProvider.GetRequiredService<DevPlanDbContext>().Database.MigrateAsync();
+    await DatabaseMigrator.MigrateWithRetryAsync(
+        scope.ServiceProvider.GetRequiredService<DevPlanDbContext>(),
+        app.Logger,
+        app.Lifetime.ApplicationStopping);
 
     app.UseSwagger();
     app.UseSwaggerUI();

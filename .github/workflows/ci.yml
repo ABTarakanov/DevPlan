@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  backend:
+    name: Backend (.NET 10 + Postgres 18)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: devplan
+          POSTGRES_PASSWORD: devplan_dev
+          POSTGRES_DB: devplan_tests
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd "pg_isready -U devplan -d devplan_tests"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build
+        run: dotnet build DevPlan.slnx -c Release --nologo
+
+      - name: Unit tests
+        run: dotnet test --project tests/DevPlan.UnitTests -c Release --nologo
+
+      - name: Integration tests
+        run: dotnet test --project tests/DevPlan.IntegrationTests -c Release --nologo
+        env:
+          ConnectionStrings__TestDb: "Host=localhost;Port=5435;Database=devplan_tests;Username=devplan;Password=devplan_dev;Gss Encryption Mode=Disable"
+
+  agent:
+    name: Agent (.NET 10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-agent-${{ runner.os }}-${{ hashFiles('agent/**/*.csproj') }}
+          restore-keys: nuget-agent-${{ runner.os }}-
+
+      - name: Build
+        run: dotnet build DevPlan.Agent.slnx -c Release --nologo
+
+      - name: Tests
+        run: dotnet test --project tests/DevPlan.Agent.Tests/DevPlan.Agent.Tests.csproj -c Release --nologo
+
+  frontend:
+    name: Frontend (Node 26)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      # typegen обязателен до tsc и eslint: маршрутные типы лежат в .react-router.
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  api-contract:
+    name: API contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend packages
+        working-directory: frontend
+        run: npm ci
+
+      - name: Check openapi.json and generated client
+        working-directory: frontend
+        run: npm run api:check

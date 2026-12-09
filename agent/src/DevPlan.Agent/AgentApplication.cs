@@ -9,6 +9,12 @@ namespace DevPlan.Agent;
 /// <summary>Команды агента: enroll, run, pause/resume, doctor, reconcile, export-outbox, version.</summary>
 public sealed class AgentApplication(TextWriter output, TextWriter error)
 {
+    /// <summary>
+    /// Heartbeat отправляется чаще, чем порог «онлайн» на сервере (5 минут), чтобы агент
+    /// не мигал offline между снимками сессий.
+    /// </summary>
+    internal const int HeartbeatIntervalSeconds = 60;
+
     public async Task<int> RunAsync(string[] args)
     {
         if (args.Length == 0)
@@ -113,7 +119,23 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
                     continue;
                 }
 
-                var interval = await RunCycleAsync(config, paths, credentials, spool, log, cancellation.Token);
+                var interval = HeartbeatIntervalSeconds;
+                try
+                {
+                    interval = await RunCycleAsync(
+                        config, paths, credentials, spool, log, forceScan: once, cancellation.Token);
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException
+                                                  and not AgentException)
+                {
+                    // Сбой одного цикла не должен останавливать сбор до перезапуска службы.
+                    log.Error($"Цикл сбора завершился ошибкой: {exception.Message}");
+                    if (once)
+                    {
+                        return 1;
+                    }
+                }
+
                 if (once)
                 {
                     output.WriteLine($"Один цикл выполнен. Подробности: {paths.LogPath}");
@@ -137,6 +159,7 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
         AgentCredentials credentials,
         SpoolStore spool,
         AgentLog log,
+        bool forceScan,
         CancellationToken cancellationToken)
     {
         using var client = new IngestClient(config.ServiceUrl, credentials.AgentToken);
@@ -161,94 +184,118 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
         await FlushOutboxAsync(client, spool, log, cancellationToken);
         if (File.Exists(paths.PausePath))
         {
-            return serverConfig.SnapshotIntervalSeconds;
+            return HeartbeatIntervalSeconds;
         }
 
-        var scan = new JournalScan();
-        var sources = 0;
-        try
-        {
-            if (Directory.Exists(config.ClaudeProjectsDir))
-            {
-                scan.Merge(new ClaudeJournalReader(config).Scan(cancellationToken));
-                sources++;
-            }
-        }
-        catch (AgentException exception)
-        {
-            log.Warn(exception.Message);
-        }
-
-        try
-        {
-            if (File.Exists(config.OpenCodeDb))
-            {
-                scan.Merge(new OpenCodeJournalReader(config).Scan(cancellationToken));
-                sources++;
-            }
-        }
-        catch (AgentException exception)
-        {
-            log.Warn(exception.Message);
-        }
-
-        if (sources == 0)
-        {
-            log.Warn("Не найдены источники сессий: ни журналы Claude Code, ни база OpenCode.");
-        }
-
-        var report = new UsageCalculator(serverConfig.IdleGapSeconds, serverConfig.BreakGapSeconds)
-            .Calculate(scan);
+        var now = DateTimeOffset.UtcNow;
+        var snapshotInterval = serverConfig.SnapshotIntervalSeconds > 0
+            ? serverConfig.SnapshotIntervalSeconds
+            : 300;
+        var lastScanAt = ReadTimestamp(spool.GetState("last_scan_at"));
+        var scanDue = forceScan || IsScanDue(lastScanAt, now, snapshotInterval);
         var events = new List<EventEnvelope>();
         var pendingStates = new List<(string SessionId, SessionState State)>();
-        foreach (var session in report.Sessions)
-        {
-            if (BuildSnapshot(session, config.TimeZone, serverConfig, spool, out var envelope, out var state))
-            {
-                events.Add(envelope!);
-                pendingStates.Add((session.SessionId, state!));
-            }
-        }
-
         var commits = new List<(string Repository, string Sha)>();
-        foreach (var repository in config.Repositories)
+        var lastActivityAt = ReadTimestamp(spool.GetState("last_activity_at"));
+        var scannedSessions = 0;
+
+        if (scanDue)
         {
+            var scan = new JournalScan();
+            var sources = 0;
             try
             {
-                var since = CommitSince(spool, repository);
-                var found = await new GitScanner().ScanAsync(repository, since, cancellationToken);
-                foreach (var commit in found)
+                if (Directory.Exists(config.ClaudeProjectsDir))
                 {
-                    if (spool.HasCommit(repository.RepositoryUrl, commit.Sha))
-                    {
-                        continue;
-                    }
-
-                    events.Add(CommitEvent(commit, repository, serverConfig));
-                    commits.Add((repository.RepositoryUrl, commit.Sha));
+                    scan.Merge(new ClaudeJournalReader(config).Scan(cancellationToken));
+                    sources++;
                 }
-
-                spool.SetState($"commit_scan:{repository.RepositoryUrl}", DateTimeOffset.UtcNow.ToString("O"));
             }
             catch (AgentException exception)
             {
                 log.Warn(exception.Message);
             }
+
+            try
+            {
+                if (File.Exists(config.OpenCodeDb))
+                {
+                    scan.Merge(new OpenCodeJournalReader(config).Scan(cancellationToken));
+                    sources++;
+                }
+            }
+            catch (AgentException exception)
+            {
+                log.Warn(exception.Message);
+            }
+
+            if (sources == 0)
+            {
+                log.Warn("Не найдены источники сессий: ни журналы Claude Code, ни база OpenCode.");
+            }
+
+            var report = new UsageCalculator(serverConfig.IdleGapSeconds, serverConfig.BreakGapSeconds)
+                .Calculate(scan);
+            scannedSessions = report.Sessions.Count;
+            foreach (var session in report.Sessions)
+            {
+                if (BuildSnapshot(session, config.TimeZone, serverConfig, spool, out var envelope, out var state))
+                {
+                    events.Add(envelope!);
+                    pendingStates.Add((session.SessionId, state!));
+                }
+            }
+
+            foreach (var repository in config.Repositories)
+            {
+                try
+                {
+                    var since = CommitSince(spool, repository);
+                    var found = await new GitScanner().ScanAsync(repository, since, cancellationToken);
+                    foreach (var commit in found)
+                    {
+                        if (spool.HasCommit(repository.RepositoryUrl, commit.Sha))
+                        {
+                            continue;
+                        }
+
+                        events.Add(CommitEvent(commit, repository, serverConfig));
+                        commits.Add((repository.RepositoryUrl, commit.Sha));
+                    }
+
+                    spool.SetState($"commit_scan:{repository.RepositoryUrl}", DateTimeOffset.UtcNow.ToString("O"));
+                }
+                catch (AgentException exception)
+                {
+                    log.Warn(exception.Message);
+                }
+            }
+
+            var latest = report.Sessions
+                .SelectMany(s => s.Turns.Select(t => t.EndedAt))
+                .Select(end => (DateTimeOffset?)end)
+                .Max();
+            lastActivityAt = latest ?? lastActivityAt;
+            spool.SetState("last_scan_at", now.ToString("O"));
+            if (lastActivityAt is { } activity)
+            {
+                spool.SetState("last_activity_at", activity.ToString("O"));
+            }
         }
 
-        var latest = report.Sessions
-            .SelectMany(s => s.Turns.Select(t => new { Session = s, Turn = t }))
-            .OrderByDescending(x => x.Turn.EndedAt)
-            .FirstOrDefault();
         var pendingBefore = spool.CountPending();
         events.Add(HeartbeatEvent(
             config,
-            latest?.Turn,
-            latest?.Session,
-            report.Sessions.SelectMany(s => s.Turns).Select(t => (DateTimeOffset?)t.EndedAt).Max(),
+            null,
+            null,
+            lastActivityAt,
             pendingBefore,
             serverConfig));
-        log.Info($"Собрано сессий: {report.Sessions.Count}, событий: {events.Count}");
+        if (scanDue)
+        {
+            log.Info($"Собрано сессий: {scannedSessions}, событий: {events.Count}");
+        }
+
         var queued = EnqueueEvents(spool, credentials.AgentId, events, serverConfig.BatchMaxEvents, serverConfig.BatchMaxBytes);
         if (queued)
         {
@@ -264,8 +311,27 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
         }
 
         await FlushOutboxAsync(client, spool, log, cancellationToken);
-        return serverConfig.SnapshotIntervalSeconds > 0 ? serverConfig.SnapshotIntervalSeconds : 300;
+        return HeartbeatIntervalSeconds;
     }
+
+    /// <summary>Снимки сессий собираются по интервалу с сервера, heartbeat — чаще.</summary>
+    internal static bool IsScanDue(DateTimeOffset? lastScanAt, DateTimeOffset now, int snapshotIntervalSeconds)
+    {
+        if (lastScanAt is null)
+        {
+            return true;
+        }
+
+        var interval = TimeSpan.FromSeconds(Math.Max(1, snapshotIntervalSeconds));
+        return now - lastScanAt.Value >= interval;
+    }
+
+    private static DateTimeOffset? ReadTimestamp(string? value) =>
+        DateTimeOffset.TryParse(
+            value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var parsed)
+            ? parsed
+            : null;
+
 
     internal static bool BuildSnapshot(
         SessionUsage session,
@@ -462,6 +528,11 @@ public sealed class AgentApplication(TextWriter output, TextWriter error)
                 var response = await client.SendBatchAsync(batch, cancellationToken);
                 spool.Complete(item.Id);
                 log.Info($"Батч {response.BatchId}: принято {response.Accepted}, дублей {response.Duplicates}, отклонено {response.Rejected.Count}.");
+                foreach (var rejected in response.Rejected)
+                {
+                    log.Error(
+                        $"Событие {rejected.EventId} отклонено: {rejected.Code} {rejected.Message}");
+                }
             }
             catch (AgentApiException exception) when (exception.Retryable)
             {
