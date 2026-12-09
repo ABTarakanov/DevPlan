@@ -1,5 +1,7 @@
 # DevPlan
 
+[![CI](https://github.com/ABTarakanov/DevPlan/actions/workflows/ci.yml/badge.svg)](https://github.com/ABTarakanov/DevPlan/actions/workflows/ci.yml)
+
 Внутренний сервис для наблюдения за разработкой с ИИ: актуальные проекты, планы стадий, занятость сотрудников, план / факт и ожидаемое завершение задач.
 
 ## Статус
