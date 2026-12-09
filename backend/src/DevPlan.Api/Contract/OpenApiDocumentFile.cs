@@ -20,8 +20,19 @@ internal static class OpenApiDocumentFile
         var document = services.GetRequiredService<ISwaggerProvider>().GetSwagger(ApiContract.DocumentName);
         using var text = new StringWriter(CultureInfo.InvariantCulture);
         document.SerializeAsV3(new OpenApiJsonWriter(text));
-        return text.ToString().ReplaceLineEndings("\n").TrimEnd('\n') + "\n";
+        return Normalize(text.ToString());
     }
+
+    /// <summary>
+    /// Документ не зависит от платформы: переводы строк в XML-комментариях попадают в JSON
+    /// строками как <c>\r\n</c>, поэтому нормализуем и их, а не только концы строк файла.
+    /// Иначе документ, собранный на Windows, «устаревает» при проверке на Linux.
+    /// </summary>
+    private static string Normalize(string json) =>
+        json.Replace("\\r\\n", "\\n", StringComparison.Ordinal)
+            .Replace("\\r", "\\n", StringComparison.Ordinal)
+            .ReplaceLineEndings("\n")
+            .TrimEnd('\n') + "\n";
 
     public static async Task WriteAsync(IServiceProvider services, string path)
     {
